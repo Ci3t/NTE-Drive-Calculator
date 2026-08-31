@@ -322,4 +322,4 @@ class MouseEquipmentStateSync:
 
     def _check_stopped(self) -> None:
         if self.scanner._stopped:
-            raise RuntimeError("鼠标状态同步已停止")
+            raise RuntimeError("Mouse state sync stopped.")

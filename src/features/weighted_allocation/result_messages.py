@@ -12,7 +12,7 @@ def unassigned_reason(
     character_ids: tuple[int, ...],
 ) -> str:
     if context is None:
-        return "部分角色没有可用的完整方案。"
+        return "Some characters have no usable complete plan."
     names = getattr(owner, "_weighted_role_names", {})
     suits = getattr(owner, "_weighted_suit_names", {})
     attributes = getattr(owner, "_weighted_property_names", {})
@@ -36,11 +36,11 @@ def unassigned_reason(
             ]
         if not cores:
             suit = suits.get(
-                role.target_suit_id, role.target_suit_id or "任意套装"
+                role.target_suit_id, role.target_suit_id or "Any set"
             )
             attribute = attributes.get(
                 role.core_main_property_id,
-                role.core_main_property_id or "任意主词条",
+                role.core_main_property_id or "Any main stat",
             )
             reasons.append(
                 f"{names.get(role.character_id, role.character_id)}："
@@ -58,13 +58,13 @@ def missing_core_text(owner, role, reason: str | None = None) -> str:
     if reason:
         return f"卡带缺失：{reason}（驱动图纸已匹配，方案将按不完整状态保存）"
     if role is None:
-        return "卡带未分配"
+        return "Tape unassigned"
     suits = getattr(owner, "_weighted_suit_names", {})
     attributes = getattr(owner, "_weighted_property_names", {})
-    suit = suits.get(role.target_suit_id, role.target_suit_id or "任意套装")
+    suit = suits.get(role.target_suit_id, role.target_suit_id or "Any set")
     attribute = attributes.get(
         role.core_main_property_id,
-        role.core_main_property_id or "任意主词条",
+        role.core_main_property_id or "Any main stat",
     )
     return (
         f"卡带缺失：缺少 {suit}＋{attribute} 主词条卡带"

@@ -24,7 +24,7 @@ def begin_identification_operation(
     log_event(
         "INFO",
         "identification.started",
-        "开始单件鉴定",
+        "Start single-item identification",
         operation,
         input_source=input_source,
     )

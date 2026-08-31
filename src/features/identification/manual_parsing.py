@@ -24,11 +24,11 @@ class IdentificationManualParsingMixin:
         elif "驱动" in text or "drive" in lower:
             self.ident_drive_rb.setChecked(True)
 
-        if "purple" in lower or "紫" in text:
+        if "purple" in lower or "Purple" in text:
             self._set_combo_data(self.ident_quality_combo, "Purple")
-        elif "blue" in lower or "蓝" in text:
+        elif "blue" in lower or "Blue" in text:
             self._set_combo_data(self.ident_quality_combo, "Blue")
-        elif "gold" in lower or "金" in text:
+        elif "gold" in lower or "Gold" in text:
             self._set_combo_data(self.ident_quality_combo, "Gold")
 
         for shape_id in self._shape_areas:
@@ -178,8 +178,8 @@ class IdentificationManualParsingMixin:
                 keyword in token
                 for keyword in (
                     "类型",
-                    "品质",
-                    "形状",
+                    "Quality",
+                    "Shape",
                     "套装",
                     "主词条",
                     "主属性",

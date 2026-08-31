@@ -82,17 +82,17 @@ def _refresh_equipment_plugin_status(self):
     except EquipmentPluginDeploymentError:
         bundled_plugin = None
         if bundle_label is not None:
-            bundle_label.setText("打包插件缺失：请重新安装完整应用包")
+            bundle_label.setText("Packed plugin missing; please reinstall the full app package.")
     if not executable.text().strip():
-        plugin_label.setText("尚未选择 HTGame.exe")
+        plugin_label.setText("HTGame.exe not chosen yet")
     elif bundled_plugin is None:
         plugin_label.setText("应用根目录缺少打包的 dwmapi.dll，无法部署")
     else:
-        plugin_label.setText("已选择游戏目录；部署前仍需确认")
+        plugin_label.setText("Selected the game folder; still confirm before deploying.")
 
 def _select_equipment_plugin_game_executable(self):
     selected, _ = QFileDialog.getOpenFileName(
-        self, "选择游戏主程序", "", "HTGame.exe (HTGame.exe)"
+        self, "Choose the game's main program", "", "HTGame.exe (HTGame.exe)"
     )
     if selected:
         self._equipment_plugin_game_executable_edit.setText(selected)
@@ -112,26 +112,26 @@ def _detect_equipment_plugin_game_executable(self):
     log_event(
         "INFO",
         "environment.game_detection_started",
-        "开始自动检测游戏位置",
+        "Auto-detecting game location",
         operation,
     )
 
     def finish(candidates):
         if button is not None:
             button.setEnabled(True)
-            button.setText("自动检测")
+            button.setText("Auto-detect")
         choices = [str(path) for path in candidates]
         log_event(
             "INFO",
             "environment.game_detection_succeeded",
-            "自动检测游戏位置完成",
+            "Game-location detection complete",
             operation,
             candidate_count=len(choices),
         )
         if not choices:
             QMessageBox.information(
                 self,
-                "检测游戏位置",
+                "Detect game location",
                 "未自动找到 HTGame.exe。你可以手动填写或选择文件，定位步骤如下：\n\n"
                 "1. 右键点击桌面游戏图标，选择“打开文件所在位置”。\n"
                 "2. 进入 Client\\WindowsNoEditor\\HT\\Binaries\\Win64，找到 HTGame.exe。\n"
@@ -141,7 +141,7 @@ def _detect_equipment_plugin_game_executable(self):
         selected = choices[0]
         if len(choices) > 1:
             selected, accepted = QInputDialog.getItem(
-                self, "选择游戏位置", "检测到多个 HTGame.exe，请选择正在使用的游戏：",
+                self, "Choose the game location", "检测到多个 HTGame.exe，请选择正在使用的游戏：",
                 choices, 0, False,
             )
             if not accepted:
@@ -152,17 +152,17 @@ def _detect_equipment_plugin_game_executable(self):
     def failed(error):
         if button is not None:
             button.setEnabled(True)
-            button.setText("自动检测")
+            button.setText("Auto-detect")
         log_event(
             "ERROR",
             "environment.game_detection_failed",
-            "自动检测游戏位置失败",
+            "Failed to auto-detect game location",
             operation,
             error=error,
         )
         QMessageBox.warning(
             self,
-            "检测游戏位置",
+            "Detect game location",
             f"自动检测失败：{error}\n\n"
             "你可以手动填写或选择文件：\n"
             "1. 右键点击桌面游戏图标，选择“打开文件所在位置”。\n"
@@ -199,7 +199,7 @@ def _diagnose_nte_core(self):
     button = getattr(self, "_nte_core_diagnostic_button", None)
     if button is not None:
         button.setEnabled(False)
-        button.setText("诊断中…")
+        button.setText("Diagnosing\u2026")
     worker = WorkerThread(
         target=lambda: collect_nte_core_diagnostics(
             cwd=self.app_context.paths.app_dir
@@ -218,7 +218,7 @@ def _diagnose_nte_core(self):
     def finish(result):
         if button is not None:
             button.setEnabled(True)
-            button.setText("诊断 nte-core")
+            button.setText("Diagnose nte-core")
         detected = result.get("capture_detect")
         devices = capture_device_names(detected) if isinstance(detected, dict) else []
         log_event(
@@ -236,7 +236,7 @@ def _diagnose_nte_core(self):
     def failed(error):
         if button is not None:
             button.setEnabled(True)
-            button.setText("诊断 nte-core")
+            button.setText("Diagnose nte-core")
         log_event(
             "ERROR",
             "environment.nte_core_diagnostics_failed",
@@ -261,8 +261,7 @@ def _show_nte_core_diagnostic_report(
     dialog.resize(720, 510)
     layout = QVBoxLayout(dialog)
     hint = QLabel(
-        "报告仅保留抓包所需的核心、Npcap 驱动、网卡和 DLL 线索；"
-        "不会启动抓包、保存原始数据或显示 IP/MAC 地址。"
+        "The report only keeps the core, Npcap driver, NIC, and DLL clues needed for capture; it won't start capture, save raw data, or show IP/MAC addresses."
     )
     hint.setWordWrap(True)
     layout.addWidget(hint)
@@ -281,7 +280,7 @@ def _show_nte_core_diagnostic_report(
             selected, accepted = QInputDialog.getItem(
                 dialog,
                 "选择抓取网卡",
-                "请选择要手动启用的网卡：",
+                "Choose a network card to enable manually:",
                 devices,
                 0,
                 False,
@@ -292,21 +291,21 @@ def _show_nte_core_diagnostic_report(
             if capture_device_edit is None:
                 QMessageBox.warning(
                     self,
-                    "抓取网卡",
+                    "Capture NIC",
                     "未找到“抓取网卡”设置，请重新打开设置页面后重试。",
                 )
                 return
             capture_device_edit.setText(selected)
             QMessageBox.information(
                 self,
-                "抓取网卡",
+                "Capture NIC",
                 "已将所选网卡填入“抓取网卡”。请点击“保存同步设置”后重新启动同步。",
             )
 
         select_device_button.clicked.connect(select_capture_device)
     copy_button = cast(
         QAbstractButton,
-        actions.addButton("复制诊断", QDialogButtonBox.ActionRole),
+        actions.addButton("Copy diagnostics", QDialogButtonBox.ActionRole),
     )
     copy_button.clicked.connect(lambda: QApplication.clipboard().setText(report))
     actions.rejected.connect(dialog.reject)
@@ -324,7 +323,7 @@ def _diagnose_dwmapi(self):
     button = getattr(self, "_dwmapi_diagnostic_button", None)
     if button is not None:
         button.setEnabled(False)
-        button.setText("诊断中…")
+        button.setText("Diagnosing\u2026")
     preferences = getattr(self, "_ui_preferences", {}) or {}
     worker = WorkerThread(
         target=lambda: collect_dwmapi_diagnostics(
@@ -344,7 +343,7 @@ def _diagnose_dwmapi(self):
     log_event(
         "INFO",
         "environment.dwmapi_diagnostics_started",
-        "开始诊断装备插件",
+        "Diagnosing the equipment plugin",
         operation,
         game_executable_configured=bool(executable),
     )
@@ -352,11 +351,11 @@ def _diagnose_dwmapi(self):
     def finish(result):
         if button is not None:
             button.setEnabled(True)
-            button.setText("诊断 dwmapi")
+            button.setText("Diagnose dwmapi")
         log_event(
             "INFO",
             "environment.dwmapi_diagnostics_succeeded",
-            "装备插件诊断完成",
+            "Equipment plugin diagnosis complete.",
             operation,
             diagnostic_section_count=len(result),
         )
@@ -365,11 +364,11 @@ def _diagnose_dwmapi(self):
     def failed(error):
         if button is not None:
             button.setEnabled(True)
-            button.setText("诊断 dwmapi")
+            button.setText("Diagnose dwmapi")
         log_event(
             "ERROR",
             "environment.dwmapi_diagnostics_failed",
-            "装备插件诊断失败",
+            "Equipment plugin diagnosis failed.",
             operation,
             error=error,
         )
@@ -385,7 +384,7 @@ def _show_dwmapi_diagnostic_report(self: Any, report: str) -> None:
     dialog.setWindowTitle("dwmapi 装备插件诊断结果")
     dialog.resize(760, 540)
     layout = QVBoxLayout(dialog)
-    hint = QLabel("以下信息可直接复制后发送用于排查；本操作不会执行装备、复制或修改 DLL。")
+    hint = QLabel("The info below can be copied and sent for troubleshooting; this action won't deploy equipment, copy, or change any DLL.")
     hint.setWordWrap(True)
     layout.addWidget(hint)
     content = QPlainTextEdit(dialog)
@@ -395,7 +394,7 @@ def _show_dwmapi_diagnostic_report(self: Any, report: str) -> None:
     actions = QDialogButtonBox(QDialogButtonBox.Close, parent=dialog)
     copy_button = cast(
         QAbstractButton,
-        actions.addButton("复制诊断", QDialogButtonBox.ActionRole),
+        actions.addButton("Copy diagnostics", QDialogButtonBox.ActionRole),
     )
     copy_button.clicked.connect(lambda: QApplication.clipboard().setText(report))
     actions.rejected.connect(dialog.reject)
@@ -407,8 +406,8 @@ def _deploy_equipment_plugin(self):
     if consent is None or not consent.isChecked():
         QMessageBox.warning(
             self,
-            "部署装备插件",
-            "请先阅读风险提示，并勾选确认自愿使用装备插件、承担相应风险。",
+            "Deploy assembly plugin",
+            "Read the risk notice first, then check the box to confirm you'll use the equipment plugin at your own risk.",
         )
         return
     executable = self._equipment_plugin_game_executable_edit.text().strip()
@@ -416,11 +415,11 @@ def _deploy_equipment_plugin(self):
         source = packaged_plugin_dll(self.app_context.paths.root)
         workspace_source = packaged_mod_workspace(self.app_context.paths.root)
     except EquipmentPluginDeploymentError as exc:
-        QMessageBox.warning(self, "部署装备插件", str(exc))
+        QMessageBox.warning(self, "Deploy assembly plugin", str(exc))
         return
     if QMessageBox.question(
         self,
-        "确认部署装备插件",
+        "Confirm deploying the equipment plugin.",
         "将把应用打包的 nte-mods-plugin dwmapi.dll 复制到所选 HTGame.exe 同目录，"
         "并准备与最新版 nte-core 配套的装备 Mod 脚本。\n"
         "若目录已有同名文件，会先备份到当前账号数据目录。请先关闭游戏。\n\n"
@@ -435,7 +434,7 @@ def _deploy_equipment_plugin(self):
     log_event(
         "INFO",
         "environment.plugin_deploy_started",
-        "开始部署装备插件",
+        "Deploying the equipment plugin",
         operation,
         game_executable_configured=bool(executable),
     )
@@ -485,7 +484,7 @@ def _deploy_equipment_plugin(self):
         log_event(
             "INFO",
             "environment.plugin_deploy_succeeded",
-            "装备插件部署完成",
+            "Equipment plugin deploy complete",
             operation,
             backup_created=bool(deployed.backup_path),
             registry_value_existed=bool(registry_value_existed),
@@ -493,28 +492,28 @@ def _deploy_equipment_plugin(self):
         self._equipment_plugin_status_label.setText("最新版 Mod 插件与装备脚本已部署；退出游戏前可在此还原。")
         QMessageBox.information(
             self,
-            "部署装备插件",
+            "Deploy assembly plugin",
             f"已部署 dwmapi.dll，并注册 Mod 工作区：\n{deployed.workspace_path}",
         )
     except EquipmentPluginDeploymentError as exc:
         log_event(
             "ERROR",
             "environment.plugin_deploy_failed",
-            "装备插件部署失败",
+            "Equipment plugin deploy failed",
             operation,
             error=exc,
         )
-        QMessageBox.warning(self, "部署装备插件", str(exc))
+        QMessageBox.warning(self, "Deploy assembly plugin", str(exc))
 
 def _restore_equipment_plugin(self):
     preferences = self._ui_preferences or {}
     executable = self._equipment_plugin_game_executable_edit.text().strip()
     deployed_sha256 = str(preferences.get("equipment_plugin_deployed_sha256") or "")
     if not executable or not deployed_sha256:
-        QMessageBox.information(self, "还原装备插件", "当前账号没有可还原的部署记录。")
+        QMessageBox.information(self, "Restore the equipment plugin", "当前账号没有可还原的部署记录。")
         return
     if QMessageBox.question(
-        self, "还原装备插件",
+        self, "Restore the equipment plugin",
         "将还原部署前备份的 dwmapi.dll；若没有备份，则只删除本程序部署的文件。\n"
         "若 Mod 工作区仍由本程序持有，也会恢复部署前的注册表值。",
         QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
@@ -524,7 +523,7 @@ def _restore_equipment_plugin(self):
     log_event(
         "INFO",
         "environment.plugin_restore_started",
-        "开始还原装备插件",
+        "Restoring the equipment plugin",
         operation,
         backup_configured=bool(preferences.get("equipment_plugin_backup_path")),
     )
@@ -552,15 +551,15 @@ def _restore_equipment_plugin(self):
         log_event(
             "INFO",
             "environment.plugin_restore_succeeded",
-            "装备插件还原完成",
+            "Equipment plugin restore complete",
             operation,
             workspace_restored=bool(workspace_restored),
         )
         self._equipment_plugin_status_label.setText("已还原游戏目录中的 dwmapi.dll。")
         QMessageBox.information(
             self,
-            "还原装备插件",
-            "已完成还原。"
+            "Restore the equipment plugin",
+            "Restoration complete."
             + (
                 "并已恢复此前的 Mod 工作区。"
                 if workspace_restored
@@ -571,11 +570,11 @@ def _restore_equipment_plugin(self):
         log_event(
             "ERROR",
             "environment.plugin_restore_failed",
-            "装备插件还原失败",
+            "Equipment plugin restore failed",
             operation,
             error=exc,
         )
-        QMessageBox.warning(self, "还原装备插件", str(exc))
+        QMessageBox.warning(self, "Restore the equipment plugin", str(exc))
 
 def _focus_environment_configuration(self):
     self._go("settings")

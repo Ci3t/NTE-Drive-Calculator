@@ -44,7 +44,7 @@ class AllocationFilterSettings:
             )
         if self.item_types and not self.qualities:
             raise AllocationFilterValidationError(
-                "选择分配类型后，必须至少选择一种分配品质。"
+                "After choosing a distribution type, pick at least one quality."
             )
 
     def to_payload(self) -> dict[str, list[str]]:

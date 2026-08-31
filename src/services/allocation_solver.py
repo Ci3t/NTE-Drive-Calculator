@@ -115,7 +115,7 @@ def _option(role: AllocationRolePreference, run, *, rank: int) -> RoleAllocation
             ("ScoringEngine 标准化核心评分", "用户核心主词条过滤"),
             grid_count=item.grid_count))
     for drives, slot_label in ((plan.get("assigned_set_drives", ()) or (), "套装必要形状"),
-                               (plan.get("assigned_extra_drives", ()) or (), "额外形状")):
+                               (plan.get("assigned_extra_drives", ()) or (), "Extra shape")):
         for drive in drives:
             item = run.candidates_by_legacy_uid[drive.uid]
             shape_groups = groups_by_shape.get(
@@ -192,7 +192,7 @@ def _top_k(
             option.satisfied_constraints, option.missing_core_reason))
         for uid in option.used_uids:
             enqueue(excluded | {uid})
-    return RoleTopK(role.character_id, tuple(options), None if options else "既有求解器未能生成满足约束的完整候选")
+    return RoleTopK(role.character_id, tuple(options), None if options else "The existing solver couldn't produce a complete candidate set that meets the constraints.")
 
 
 def solve_allocation_context(context: AllocationContext, *, top_k: int = 5, include_role_top_k: bool = True,
@@ -217,7 +217,7 @@ def solve_allocation_context(context: AllocationContext, *, top_k: int = 5, incl
     selected = tuple(option for role in context.roles if (option := _option(role, run, rank=1)) is not None)
     uids = [uid for option in selected for uid in option.used_uids]
     if len(uids) != len(set(uids)):
-        raise AllocationSolverError("既有分配策略返回了重复的原生装备 UID")
+        raise AllocationSolverError("The existing allocation strategy returned a repeated native UID.")
     selected_ids = {option.character_id for option in selected}
     return AllocationSolveResult(context.snapshot.snapshot_id, context.profile_id, context.profile_version,
         context.solver_version, top_k, role_top_k,
@@ -225,4 +225,4 @@ def solve_allocation_context(context: AllocationContext, *, top_k: int = 5, incl
             tuple(role.character_id for role in context.roles if role.character_id not in selected_ids),
             ("所有输入均来自同一不可变 AllocationContext",
              "评分、图纸和三种策略直接复用既有 ScoringEngine / 求解器 / DispatcherEngine",
-             "官方配装预设未参与选优；跨角色原生 UID 不重复")))
+             "Official loadout presets weren't part of the optimization; native UIDs don't repeat across characters.")))

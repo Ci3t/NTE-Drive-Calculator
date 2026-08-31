@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 from src.app.theme import themed_style
 
 def _build_scan_mode_card(window, layout, scan_help, drone_help, offline_help, show_help):
-    scan_card = window._card("第一步 · 扫描模式")
+    scan_card = window._card("Step 1 \u00b7 Scan mode")
     window.scan_group = QButtonGroup()
     _add_scan_mode_options(window, scan_card, scan_help, show_help)
     _build_offline_frame(window, scan_card, offline_help, show_help)
@@ -39,10 +39,10 @@ def _build_scan_mode_card(window, layout, scan_help, drone_help, offline_help, s
 
 def _add_scan_mode_options(window, scan_card, scan_help, show_help):
     scan_options = [
-        ("4", "直接读取库存 — 不扫描，直接重新配装"),
-        ("3", "离线解析 — 解析已有截图并生成库存"),
-        ("2", "增量扫描 — 只录入新获得的装备"),
-        ("1", "全量扫描 — 重扫背包并重建库存"),
+        ("4", "Read inventory directly \u2014 no scan, re-outfit directly"),
+        ("3", "Offline parse \u2014 parse existing screenshots and generate inventory"),
+        ("2", "Incremental scan \u2014 only record newly acquired equipment"),
+        ("1", "Full scan \u2014 rescan the backpack and rebuild inventory"),
     ]
     for value, text in scan_options:
         row = QHBoxLayout()
@@ -55,7 +55,7 @@ def _add_scan_mode_options(window, scan_card, scan_help, show_help):
         help_btn.setObjectName("btnHelp")
         help_btn.clicked.connect(
             lambda checked, v=value, parent=help_btn: show_help(
-                parent, "扫描模式说明", scan_help.get(v, ""),
+                parent, "Scan mode notes", scan_help.get(v, ""),
             )
         )
         row.addWidget(help_btn)
@@ -69,9 +69,9 @@ def _build_offline_frame(window, scan_card, offline_help, show_help):
     offline_layout = QHBoxLayout(window.offline_frame)
     offline_layout.setContentsMargins(28, 4, 0, 4)
     offline_layout.setSpacing(10)
-    offline_layout.addWidget(QLabel("离线解析类型:"))
+    offline_layout.addWidget(QLabel("Offline-parse type:"))
     window.offline_group = QButtonGroup()
-    for key, text in [("full", "全量解析"), ("incremental", "增量解析"), ("all", "全部截图解析")]:
+    for key, text in [("full", "Full parse"), ("incremental", "增量解析"), ("all", "全部截图解析")]:
         sub_row = QHBoxLayout()
         sub_row.setSpacing(6)
         rb = QRadioButton(text)
@@ -83,7 +83,7 @@ def _build_offline_frame(window, scan_card, offline_help, show_help):
         help_btn.setObjectName("btnHelp")
         help_btn.clicked.connect(
             lambda checked, k=key, parent=help_btn: show_help(
-                parent, "离线解析说明", offline_help.get(k, ""),
+                parent, "Offline-parse notes", offline_help.get(k, ""),
             )
         )
         sub_row.addWidget(help_btn)
@@ -98,13 +98,13 @@ def _build_total_count_frame(window, scan_card):
     total_count_layout = QHBoxLayout(window.total_count_frame)
     total_count_layout.setContentsMargins(28, 4, 0, 4)
     total_count_layout.setSpacing(8)
-    total_count_layout.addWidget(QLabel("库存数量:"))
+    total_count_layout.addWidget(QLabel("Inventory count:"))
     window.total_count_edit = QLineEdit()
-    window.total_count_edit.setPlaceholderText("请输入当前库存数量")
+    window.total_count_edit.setPlaceholderText("Enter the current inventory count")
     window.total_count_edit.setValidator(QIntValidator(1, 2000, window.total_count_edit))
     window.total_count_edit.setMaximumWidth(180)
     total_count_layout.addWidget(window.total_count_edit)
-    window.scan_post_action_btn = QPushButton("管理")
+    window.scan_post_action_btn = QPushButton("Manage")
     window.scan_post_action_btn.setObjectName("btnPrimary")
     window.scan_post_action_btn.setMaximumWidth(82)
     if hasattr(window, "_open_scan_post_action_manager"):
@@ -120,15 +120,15 @@ def _build_full_scan_driver_frame(window, scan_card):
     driver_layout = QHBoxLayout(window.full_scan_driver_frame)
     driver_layout.setContentsMargins(28, 4, 0, 4)
     driver_layout.setSpacing(10)
-    driver_layout.addWidget(QLabel("操作方式:"))
+    driver_layout.addWidget(QLabel("Operation:"))
     window.full_scan_driver_group = QButtonGroup()
     prefs = getattr(window, "_ui_preferences", {}) or {}
     preferred = str(prefs.get("full_scan_capture_driver", "mouse"))
     if preferred not in {"mouse", "gamepad"}:
         preferred = "mouse"
     for button_id, key, text in (
-        (1, "mouse", "鼠标扫描（默认）"),
-        (2, "gamepad", "虚拟手柄扫描（兜底）"),
+        (1, "mouse", "Mouse scan (default)"),
+        (2, "gamepad", "Virtual gamepad scan (fallback)"),
     ):
         rb = QRadioButton(text)
         rb.setProperty("capture_driver", key)
@@ -161,10 +161,10 @@ def build_scan_processing_options(window, scan_card, show_help):
     dual_thread_layout = QHBoxLayout(window.scan_dual_thread_frame)
     dual_thread_layout.setContentsMargins(28, 0, 0, 4)
     dual_thread_layout.setSpacing(8)
-    window.scan_dual_thread_check = QCheckBox("双线程处理")
+    window.scan_dual_thread_check = QCheckBox("Multi-threading")
     prefs = getattr(window, "_ui_preferences", {}) or {}
     window.scan_dual_thread_check.setChecked(bool(prefs.get("full_scan_dual_thread_processing", True)))
-    window.scan_amd_compat_check = QCheckBox("异常兼容模式")
+    window.scan_amd_compat_check = QCheckBox("Exception-compatibility mode")
     window.scan_amd_compat_check.setChecked(bool(prefs.get("full_scan_amd_compatibility", False)))
 
     def _save_scan_dual_thread_preference(enabled):
@@ -186,7 +186,7 @@ def build_scan_processing_options(window, scan_card, show_help):
     dual_help_btn.clicked.connect(
         lambda _checked=False, parent=dual_help_btn: show_help(
             parent,
-            "双线程处理说明",
+            "Multi-threading notes",
             "· 鼠标与虚拟手柄均边扫描边解析，速度更快\n"
             "· 使用标准解析线程；出现卡顿、重启或异常时请关闭",
         )
@@ -213,7 +213,7 @@ def build_scan_processing_options(window, scan_card, show_help):
     amd_help_btn.clicked.connect(
         lambda _checked=False, parent=amd_help_btn: show_help(
             parent,
-            "异常兼容模式说明",
+            "Exception-compatibility mode notes",
             "· 此模式使用低负载串行解析\n"
             "· 此模式会进一步放慢点击、滚轮和解析节奏\n"
             "· 开启后关闭双线程处理\n"
@@ -234,9 +234,9 @@ def _build_drone_frame(window, scan_card, drone_help, show_help):
     window.drone_frame.setVisible(False)
     drone_layout = QHBoxLayout(window.drone_frame)
     drone_layout.setContentsMargins(28, 4, 0, 4)
-    drone_layout.addWidget(QLabel("无人机模式:"))
+    drone_layout.addWidget(QLabel("Drone mode:"))
     window.drone_group = QButtonGroup()
-    for value, text in [("2", "半自动模式（推荐）"), ("1", "全自动模式")]:
+    for value, text in [("2", "Semi-auto mode (recommended)"), ("1", "全自动模式")]:
         sub_row = QHBoxLayout()
         sub_row.setSpacing(6)
         rb = QRadioButton(text)
@@ -247,7 +247,7 @@ def _build_drone_frame(window, scan_card, drone_help, show_help):
         help_btn.setObjectName("btnHelp")
         help_btn.clicked.connect(
             lambda checked, v=value, parent=help_btn: show_help(
-                parent, "增量模式说明", drone_help.get(v, ""),
+                parent, "Incremental-mode notes", drone_help.get(v, ""),
             )
         )
         sub_row.addWidget(help_btn)
@@ -257,7 +257,7 @@ def _build_drone_frame(window, scan_card, drone_help, show_help):
 
 
 def _build_priority_card(window, layout, role_selector_cls):
-    priority_card = window._card("第二步 · 角色优先级配置")
+    priority_card = window._card("Step 2 \u00b7 Character priority")
     window.role_selector = role_selector_cls()
     window.role_selector.orderChanged.connect(window._on_priority_changed)
     priority_card.layout().addWidget(window.role_selector)
@@ -265,17 +265,17 @@ def _build_priority_card(window, layout, role_selector_cls):
 
 
 def _build_strategy_card(window, layout):
-    strategy_card = window._card("第三步 · 分配策略")
+    strategy_card = window._card("Step 3 \u00b7 Allocation strategy")
     title_item = strategy_card.layout().takeAt(0)
     title_label = title_item.widget() if title_item is not None else None
     if title_label is None:
-        title_label = QLabel("第三步 · 分配策略")
+        title_label = QLabel("Step 3 \u00b7 Allocation strategy")
         title_label.setObjectName("cardTitle")
     header = QHBoxLayout()
     header.setSpacing(0)
     header.addWidget(title_label)
     header.addSpacing(max(1, title_label.fontMetrics().horizontalAdvance("　") // 2))
-    window.allocation_filter_settings_button = QPushButton("设置")
+    window.allocation_filter_settings_button = QPushButton("Settings")
     window.allocation_filter_settings_button.setObjectName("allocationFilterSettingsButton")
     window.allocation_filter_settings_button.setFixedSize(54, 28)
     window.allocation_filter_settings_button.clicked.connect(
@@ -287,9 +287,9 @@ def _build_strategy_card(window, layout):
 
     window.strategy_group = QButtonGroup()
     strategy_options = [
-        "角色优先 — 按角色顺序配装，优先照顾前排角色",
-        "全局最优 — 追求全队总分最高，适合整体重排",
-        "增量更新 — 保留已穿戴装备，只用闲置装备补配",
+        "Character priority: outfit by character order, favoring front-line characters",
+        "Global optimum: maximize the team total, best for a full reorder",
+        "Incremental update: keep what is worn and only fill in with idle equipment",
     ]
     for index, text in enumerate(strategy_options):
         rb = QRadioButton(text)
@@ -300,7 +300,7 @@ def _build_strategy_card(window, layout):
 
 
 def _build_run_button(window, layout):
-    window.btn_run = QPushButton("⚡  开始计算")
+    window.btn_run = QPushButton("\u26a1  Calculate")
     window.btn_run.setObjectName("btnPrimary")
     window.btn_run.setFixedHeight(46)
     window.btn_run.setStyleSheet("#btnPrimary{font-size:15px;font-weight:700;border-radius:10px}")
@@ -316,9 +316,9 @@ def _build_result_card(window, layout):
     )
     result_layout = QVBoxLayout(window.result_card)
     result_header = QHBoxLayout()
-    result_header.addWidget(QLabel("计算结果"))
+    result_header.addWidget(QLabel("Calculation results"))
     result_header.addStretch()
-    window.btn_save = QPushButton("保存装备锁定")
+    window.btn_save = QPushButton("Save equipment lock")
     window.btn_save.setObjectName("btnAction")
     window.btn_save.clicked.connect(lambda _checked=False: window._save_alloc())
     result_header.addWidget(window.btn_save)

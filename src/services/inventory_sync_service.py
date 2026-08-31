@@ -38,7 +38,7 @@ def _utc_now() -> str:
 @dataclass(frozen=True)
 class InventorySyncState:
     phase: SyncPhase = "stopped"
-    message: str = "背包同步尚未启动"
+    message: str = "Inventory sync hasn't started"
     running: bool = False
     capturing: bool = False
     pending_item_count: int | None = None
@@ -313,7 +313,7 @@ class InventorySyncService:
 
         client = self._client
         if client is None or not self.is_running:
-            raise RuntimeError("背包同步服务未运行，不能调用一键装配")
+            raise RuntimeError("Inventory sync service isn't running; can't call one-click assembly.")
         return client.equip_one_key(
             character=character,
             placements=placements,
@@ -392,11 +392,11 @@ class InventorySyncService:
     def _equipment_client(self) -> InventoryCoreClient:
         client = self._client
         if client is None or not self.is_running:
-            raise RuntimeError("背包同步服务未运行，不能修改装备状态")
+            raise RuntimeError("Inventory sync service isn't running; can't change equipment state.")
         hello = self.core_hello_result or {}
         capabilities = hello.get("capabilities", [])
         if not isinstance(capabilities, list) or "equipment" not in capabilities:
-            raise RuntimeError("当前 nte-core 不支持 equipment 状态管理能力")
+            raise RuntimeError("The current nte-core does not support equipment-state management")
         return client
 
     def add_state_handler(self, handler: StateHandler) -> None:
@@ -435,7 +435,7 @@ class InventorySyncService:
         log_event(
             "INFO",
             "inventory_sync.started",
-            "启动背包同步服务",
+            "Start the inventory sync service",
             self._operation_context,
         )
         self._stop_requested.clear()
@@ -486,7 +486,7 @@ class InventorySyncService:
 
         expected = frozenset((int(slot), int(serial)) for slot, serial in required_uids)
         if not expected:
-            raise ValueError("角色局部复核至少需要一件装备 UID")
+            raise ValueError("Per-character verification needs at least one equipment UID.")
         deadline = time.monotonic() + max(0.0, float(timeout))
         with self._state_condition:
             while True:
@@ -521,7 +521,7 @@ class InventorySyncService:
 
         expected = frozenset((int(slot), int(serial)) for slot, serial in required_uids)
         if not expected:
-            raise ValueError("角色局部复核至少需要一件装备 UID")
+            raise ValueError("Per-character verification needs at least one equipment UID.")
         deadline = time.monotonic() + max(0.0, float(timeout))
         with self._state_condition:
             while True:
@@ -558,7 +558,7 @@ class InventorySyncService:
 
         expected = frozenset((int(slot), int(serial)) for slot, serial in required_uids)
         if not expected:
-            raise ValueError("状态管理快照至少需要一件装备 UID")
+            raise ValueError("State-management snapshot needs at least one equipment UID.")
         deadline = time.monotonic() + max(0.0, float(timeout))
         with self._state_condition:
             while True:
@@ -727,7 +727,7 @@ class InventorySyncService:
         self._event_ready.set()
         thread.join(timeout)
         if thread.is_alive():
-            raise TimeoutError("背包同步服务未能在限定时间内停止")
+            raise TimeoutError("Inventory sync service didn't stop within the time limit.")
         self._thread = None
 
     def wait_for_phase(self, phase: SyncPhase, timeout: float = 10.0) -> InventorySyncState:

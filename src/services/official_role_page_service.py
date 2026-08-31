@@ -120,22 +120,22 @@ def calculate_official_role_damage_breakdown(
 
     bonuses = [
         {
-            "source": "角色基础", "label": "生命值",
+            "source": "Character basics", "label": "生命值",
             "value": values.health_base - combined_stats.get("HPMaxBase", 0.0),
             "percent": False,
         },
         {
-            "source": "角色基础", "label": "攻击力",
+            "source": "Character basics", "label": "攻击力",
             "value": values.attack_base - combined_stats.get("AtkBase", 0.0),
             "percent": False,
         },
         {
-            "source": "角色基础", "label": "防御力",
+            "source": "Character basics", "label": "防御力",
             "value": values.defense_base - combined_stats.get("DefBase", 0.0),
             "percent": False,
         },
-        {"source": "角色基础", "label": "暴击率", "value": 0.05, "percent": True},
-        {"source": "角色基础", "label": "暴击伤害", "value": 0.50, "percent": True},
+        {"source": "Character basics", "label": "暴击率", "value": 0.05, "percent": True},
+        {"source": "Character basics", "label": "暴击伤害", "value": 0.50, "percent": True},
     ]
     context = (detail.get("equipment_contexts") or {}).get(context_key) or {}
     raw_equipment_stats = _equipment_property_stats(
@@ -151,7 +151,7 @@ def calculate_official_role_damage_breakdown(
     for source, source_stats in (
         ("弧盘", fork_stats),
         ("空幕/驱动", raw_equipment_stats),
-        ("额外形状", shape_stats),
+        ("Extra shape", shape_stats),
     ):
         for property_id, value in source_stats.items():
             if value:
@@ -168,7 +168,7 @@ def calculate_official_role_damage_breakdown(
         {
             "name": "技能伤害倍率",
             "value": values.skill_multiplier,
-            "detail": "角色面板统一按 100% 计算",
+            "detail": "The character panel is calculated uniformly at 100%.",
         },
         {
             "name": f"倍率对应属性（{scaling_names[values.scaling_stat]}）",
@@ -313,7 +313,7 @@ def _display_loadout_slot_name(
     slot_name = str(slot.get("slot_name") or "").strip()
     if (
         str(slot.get("slot_key") or "") == "primary"
-        and slot_name == "主力"
+        and slot_name == "Main"
     ):
         return str(character.get("name_zh") or slot_name)
     return slot_name
@@ -622,7 +622,7 @@ def load_official_role_detail(
             },
             **extra_saved_contexts,
             "theory": {
-                "title": "理论最优",
+                "title": "Theoretical optimum",
                 "items": (),
                 "available": equipment_plan is not None,
                 "core_item_id": (equipment_plan or {}).get("core_item_id"),

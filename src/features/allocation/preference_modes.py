@@ -20,4 +20,4 @@ def role_preference_mode_error(strategy: str, tape_main_filters=None, crit_prior
         return None
     if not has_role_preference_configs(tape_main_filters, crit_priority_modes, crit_rate_caps):
         return None
-    return "词条自选和暴击率上限功能仅限于角色优先或增量更新模式。请切换分配策略，或清空卡带主词条自选、驱动词条自选和暴击率上限。"
+    return "Self-selected stats and the crit-rate cap apply only to character-priority or incremental-update modes. Change the allocation strategy, or clear the tape-main-stat selection, drive-stat selection and crit-rate cap."

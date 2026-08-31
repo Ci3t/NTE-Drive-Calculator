@@ -22,7 +22,7 @@ def assignment_weight_tooltip(
     if candidate is None:
         return ""
     labels = getattr(owner, "_weighted_property_names", {})
-    lines = ["账号 SQLite 词条权重"]
+    lines = ["Account SQLite stat weights"]
     if assignment.kind == "core":
         for stat in candidate.main_stats:
             property_id = str(stat.property_id)

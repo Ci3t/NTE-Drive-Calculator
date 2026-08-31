@@ -81,7 +81,7 @@ def _do_exec(self):
     sm = str(self.scan_group.checkedId())
     parse_only = not sel and sm in ("1", "2", "3")
     if not sel and not parse_only:
-        QMessageBox.warning(self.dialog_parent, "提示", "请先选择目标角色！")
+        QMessageBox.warning(self.dialog_parent, "Tip", "请先选择目标角色！")
         return
     total_drives = None
     capture_driver = "mouse"
@@ -97,23 +97,23 @@ def _do_exec(self):
         if not raw_count:
             QMessageBox.warning(
                 self.dialog_parent,
-                "提示",
-                "全量扫描前请先填写库存数量。",
+                "Tip",
+                "Please fill in the inventory count before the full scan.",
             )
             return
         total_drives = int(raw_count)
         if not 0 < total_drives <= 2000:
             QMessageBox.warning(
                 self.dialog_parent,
-                "提示",
-                "库存数量必须在 1-2000 之间。",
+                "Tip",
+                "Inventory count must be between 1 and 2000.",
             )
             return
     if parse_only:
         QMessageBox.information(
             self.dialog_parent,
-            "仅生成库存数据",
-            "当前未选择任何角色，本次扫描解析只会写入 SQLite 背包快照，不会进行配装计算。",
+            "Generate inventory data only",
+            "No character is selected; this scan parse will only write the SQLite inventory snapshot, not run a loadout calculation.",
         )
     offline_scope = None
     if sm == "3":
@@ -122,7 +122,7 @@ def _do_exec(self):
         if offline_scope == "all":
             ret = QMessageBox.warning(
                 self.dialog_parent,
-                "全部截图解析",
+                "All-screenshot parse",
                 "全部截图解析会读取文件夹根目录下所有截图，可能导致旧截图重复写入库存。\n\n如若产生库存异常，请重新全量扫描。\n\n确定继续吗？",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
@@ -135,8 +135,8 @@ def _do_exec(self):
         if pending_drone_mode == "auto" and not (dependencies.screenshot_dir / "raw_drive_0001.png").exists():
             QMessageBox.warning(
                 self.dialog_parent,
-                "需要重新全量扫描",
-                "由于版本更新解析逻辑变动，需要重新进行全量扫描",
+                "A full rescan is needed",
+                "The parse logic changed with the version update; a full rescan is needed",
             )
             return
     strat = ["role_priority", "global_optimal", "update_mode"][max(0, min(2, self.strategy_group.checkedId()))]
@@ -158,7 +158,7 @@ def _do_exec(self):
     if preference_error:
         QMessageBox.warning(
             self.dialog_parent,
-            "词条自选不可用",
+            "Stat self-selection unavailable",
             preference_error,
         )
         return
@@ -176,12 +176,12 @@ def _do_exec(self):
         if post_action_error:
             QMessageBox.warning(
                 self.dialog_parent,
-                "扫描后管理配置无效",
+                "Invalid post-scan management config",
                 post_action_error,
             )
             return
     self.btn_run.setEnabled(False)
-    self.btn_run.setText("⏳ 计算中...")
+    self.btn_run.setText("\u23f3 Calculating...")
     self.result_card.setVisible(False)
     self._pending_strat = strat
     self._pending_sel = sel
@@ -250,7 +250,7 @@ def _start_vision_processing(self, replace_output=False, parse_scope="all"):
     skip_names = self._prepare_incremental_parse(parse_scope)
     if skip_names is None:
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         return
     matching_files = self._matching_scope_files(parse_scope, skip_names)
@@ -258,14 +258,14 @@ def _start_vision_processing(self, replace_output=False, parse_scope="all"):
         deleted = self._delete_paths(getattr(self, "_pending_delete_after_parse", []) or [])
         self._pending_delete_after_parse = []
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         self._update_inventory_status()
         _scan_event(
             self,
             "INFO",
             "scanning.succeeded",
-            "扫描解析完成",
+            "Scan parse complete",
             success_count=0,
             failed_count=0,
             duplicate_count=deleted,
@@ -273,7 +273,7 @@ def _start_vision_processing(self, replace_output=False, parse_scope="all"):
         )
         QMessageBox.information(
             self.dialog_parent,
-            "解析完成",
+            "Parse complete",
             f"解析成功 0 张，解析失败 0 张，过滤重复 {deleted} 张。",
         )
         return
@@ -287,7 +287,7 @@ def _start_vision_processing(self, replace_output=False, parse_scope="all"):
     )
     self._progress_dlg = QProgressDialog(
         "正在解析截图...",
-        "取消",
+        "Cancel",
         0,
         100,
         self.dialog_parent,
@@ -316,11 +316,11 @@ def _on_vision_done(self, stats):
     stats = stats or {}
     if not _scanning_dependencies_are_current(self, dependencies):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         return
     self._pending_archive_paths = []
-    logger.info("视觉解析线程完成，准备启动分配计算...")
+    logger.info("Vision parse thread finished; about to start the allocation computation...")
     if hasattr(self, "_progress_dlg") and self._progress_dlg:
         self._progress_dlg.close()
     vision_worker = getattr(self, "_vision_worker", None)
@@ -341,13 +341,13 @@ def _on_vision_done(self, stats):
                     self,
                     "WARNING",
                     "scanning.cancelled",
-                    "用户取消扫描补录",
+                    "User cancelled scan re-entry",
                     pending_manual_count=pending_manual_count,
                 )
                 QMessageBox.information(
                     self.dialog_parent,
-                    "补录已取消",
-                    "本次全量视觉扫描未写入 SQLite 背包快照。",
+                    "Re-entry cancelled",
+                    "This full vision scan did not write a SQLite inventory snapshot.",
                 )
                 return
             manual_items = manual_result
@@ -357,13 +357,13 @@ def _on_vision_done(self, stats):
                 self,
                 "ERROR",
                 "scanning.failed",
-                "扫描补录失败",
+                "Scan re-entry failed",
                 stage="manual_recovery",
                 error=exc,
             )
             QMessageBox.warning(
                 self.dialog_parent,
-                "补录失败",
+                "Re-entry failed",
                 f"本次扫描未写入 SQLite 背包快照：{exc}",
             )
             return
@@ -383,17 +383,17 @@ def _on_vision_done(self, stats):
             self,
             "WARNING",
             "scanning.incomplete",
-            "全量视觉扫描解析不完整",
+            "Full vision-scan parse is incomplete",
             expected_count=exc.expected_count,
             parsed_count=exc.parsed_count,
             failed_count=exc.failed_count,
         )
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         QMessageBox.warning(
             self.dialog_parent,
-            "扫描结果不完整",
+            "Scan result is incomplete",
             f"{exc}\n本次结果未切换 SQLite 当前库存快照。",
         )
         return
@@ -403,13 +403,13 @@ def _on_vision_done(self, stats):
             self,
             "ERROR",
             "scanning.failed",
-            "视觉库存快照写入失败",
+            "Vision inventory snapshot write failed",
             stage="snapshot_commit",
             error=exc,
         )
         QMessageBox.warning(
             self.dialog_parent,
-            "库存写入失败",
+            "Inventory write failed",
             f"本次扫描未写入 SQLite 背包快照：{exc}",
         )
         return
@@ -426,7 +426,7 @@ def _on_vision_done(self, stats):
         self,
         "INFO",
         "scanning.succeeded",
-        "扫描解析完成",
+        "Scan parse complete",
         parse_scope=stats.get("parse_scope"),
         success_count=success_count,
         failed_count=failed_count,
@@ -467,18 +467,18 @@ def _on_vision_done(self, stats):
     if getattr(self, "_pending_parse_only", False):
         self._pending_archive_paths = []
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._update_inventory_status()
         QMessageBox.information(
             self.dialog_parent,
-            "库存数据已生成",
+            "Inventory data generated",
             summary + "\n\n本次未配置角色优先级，已仅生成/更新 SQLite 背包快照，未进行配装计算。",
         )
         self._pending_parse_only = False
         return
     from PySide6.QtCore import QTimer
 
-    QMessageBox.information(self.dialog_parent, "截图解析完成", summary)
+    QMessageBox.information(self.dialog_parent, "Screenshot parse complete", summary)
     QTimer.singleShot(100, self._start_allocation_worker)
 
 
@@ -487,17 +487,17 @@ def _on_vision_error(self, err):
         self,
         "ERROR",
         "scanning.failed",
-        "截图解析失败",
+        "Screenshot parse failed",
         stage="vision_parse",
         error=err,
     )
     self._progress_dlg.close()
     self.btn_run.setEnabled(True)
-    self.btn_run.setText("⚡  开始计算")
+    self.btn_run.setText("\u26a1  Calculate")
     self._pending_parse_only = False
     QMessageBox.critical(
         self.dialog_parent,
-        "解析失败",
+        "Parse failed",
         f"截图解析出错:\n{err}",
     )
 
@@ -507,10 +507,10 @@ def _on_vision_cancel(self):
     if vision_worker is not None and vision_worker.isRunning():
         vision_worker.request_cancel()
         self._progress_dlg.setCancelButton(None)
-        self._progress_dlg.setLabelText("正在取消解析，等待当前截图处理完成...")
+        self._progress_dlg.setLabelText("Cancelling parse; waiting for the current screenshot to finish...")
         return
     self.btn_run.setEnabled(True)
-    self.btn_run.setText("⚡  开始计算")
+    self.btn_run.setText("\u26a1  Calculate")
 
 
 def _on_vision_canceled(self, count):
@@ -518,17 +518,17 @@ def _on_vision_canceled(self, count):
         self,
         "WARNING",
         "scanning.cancelled",
-        "用户取消截图解析",
+        "User cancelled the screenshot parse",
         parsed_count=int(count or 0),
     )
     if hasattr(self, "_progress_dlg") and self._progress_dlg:
         self._progress_dlg.close()
     self.btn_run.setEnabled(True)
-    self.btn_run.setText("开始计算")
+    self.btn_run.setText("Start calculation")
     self._pending_parse_only = False
     QMessageBox.information(
         self.dialog_parent,
-        "解析已取消",
+        "Parse cancelled",
         vision_cancel_message(count),
     )
 
@@ -576,13 +576,13 @@ def _start_gamepad_scan(
         )
     ret = QMessageBox.question(
         self.dialog_parent,
-        "全量扫描准备",
+        "Full-scan preparation",
         "点击“确定”后程序会最小化并准备开始全量扫描。\n\n"
         "请切换至游戏的驱动仓库页面。\n"
         + (
-            "请把列表滚动到顶部；程序会在倒计时后按网格随机偏移点击并滚动遍历截图。"
+            "Scroll the list to the top; after the countdown the app clicks with random grid offsets and scrolls through the screenshots."
             if capture_driver == "mouse"
-            else "请确保选中第一排第一个驱动；程序会在倒计时后接管虚拟手柄遍历截图。"
+            else "Make sure the first drive in the first row is selected; after the countdown the app takes over the virtual gamepad to page through."
         )
         + action_hint,
         QMessageBox.Ok | QMessageBox.Cancel,
@@ -590,7 +590,7 @@ def _start_gamepad_scan(
     )
     if ret != QMessageBox.Ok:
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._replace_inventory_on_next_parse = False
         self._pending_scan_mode = None
         self._gamepad_post_actions_enabled = False
@@ -629,7 +629,7 @@ def _start_gamepad_scan(
     self._gamepad_worker.processing_done.connect(self._on_gamepad_pipeline_done)
     self._gamepad_worker.error.connect(self._on_gamepad_error)
     self._start_scan_hotkeys(capture_driver)
-    label = "鼠标" if capture_driver == "mouse" else "手柄"
+    label = "Mouse" if capture_driver == "mouse" else "手柄"
     self.btn_run.setText(f"⏳  {label}扫描/解析中... ({self._hotkey_manager.configuration.stop} 停止)")
     self._gamepad_worker.start()
 
@@ -648,13 +648,13 @@ def _on_gamepad_scan_done(self, captured, total):
         self._on_gamepad_parse_progress(current, progress_total, filename)
         return
     self._progress_dlg = QProgressDialog(
-        "扫描完成，正在解析截图...",
+        "Scan complete; parsing screenshots...",
         "",
         0,
         progress_total,
         self.dialog_parent,
     )
-    self._progress_dlg.setWindowTitle("全量解析进度")
+    self._progress_dlg.setWindowTitle("Full-parse progress")
     self._progress_dlg.setMinimumWidth(420)
     self._progress_dlg.setAutoClose(False)
     self._progress_dlg.setAutoReset(False)
@@ -700,7 +700,7 @@ def _on_gamepad_error(self, err):
         self,
         "ERROR",
         "scanning.failed",
-        "全量视觉扫描失败",
+        "Full vision scan failed",
         stage="full_visual_pipeline",
         error=err,
     )
@@ -714,11 +714,11 @@ def _on_gamepad_error(self, err):
     if hasattr(self, "_progress_dlg") and self._progress_dlg:
         self._progress_dlg.close()
     self.btn_run.setEnabled(True)
-    self.btn_run.setText("⚡  开始计算")
+    self.btn_run.setText("\u26a1  Calculate")
     self._pending_parse_only = False
     QMessageBox.critical(
         self.dialog_parent,
-        "全量视觉扫描失败",
+        "Full vision scan failed",
         f"全量扫描出错:\n{err}",
     )
 
@@ -734,7 +734,7 @@ def _on_gamepad_pipeline_done(self, stats):
     self._pending_scan_mode = None
     if stats.get("discarded_stale"):
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         return
     self._on_vision_done(stats)
@@ -759,20 +759,20 @@ def _on_scan_done(self, count):
     else:
         self._replace_inventory_on_next_parse = False
         self.btn_run.setEnabled(True)
-        self.btn_run.setText("⚡  开始计算")
+        self.btn_run.setText("\u26a1  Calculate")
         self._pending_parse_only = False
         _scan_event(
             self,
             "INFO",
             "scanning.succeeded",
-            "扫描完成但没有捕获新装备",
+            "Scan complete with no new equipment captured",
             captured_count=0,
             snapshot_written=False,
         )
         QMessageBox.information(
             self.dialog_parent,
-            "扫描完成",
-            "未捕获到新装备，无需解析。",
+            "Scan complete",
+            "No new equipment captured; nothing to parse.",
         )
 
 
@@ -781,7 +781,7 @@ def _on_scan_error(self, err):
         self,
         "ERROR",
         "scanning.failed",
-        "扫描捕获失败",
+        "Scan capture failed",
         stage="capture",
         error=err,
     )
@@ -789,11 +789,11 @@ def _on_scan_error(self, err):
     self.showNormal()
     self.activateWindow()
     self.btn_run.setEnabled(True)
-    self.btn_run.setText("⚡  开始计算")
+    self.btn_run.setText("\u26a1  Calculate")
     self._pending_parse_only = False
     QMessageBox.critical(
         self.dialog_parent,
-        "扫描失败",
+        "Scan failed",
         f"扫描出错:\n{err}",
     )
 

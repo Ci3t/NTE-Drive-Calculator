@@ -267,7 +267,7 @@ def _sqlite_inventory_item_display(row, suit_names):
             EQUIP_UID: uid,
             EQUIP_TYPE: "tape",
             EQUIP_SET_NAME: (
-                "空空幕"
+                "Empty hollow"
                 if row.get("virtual")
                 else suit_names.get(
                     str(row.get("suit_id") or ""),

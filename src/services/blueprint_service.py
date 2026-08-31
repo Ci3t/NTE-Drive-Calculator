@@ -258,7 +258,7 @@ def solve_blueprints_from_static(
             ),
             "core_level": int(plan.get("core_level") or 0),
             "suit_name": str(suit.get("name_zh") or suit["suit_id"]),
-            "preferred_extra_label": preferred_label or "无特定偏好",
+            "preferred_extra_label": preferred_label or "No specific preference",
             "blueprints": candidates,
         }
     for custom in custom_characters:
@@ -289,7 +289,7 @@ def solve_blueprints_from_static(
             "core_name": "未配置卡带",
             "core_level": 0,
             "suit_name": str(suit.get("name_zh") or suit["suit_id"]),
-            "preferred_extra_label": "无特定偏好",
+            "preferred_extra_label": "No specific preference",
             "blueprints": candidates,
             "is_custom": True,
         }

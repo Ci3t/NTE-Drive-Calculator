@@ -76,7 +76,7 @@ def probe_equipment_pipe() -> dict[str, Any]:
         if wait_named_pipe(EQUIPMENT_PIPE_NAME, 0):
             result.update({
                 "state": "available",
-                "message": "已发现可连接的装备插件命名管道。",
+                "message": "Found a connectable equipment-plugin named pipe.",
             })
             return result
         error_code = ctypes.get_last_error()
@@ -90,10 +90,10 @@ def probe_equipment_pipe() -> dict[str, Any]:
         message = "未发现装备插件命名管道：DLL 未被当前游戏进程加载、插件初始化失败，或 DLL 使用了其他 IPC 版本。"
     elif error_code in {121, 231}:
         state = "busy"
-        message = "已发现装备插件命名管道，但当前没有空闲连接实例；请结合极速装配运行日志判断是否为连接时机或超时问题。"
+        message = "Found an equipment-plugin named pipe, but no idle connection; check the fast-apply log to see if this is a timing or timeout issue."
     elif error_code == 5:
         state = "access_denied"
-        message = "命名管道访问被拒绝：请检查应用与游戏是否以相同权限级别运行。"
+        message = "Named pipe access denied; check that the app and game run at the same permission level."
     else:
         state = "error"
         message = "命名管道探测失败；请将错误码和完整诊断一并反馈。"
@@ -184,7 +184,7 @@ def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
 
     lines = ["NTE Drive Calc · dwmapi 装备插件诊断"]
     if not result.get("ok"):
-        lines.extend(["", "检测失败", f"原因：{result.get('error', '未选择有效的 HTGame.exe')} "])
+        lines.extend(["", "Check failed", f"原因：{result.get('error', '未选择有效的 HTGame.exe')} "])
     else:
         target = result.get("target_plugin") if isinstance(result.get("target_plugin"), Mapping) else {}
         bundled = result.get("bundled_plugin") if isinstance(result.get("bundled_plugin"), Mapping) else {}
@@ -202,7 +202,7 @@ def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
         if result.get("recorded_workspace"):
             lines.append(
                 "已注册工作区与本程序部署记录："
-                + ("一致" if result.get("registered_workspace_matches_record") else "不一致")
+                + ("Consistent" if result.get("registered_workspace_matches_record") else "不一致")
             )
         sdk_cache = (
             result.get("registered_workspace_sdk_cache")
@@ -221,13 +221,13 @@ def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
         if configured_hash:
             lines.append(
                 "游戏目录 DLL 与本程序部署记录："
-                + ("一致" if result.get("target_matches_recorded_deployment") else "不一致")
+                + ("Consistent" if result.get("target_matches_recorded_deployment") else "不一致")
             )
 
     pipe = result.get("pipe") if isinstance(result.get("pipe"), Mapping) else {}
     lines.extend([
         "",
-        "命名管道检测",
+        "Named pipe detection",
         f"管道：{pipe.get('name', EQUIPMENT_PIPE_NAME)}",
         f"状态：{pipe.get('state', '未知')}",
         f"说明：{pipe.get('message', '无')}",

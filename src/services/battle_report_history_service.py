@@ -89,7 +89,7 @@ class BattleReportHistoryService:
     def _open_current_dao(self) -> UserDataDao:
         dependencies = self._dependencies
         if not self._context_is_current(dependencies):
-            raise StaleBattleReportContextError("战报账号上下文已经变化")
+            raise StaleBattleReportContextError("The battle report's account context has changed.")
         if not dependencies.user_database_path.is_file():
             raise UserDataError("冻结账号的用户数据库不存在")
         user_dao = UserDataDao(
@@ -107,7 +107,7 @@ class BattleReportHistoryService:
             raise
         if not context_matches:
             user_dao.close()
-            raise StaleBattleReportContextError("战报账号上下文已经变化")
+            raise StaleBattleReportContextError("The battle report's account context has changed.")
         return user_dao
 
     @staticmethod
@@ -117,7 +117,7 @@ class BattleReportHistoryService:
             scope = "current"
         retention_kind = str(record["retention_kind"])
         if retention_kind not in {"auto", "manual"}:
-            raise RuntimeError("战报保留状态无效")
+            raise RuntimeError("The battle report retention is invalid.")
         return StoredBattleSummary(
             battle_record_id=int(record["battle_record_id"]),
             retention_kind=cast(Literal["auto", "manual"], retention_kind),
@@ -133,10 +133,10 @@ class BattleReportHistoryService:
     def _history_entry(record: dict[str, Any]) -> BattleReportHistoryEntry:
         retention_kind = str(record["retention_kind"])
         if retention_kind not in {"auto", "manual"}:
-            raise RuntimeError("战报保留状态无效")
+            raise RuntimeError("The battle report retention is invalid.")
         context_kind = str(record["combat_context_kind"])
         if context_kind not in {"abyss", "non_abyss"}:
-            raise RuntimeError("战报上下文状态无效")
+            raise RuntimeError("The battle report context is invalid.")
         floor = record["abyss_floor"]
         return BattleReportHistoryEntry(
             battle_record_id=int(record["battle_record_id"]),
@@ -163,7 +163,7 @@ class BattleReportHistoryService:
         record = result["record"]
         retention_kind = str(record["retention_kind"])
         if retention_kind not in {"auto", "manual"}:
-            raise RuntimeError("战报保留状态无效")
+            raise RuntimeError("The battle report retention is invalid.")
         return BattleRetentionMutation(
             battle_record_id=int(record["battle_record_id"]),
             retention_kind=cast(Literal["auto", "manual"], retention_kind),

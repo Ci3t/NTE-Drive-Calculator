@@ -77,7 +77,7 @@ class PostActionEvaluator:
                 f"卡带套装映射 {len(score_context.tape_roles_by_set)} 个"
             )
         else:
-            logger.warning("[状态管理] 未能建立图纸可用角色映射，已退回全角色评分")
+            logger.warning("[State management] Couldn't map blueprint-ready characters, fell back to scoring all characters.")
         filter_summary = summarize_post_action_filtering(parsed_items, effective_config)
         state_changes = build_state_changes(
             parsed_items,

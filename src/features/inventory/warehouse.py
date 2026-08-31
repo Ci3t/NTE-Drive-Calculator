@@ -54,9 +54,9 @@ _SHAPE_LABELS = {
 }
 _QUALITY_META = {
     "gold": ("金色", "#e3a23b"),
-    "purple": ("紫色", "#b07bea"),
+    "purple": ("Purple", "#b07bea"),
     "blue": ("蓝色", "#5d9be8"),
-    "green": ("绿色", "#54b86b"),
+    "green": ("Green", "#54b86b"),
 }
 ROLE_AVATAR_ALIASES = {
     "零": "主角",
@@ -146,32 +146,32 @@ def _display_suit_name(value: str) -> str:
 
 def _quality_key(value: Any) -> str:
     text = str(value or "").casefold()
-    if "gold" in text or "golden" in text or "orange" in text or "金" in text or "橙" in text:
+    if "gold" in text or "golden" in text or "orange" in text or "Gold" in text or "橙" in text:
         return "gold"
-    if "purple" in text or "紫" in text:
+    if "purple" in text or "Purple" in text:
         return "purple"
-    if "blue" in text or "蓝" in text:
+    if "blue" in text or "Blue" in text:
         return "blue"
-    if "green" in text or "绿" in text:
+    if "green" in text or "Green" in text:
         return "green"
     return text or "unknown"
 
 
 def _shape_label(geometry: Any) -> str:
     value = str(geometry or "").removeprefix("EquipmentGeometry_").casefold()
-    return _SHAPE_LABELS.get(value, str(geometry or "未知形状"))
+    return _SHAPE_LABELS.get(value, str(geometry or "Unknown shape"))
 
 
 def _drive_type_label(shape: str) -> str:
     """Map official grid geometry to the player-facing drive type label."""
     number = next((char for char in reversed(shape) if char.isdigit()), "")
-    return {"2": "II型驱动", "3": "III型驱动", "4": "IV型驱动"}.get(number, "驱动")
+    return {"2": "Type II drive", "3": "III型驱动", "4": "IV型驱动"}.get(number, "驱动")
 
 
 def _stat_view(stat: Mapping[str, Any], *, main: bool = False) -> dict[str, Any]:
     """Prepare one stat for aligned card rendering while keeping its original value."""
     property_id = str(stat.get("property_id") or "")
-    label = _localized(stat.get("names"), _STAT_LABELS.get(property_id, property_id or "未知属性"))
+    label = _localized(stat.get("names"), _STAT_LABELS.get(property_id, property_id or "Unknown attribute"))
     value = float(stat.get("value", 0.0) or 0.0)
     if stat.get("percent"):
         value_text = f"+{value * 100:g}%"
@@ -331,7 +331,7 @@ def warehouse_item_view(
     kind = str(row.get("kind") or "")
     quality_key = _quality_key(row.get("quality"))
     quality_label, quality_color = _QUALITY_META.get(quality_key, (str(row.get("quality") or "未知"), "#8b949e"))
-    item_name = _localized(row.get("names"), str(row.get("item_id") or "未知装备"))
+    item_name = _localized(row.get("names"), str(row.get("item_id") or "Unknown equipment"))
     suit_name = _display_suit_name(_localized(row.get("suit_names"), str(row.get("suit_id") or "未识别套装")))
     main_stat_rows = [_stat_view(stat, main=True) for stat in _warehouse_main_stats(row, source)]
     sub_stat_rows = [_stat_view(stat) for stat in row.get("sub_stats") or [] if isinstance(stat, Mapping)]
@@ -402,13 +402,13 @@ def _state_tags(row: Mapping[str, Any]) -> list[tuple[str, str]]:
     """Return the card badges for an item's current, possibly unsaved state."""
     tags: list[tuple[str, str]] = []
     if not row.get("state_known", True):
-        return [("状态未知", "#8b949e")]
+        return [("Unknown status", "#8b949e")]
     if row.get("discarded"):
-        tags.append(("已弃置", "#f85149"))
+        tags.append(("Discarded", "#f85149"))
     if row.get("locked"):
-        tags.append(("已锁定", "#d29922"))
+        tags.append(("Locked", "#d29922"))
     if row.get("equipped"):
-        tags.append(("已装备", "#58a6ff"))
+        tags.append(("Equipped", "#58a6ff"))
     return tags
 
 
@@ -417,7 +417,7 @@ def warehouse_item_with_state(item: Mapping[str, Any], target_state: str) -> dic
     if target_state not in {"normal", "locked", "discarded"}:
         raise ValueError(f"未知仓库状态：{target_state}")
     if not item.get("state_known", True):
-        raise ValueError("当前库存来源无法读取或修改锁定、弃置状态")
+        raise ValueError("The current inventory source cannot read or modify lock/discard state")
     updated = dict(item)
     updated["discarded"] = target_state == "discarded"
     updated["locked"] = target_state == "locked"
@@ -723,7 +723,7 @@ class WarehouseCardDelegate(QStyledItemDelegate):
             if max_level:
                 level += f" / {max_level}"
         else:
-            level = "等级未知"
+            level = "Grade unknown"
         self._text(painter, QRect(left + 52, top + 23, width - 112, 16), level, quality_color, 9)
         if item.get("equipped"):
             # Packet snapshots contain an official character ID.  Prefer its
@@ -739,11 +739,11 @@ class WarehouseCardDelegate(QStyledItemDelegate):
             if not avatar.isNull():
                 painter.drawPixmap(avatar_rect, avatar)
             else:
-                self._text(painter, avatar_rect, "已装", theme_color("#58a6ff"), 8, bold=True)
+                self._text(painter, avatar_rect, "Installed", theme_color("#58a6ff"), 8, bold=True)
         content_top = top + 70
         stats = [*(item.get("main_stats") or []), *(item.get("sub_stats") or [])]
         if not stats:
-            self._text(painter, QRect(left, content_top + 7, width, 18), "暂无词条数据", theme_color("#6e7681"), 10)
+            self._text(painter, QRect(left, content_top + 7, width, 18), "No stat data yet", theme_color("#6e7681"), 10)
         else:
             for number, stat in enumerate(stats[:6]):
                 row_rect = QRect(left, content_top + number * 23, width, 21)

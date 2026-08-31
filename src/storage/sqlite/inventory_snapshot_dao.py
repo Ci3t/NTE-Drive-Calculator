@@ -276,7 +276,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
             return snapshot_id
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法导入背包快照") from exc
+            raise UserDataError("Cannot import the inventory snapshot.") from exc
 
     def list_inventory_snapshots(self) -> list[dict[str, Any]]:
         rows = self._rows(

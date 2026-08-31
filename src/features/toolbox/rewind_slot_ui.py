@@ -89,8 +89,8 @@ class RewindSlotUiMixin:
         self._editable_slots.extend([None] * (REWIND_SLOT_COUNT - len(self._editable_slots)))
         self._editable_pricing_rule = RewindPricingRule()
         self._render_rewind_slots(
-            "已保存方案" if self._slots_complete() else "自定义方案",
-            "已载入上次保存的八槽方案。" if self._slots_complete() else "点击空槽，从 12 种驱动中逐个添加。",
+            "Saved plan" if self._slots_complete() else "自定义方案",
+            "The last-saved eight-slot plan is loaded." if self._slots_complete() else "点击空槽，从 12 种驱动中逐个添加。",
         )
 
     def _render_rewind_slots(self, title: str, detail: str) -> None:
@@ -108,7 +108,7 @@ class RewindSlotUiMixin:
         label.setWordWrap(True)
         label.setStyleSheet(themed_style("color:#8b949e;font-size:12px;padding:2px 4px"))
         header.addWidget(label, 1)
-        clear_button = QPushButton("清空候选")
+        clear_button = QPushButton("Clear candidates")
         clear_button.setObjectName("rewindClearCandidates")
         clear_button.setEnabled(any(self._editable_slots))
         clear_button.clicked.connect(self._clear_rewind_slots)
@@ -122,11 +122,11 @@ class RewindSlotUiMixin:
         self._populate_rewind_slot_grid(grid)
         layout.addLayout(grid)
         layout.addStretch(1)
-        self._result_tabs.addTab(page, "推荐结果")
+        self._result_tabs.addTab(page, "Recommendation results")
         complete = self._slots_complete()
         self._save_plan_button.setEnabled(complete)
         self._start_rewind_button.setEnabled(True)
-        self._save_plan_button.setText("保存方案" if complete else "填满八槽后保存")
+        self._save_plan_button.setText("Save plan" if complete else "填满八槽后保存")
 
     def _populate_rewind_slot_grid(self, grid: QGridLayout) -> None:
         filled = [slot for slot in self._editable_slots if slot is not None]
@@ -195,7 +195,7 @@ class RewindSlotUiMixin:
         if selected is None:
             return
         self._editable_slots[slot_index] = selected
-        self._render_rewind_slots("自定义方案", "点击槽位可继续逐个调整形状。")
+        self._render_rewind_slots("Custom plan", "点击槽位可继续逐个调整形状。")
 
     def _serialize_rewind_slots(self) -> list[dict[str, object]]:
         """Serialize the durable plan fields; inventory remains snapshot-derived."""
@@ -212,8 +212,8 @@ class RewindSlotUiMixin:
     def _clear_rewind_slots(self) -> None:
         self._editable_slots = [None] * REWIND_SLOT_COUNT
         self._render_rewind_slots(
-            "自定义方案",
-            "当前页面候选已清空；已保存方案保持不变，重新打开后会再次载入。",
+            "Custom plan",
+            "The current page's candidates are cleared; the saved plan is unchanged and reloads when you reopen it.",
         )
 
     def _slots_complete(self) -> bool:

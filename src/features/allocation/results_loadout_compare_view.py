@@ -127,8 +127,8 @@ class EquipmentLoadoutComparisonPresentationMixin:
                 compact=True,
                 priority_stats=priority_stats,
                 mode=mode,
-                old_title="游戏",
-                new_title="计算",
+                old_title="Game",
+                new_title="Calculate",
             )
         )
         _configure_bonus_more_button(
@@ -139,7 +139,7 @@ class EquipmentLoadoutComparisonPresentationMixin:
                 saved_rows,
                 list(priority_stats),
                 mode,
-                old_title="游戏",
-                new_title="计算",
+                old_title="Game",
+                new_title="Calculate",
             ),
         )

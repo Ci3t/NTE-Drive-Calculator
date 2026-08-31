@@ -67,7 +67,7 @@ class OnboardingGuide:
             QMessageBox.warning(
                 self._parent,
                 "使用教程",
-                "未找到教程图片，请检查 config/templates/guide。",
+                "Tutorial image not found; check config/templates/guide.",
             )
             return
 
@@ -120,7 +120,7 @@ class OnboardingGuide:
         navigation.addWidget(next_button)
         layout.addLayout(navigation)
 
-        dont_show = QCheckBox("不再自动显示")
+        dont_show = QCheckBox("No longer shown automatically")
         dont_show.setChecked(auto)
         layout.addWidget(dont_show)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok)

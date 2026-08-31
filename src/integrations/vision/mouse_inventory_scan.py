@@ -186,7 +186,7 @@ class MouseInventoryLayout:
             item_row, column = divmod(index - 1, self.columns)
             row = item_row - first_visible_row
             if not 0 <= row < self.visible_rows:
-                raise ValueError("末页计划超出可见库存网格")
+                raise ValueError("The last page plan exceeds the visible inventory grid.")
             slots.append(
                 MouseScanSlot(index=index, page=page, row=row, column=column)
             )
@@ -330,7 +330,7 @@ class MouseInventoryScanner:
         try:
             self._input.release_left()
         finally:
-            logger.warning("鼠标全量视觉扫描已收到停止指令")
+            logger.warning("The mouse full visual scan has received the stop command.")
 
     def close(self) -> None:
         if self._closed:
@@ -373,7 +373,7 @@ class MouseInventoryScanner:
     ) -> int:
         started = time.perf_counter()
         if total_drives is None:
-            raise ValueError("鼠标全量扫描需要先填写库存数量。")
+            raise ValueError("The mouse full scan needs the inventory count filled in first.")
         total = int(total_drives)
         if not 0 < total <= self.MAX_INVENTORY_COUNT:
             raise ValueError(f"库存数量必须在 1-{self.MAX_INVENTORY_COUNT} 之间。")
@@ -583,7 +583,7 @@ class MouseInventoryScanner:
         )
         for attempt in range(2):
             if self._stopped:
-                raise MouseInventoryScanError("扫描已停止")
+                raise MouseInventoryScanError("Scan stopped")
             self._input.click(screen_position, content_height=self._content_height(target_frame))
             stable = self._wait_for_selected_panel(slot, self._row_offset_px)
             if stable is not None:
@@ -632,7 +632,7 @@ class MouseInventoryScanner:
         amounts = self._scroll_amounts_for_flip(flip_number)
         for amount in amounts:
             if self._stopped:
-                raise MouseInventoryScanError("扫描已停止")
+                raise MouseInventoryScanError("Scan stopped")
             self._input.scroll(scroll_position, amount)
             self.scroll_command_count += 1
             self.scroll_amounts.append(int(amount))
@@ -643,7 +643,7 @@ class MouseInventoryScanner:
         """Reset the list with the incremental scanner's swipe in reverse."""
 
         if self._stopped:
-            raise MouseInventoryScanError("扫描已停止")
+            raise MouseInventoryScanError("Scan stopped")
         left, top, width, height = game_content_rect(
             frame.rect.width,
             frame.rect.height,
@@ -703,9 +703,9 @@ class MouseInventoryScanner:
             self._target_rect = frame.rect
             return frame
         if int(frame.hwnd) != int(self._target_hwnd or 0):
-            raise MouseInventoryScanError("扫描期间前台窗口发生变化")
+            raise MouseInventoryScanError("The front window changed during scanning.")
         if frame.rect != self._target_rect:
-            raise MouseInventoryScanError("扫描期间游戏客户区尺寸或位置发生变化")
+            raise MouseInventoryScanError("The game client size or position changed during scanning.")
         return frame
 
     def _content_height(self, frame: MouseCapturedFrame) -> int:

@@ -80,7 +80,7 @@ def looks_like_drive_identity(text: str) -> bool:
         return False
     if "驱动块" in clean or "驱动" in clean:
         return True
-    return "驱" in clean and "动" in clean
+    return "Drive" in clean and "动" in clean
 
 
 def looks_like_tape_identity(parser, text: str) -> bool:
@@ -90,9 +90,9 @@ def looks_like_tape_identity(parser, text: str) -> bool:
     if "卡带" in clean:
         return True
 
-    only_cn = "".join(ch for ch in clean if "\u4e00" <= ch <= "\u9fff")
+    only_cn = "".join(ch for ch in clean if "One" <= ch <= "\u9fff")
     for set_name in parser.REAL_SETS_WHITE_LIST:
-        set_cn = "".join(ch for ch in set_name if "\u4e00" <= ch <= "\u9fff")
+        set_cn = "".join(ch for ch in set_name if "One" <= ch <= "\u9fff")
         if set_cn and (set_cn in only_cn or only_cn in set_cn and len(only_cn) >= 3):
             return True
     return False

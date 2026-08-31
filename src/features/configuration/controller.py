@@ -92,7 +92,7 @@ class BasicWeightController:
             started_event="basic_weight.load_started",
             succeeded_event="basic_weight.load_succeeded",
             failed_event="basic_weight.load_failed",
-            message="加载角色基础权重",
+            message="Load character base weights",
         ) as span:
             result = self._load_form_data()
             roles = result["roles"]
@@ -308,7 +308,7 @@ class BasicWeightController:
         log_event(
             "INFO",
             "basic_weight.dirty_exit_decided",
-            "处理基础权重页面未保存修改",
+            "Handling unsaved changes on the base-weight page",
             self.operation(),
             action=action,
             dirty_character_count=int(dirty_count),

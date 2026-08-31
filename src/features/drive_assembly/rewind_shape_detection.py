@@ -33,7 +33,7 @@ def detect_rewind_shape_positions(
 
     array = np.asarray(image)
     if array.ndim != 3 or array.shape[2] < 3:
-        raise RuntimeError("倒带自选页截图格式无效")
+        raise RuntimeError("Invalid screenshot format for the rewind self-select page")
     if len(candidate_centers) != len(_SHAPE_NAMES):
         raise RuntimeError(
             f"倒带自选页候选槽位应为 {len(_SHAPE_NAMES)} 个，实际为 {len(candidate_centers)} 个"
@@ -176,6 +176,6 @@ def _best_unique_assignment(score_rows: Sequence[Sequence[float]]) -> tuple[tupl
         states = next_states
     complete = states.get((1 << len(_SHAPE_NAMES)) - 1)
     if complete is None:
-        raise RuntimeError("倒带自选页未形成完整的 12 种驱动形状匹配")
+        raise RuntimeError("The rewind self-select page did not form a complete 12-shape drive match")
     score, assignment = complete
     return assignment, score

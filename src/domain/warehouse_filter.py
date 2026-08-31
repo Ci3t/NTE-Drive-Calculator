@@ -57,9 +57,9 @@ class WarehouseFilterCatalog:
 _QUALITY_LABELS = {"blue": "蓝色", "purple": "紫色", "gold": "金色"}
 _QUALITY_ORDER = {"blue": 0, "purple": 1, "gold": 2}
 _STATUS_LABELS = {
-    "equipped": "已装备",
-    "locked": "已锁定",
-    "discarded": "已弃置",
+    "equipped": "Equipped",
+    "locked": "Locked",
+    "discarded": "Discarded",
     "other": "其他",
 }
 _STATUS_ORDER = {value: index for index, value in enumerate(_STATUS_LABELS)}

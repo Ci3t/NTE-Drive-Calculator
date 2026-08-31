@@ -34,7 +34,7 @@ class WarehouseInventoryService:
             started_event="warehouse.load_started",
             succeeded_event="warehouse.load_succeeded",
             failed_event="warehouse.load_failed",
-            message="读取仓库稳定快照",
+            message="Read the warehouse stable snapshot",
         ) as span:
             result = self._load_current_snapshot()
             summary = result.get("summary")

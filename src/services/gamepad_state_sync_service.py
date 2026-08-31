@@ -31,10 +31,10 @@ class GamepadStateSyncService:
         effective_config: Mapping[str, Any] | None,
     ) -> dict[str, Any]:
         if not state_changes:
-            logger.info("[状态管理] 没有需要同步的游戏内状态变更")
+            logger.info("[State management] No in-game state changes to sync.")
             return summarize_state_changes([])
         if not hasattr(self.scanner, "sync_equipment_states"):
-            logger.warning("扫描后管理目标已生成，但当前扫描器不支持状态同步，已跳过游戏内处理。")
+            logger.warning("Scan-after-management target generated, but the current scanner doesn't support state sync; in-game handling was skipped.")
             return summarize_state_changes(state_changes, 0)
 
         self._notify_ready()

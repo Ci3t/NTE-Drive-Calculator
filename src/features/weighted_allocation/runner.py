@@ -274,7 +274,7 @@ def restore_weighted_allocation_preview(
     expected = {plan.character_id: plan for plan in persistence.saved_plans}
     selected = {option.character_id: option for option in preview.result.unified.selected}
     if set(selected) != set(expected):
-        raise RuntimeError("已保存方案与当前固定快照的可用角色不一致。")
+        raise RuntimeError("The saved plan's available characters do not match the current fixed snapshot.")
     updated_options = []
     for option in preview.result.unified.selected:
         character_id = option.character_id
@@ -284,7 +284,7 @@ def restore_weighted_allocation_preview(
         preview.result.unified,
         total_score=sum(float(option.score) for option in updated_options),
         selected=tuple(updated_options),
-        explanation=tuple(preview.result.unified.explanation) + ("已按当前官方蓝图恢复保存方案",),
+        explanation=tuple(preview.result.unified.explanation) + ("The saved plan is restored per the current official blueprint",),
     )
     return replace(preview, result=replace(preview.result, unified=unified))
 
@@ -358,7 +358,7 @@ def _restore_saved_option(context, option, signature: WeightedSavedPlanSignature
             official_recommendation_item_id=None,
             score=float(saved.score),
             contributions=(),
-            compatibility=("已保存方案", "当前官方蓝图校验"),
+            compatibility=("Saved plan", "当前官方蓝图校验"),
             virtual=saved.virtual,
             grid_count=(
                 candidate.grid_count if candidate is not None else saved.grid_count
@@ -391,9 +391,9 @@ def run_weighted_allocation(request: WeightedAllocationRequest) -> WeightedAlloc
     if not isinstance(request, WeightedAllocationRequest):
         raise TypeError("weighted allocation requires a WeightedAllocationRequest")
     if not request.user_database_path.is_file():
-        raise RuntimeError("没有可用的账号背包数据库，请先完成背包同步。")
+        raise RuntimeError("No usable account-backpack database; complete the sync first.")
     if not 1 <= int(request.top_k) <= 20:
-        raise ValueError("Top-K 必须在 1 到 20 之间。")
+        raise ValueError("Top-K must be between 1 and 20.")
 
     operation = request.operation_context or OperationContext.create(
         "allocation",
@@ -404,7 +404,7 @@ def run_weighted_allocation(request: WeightedAllocationRequest) -> WeightedAlloc
         started_event="allocation.solve_started",
         succeeded_event="allocation.solve_succeeded",
         failed_event="allocation.solve_failed",
-        message="执行词条配装计算",
+        message="Run the stat-loadout computation",
         snapshot_id=request.snapshot_id,
         profile_id=request.profile_id,
         profile_version=request.profile_version,
@@ -481,7 +481,7 @@ def save_weighted_allocation_preview(
         raise TypeError("saving requires a WeightedAllocationPreview")
     result = preview.result
     if not result.unified.selected:
-        raise RuntimeError("没有可保存的统一分配方案。")
+        raise RuntimeError("No unified allocation plan to save.")
     operation = operation_context or OperationContext.create(
         "allocation",
         account_id=preview.account_id,
@@ -492,7 +492,7 @@ def save_weighted_allocation_preview(
         started_event="allocation.save_started",
         succeeded_event="allocation.save_succeeded",
         failed_event="allocation.save_failed",
-        message="保存词条配装方案",
+        message="Save the stat-loadout plan",
         role_count=len(result.unified.selected),
         snapshot_id=result.snapshot_id,
     ) as span:
@@ -618,7 +618,7 @@ def replace_weighted_allocation_assignment(
     if target_owner is None:
         raise RuntimeError(f"当前临时方案中不存在待替换 UID {old_uid}。")
     if displaced_owner is target_owner:
-        raise RuntimeError("不能用同一角色当前方案中的另一件装备重复占位。")
+        raise RuntimeError("Do not reuse another piece from the same character's current plan to occupy a slot.")
     target_role = next(
         (role for role in preview.context.roles if role.character_id == target_owner.character_id),
         None,
@@ -636,13 +636,13 @@ def replace_weighted_allocation_assignment(
         for ordinal, assignment in enumerate(option.assignments):
             if assignment.uid == old_uid:
                 if candidate.kind != assignment.kind:
-                    raise RuntimeError("替换装备类型与当前位置不一致。")
+                    raise RuntimeError("The replace-equipment category does not match the current position.")
                 if (
                     assignment.kind == "module"
                     and str(candidate.geometry or "").casefold()
                     != str(assignment.geometry or "").casefold()
                 ):
-                    raise RuntimeError("替换驱动形状与当前位置不一致。")
+                    raise RuntimeError("The replace-drive shape does not match the current position.")
                 updated_assignments.append(replace(
                     assignment,
                     uid=new_uid,
@@ -672,7 +672,7 @@ def replace_weighted_allocation_assignment(
                     suit_id=assignment.suit_id,
                     score=0.0,
                     contributions=(),
-                    compatibility=("跨角色借装占位", "不属于背包候选池"),
+                    compatibility=("Cross-character borrowing placeholder", "不属于背包候选池"),
                     virtual=True,
                     grid_count=(
                         assignment.grid_count
@@ -708,7 +708,7 @@ def replace_weighted_allocation_assignment(
         total_score=sum(float(option.score) for option in updated_options),
         selected=tuple(updated_options),
         explanation=tuple(preview.result.unified.explanation) + (
-            "用户手动优化替换；跨角色借装时原槽位使用虚拟占位",
+            "User manually optimizes the replace; on cross-character borrowing the original slot uses a virtual placeholder",
         ),
     )
     return replace(preview, result=replace(preview.result, unified=unified))

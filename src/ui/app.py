@@ -53,7 +53,7 @@ def _select_data_root() -> Path:
             return base
         except Exception:
             continue
-    raise RuntimeError("无法创建可写数据目录，请检查安装目录或用户权限。")
+    raise RuntimeError("Can't create a writable data folder; check the install folder or user permissions.")
 
 
 _DATA_ROOT = _select_data_root()
@@ -118,7 +118,7 @@ def _migrate_legacy_shared_shape_bonus() -> None:
             operation_context=OperationContext.create("database_migration"),
         )
     except Exception:
-        logger.warning("旧版公共额外形状迁移失败；备份已保留且新版静态库未修改")
+        logger.warning("Old public extra-shape migration failed; the backup is kept and the new static library is unchanged.")
 
 
 from src.features.accounts.manager import AccountManager, populate_account_combo, show_account_manager_dialog
@@ -255,7 +255,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         log_event(
             "INFO",
             "application.started",
-            "应用主窗口开始初始化",
+            "App main window starting initialization",
             self._application_log_context,
             app_version=APP_VERSION,
             administrator_required=True,
@@ -360,7 +360,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         self._load_data()
         self._refresh_home()
         self._maybe_auto_start_inventory_sync()
-        self._on_log("系统就绪")
+        self._on_log("System ready")
         self.onboarding_guide.maybe_show()
         self._maybe_check_updates_on_startup()
 
@@ -456,7 +456,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         log_event(
             "INFO",
             "application.stopping",
-            "应用正在停止后台服务并退出",
+            "App is stopping background services and quitting",
             self._application_log_context,
         )
         if self._log_enabled:
@@ -528,7 +528,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         log_event(
             "INFO",
             "account.switch_started",
-            "开始切换账号",
+            "Switching accounts",
             operation,
             target_account_id=account_id,
         )
@@ -536,7 +536,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             log_event(
                 "INFO",
                 "account.switch_cancelled",
-                "账号切换被未保存的角色修改取消",
+                "The account switch was cancelled by an unsaved character change.",
                 operation,
                 reason="role_dirty",
             )
@@ -545,7 +545,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             log_event(
                 "INFO",
                 "account.switch_cancelled",
-                "账号切换被未保存的基础权重修改取消",
+                "The account switch was cancelled by an unsaved base-weight change.",
                 operation,
                 reason="basic_weight_dirty",
             )
@@ -553,13 +553,13 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         if self._equipment_assembly_is_running():
             QMessageBox.information(
                 self,
-                "装配任务运行中",
+                "Assembly task in progress",
                 "当前装配任务仍在使用本账号的数据和游戏状态。请等待任务结束，或在自动装配中按 F12 停止后再切换账号。",
             )
             log_event(
                 "WARNING",
                 "account.switch_blocked",
-                "装配任务运行期间阻止账号切换",
+                "Account switching is blocked while an assembly task runs.",
                 operation,
                 reason="equipment_assembly_running",
             )
@@ -570,13 +570,13 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         ):
             QMessageBox.information(
                 self,
-                "视觉任务运行中",
+                "Vision task in progress",
                 "当前扫描或鉴定任务仍在使用本账号的截图与数据库。请等待任务结束或取消扫描后再切换账号。",
             )
             log_event(
                 "WARNING",
                 "account.switch_blocked",
-                "视觉任务运行期间阻止账号切换",
+                "Account switching is blocked while a vision task runs.",
                 operation,
                 reason="vision_worker_running",
             )
@@ -584,13 +584,13 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         if self.battle_report_controller.is_running():
             QMessageBox.information(
                 self,
-                "战报采集中",
+                "Capturing battle report\u2026",
                 "当前战报仍在使用本账号和 nte-core 会话。请先结束战报采集，再切换账号。",
             )
             log_event(
                 "WARNING",
                 "account.switch_blocked",
-                "战报采集期间阻止账号切换",
+                "Account switching is paused during battle report capture.",
                 operation,
                 reason="battle_report_running",
             )
@@ -600,7 +600,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             log_event(
                 "ERROR",
                 "account.switch_failed",
-                "目标账号不存在",
+                "The target account doesn't exist.",
                 operation,
                 target_account_id=account_id,
                 reason="account_not_found",
@@ -663,7 +663,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
         log_event(
             "INFO",
             "account.switch_succeeded",
-            "账号切换完成",
+            "Account switch complete",
             operation,
             target_account_id=event.current.active_account_id,
             new_context_generation=event.generation,
@@ -697,7 +697,7 @@ def _global_exception_handler(exc_type, exc_value, exc_tb):
     try:
         from PySide6.QtWidgets import QMessageBox
 
-        QMessageBox.critical(None, "程序异常", f"发生未捕获的异常:\n\n{error_msg[:1000]}")
+        QMessageBox.critical(None, "Program error", f"发生未捕获的异常:\n\n{error_msg[:1000]}")
     except Exception as exc:
         logger.error(f"显示全局异常弹窗失败: {exc}")
 

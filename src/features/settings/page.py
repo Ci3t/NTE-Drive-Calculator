@@ -36,7 +36,7 @@ def _normalize_netdisk_links(netdisk_links=None):
     if netdisk_links is None:
         return tuple(NETDISK_DOWNLOAD_LINKS)
     if isinstance(netdisk_links, str):
-        return (("夸克网盘", netdisk_links),) if netdisk_links else tuple()
+        return (("Quark Drive", netdisk_links),) if netdisk_links else tuple()
     return tuple((str(name), str(url)) for name, url in netdisk_links if name and url)
 
 
@@ -69,10 +69,9 @@ def _settings_paths(context: AppContext) -> SettingsPaths:
 
 
 def _build_sync_card(window):
-    card = window._card("背包同步")
+    card = window._card("Backpack sync")
     description = QLabel(
-        "流式同步会在背包内容连续数秒没有变化后写入 SQLite，并继续后台监听。"
-        "原始诊断文件默认关闭。"
+        "Streamed sync writes to SQLite after the backpack content is unchanged for several seconds, then keeps listening in the background. The raw diagnostic file is off by default."
     )
     description.setWordWrap(True)
     description.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
@@ -83,21 +82,21 @@ def _build_sync_card(window):
     settings_reader = getattr(window, "_get_sync_settings", None)
     settings = settings_reader() if callable(settings_reader) else {}
     if not settings:
-        raise RuntimeError("无法读取静态数据库中的设置默认值。")
+        raise RuntimeError("Cannot read the settings default value from the static database.")
     window._sync_inventory_method_combo = NoWheelComboBox()
-    window._sync_inventory_method_combo.addItem("本地核心组件流式同步", "nte_core")
-    window._sync_inventory_method_combo.addItem("手柄扫描", "gamepad")
+    window._sync_inventory_method_combo.addItem("Local core component streamed sync", "nte_core")
+    window._sync_inventory_method_combo.addItem("Gamepad scan", "gamepad")
     inventory_index = window._sync_inventory_method_combo.findData(
         settings["inventory_sync_method"]
     )
     window._sync_inventory_method_combo.setCurrentIndex(max(0, inventory_index))
-    form.addRow("背包获取方式:", window._sync_inventory_method_combo)
+    form.addRow("Inventory acquisition method:", window._sync_inventory_method_combo)
 
     window._sync_settle_spin = NoWheelDoubleSpinBox()
     window._sync_settle_spin.setRange(1.0, 30.0)
     window._sync_settle_spin.setDecimals(1)
     window._sync_settle_spin.setSingleStep(0.5)
-    window._sync_settle_spin.setSuffix(" 秒")
+    window._sync_settle_spin.setSuffix(" s")
     window._sync_settle_spin.setValue(float(settings["inventory_settle_seconds"]))
     form.addRow("内容稳定等待:", window._sync_settle_spin)
 
@@ -106,37 +105,35 @@ def _build_sync_card(window):
     window._snapshot_retention_spin.setValue(
         int(settings["inventory_snapshot_retention_count"])
     )
-    window._snapshot_retention_spin.setSuffix(" 份")
+    window._snapshot_retention_spin.setSuffix(" copies")
     window._snapshot_retention_spin.setToolTip(
-        "始终保留当前快照和已保存装配方案引用的快照。"
+        "Always keep the current snapshot and any snapshot referenced by saved assembly plans."
     )
     form.addRow("历史快照保留:", window._snapshot_retention_spin)
 
     window._sync_capture_device_edit = QLineEdit()
-    window._sync_capture_device_edit.setPlaceholderText("特殊情况所需，请勿随意填写此空")
+    window._sync_capture_device_edit.setPlaceholderText("Only fill this in for special cases")
     window._sync_capture_device_edit.setText(settings.get("capture_device_id") or "")
     form.addRow("抓取网卡:", window._sync_capture_device_edit)
 
-    window._sync_auto_start_toggle = QCheckBox("软件启动后自动在后台等待背包")
+    window._sync_auto_start_toggle = QCheckBox("After the software starts, it waits for the backpack in the background")
     window._sync_auto_start_toggle.setChecked(
         bool(settings["auto_start_inventory_sync"])
     )
-    form.addRow("自动启动:", window._sync_auto_start_toggle)
+    form.addRow("Auto-start:", window._sync_auto_start_toggle)
 
     window._sync_raw_capture_toggle = QCheckBox(
-        "保存原始抓包（.pcapng，排错时才开启）"
+        "Save the raw capture (.pcapng; only enabled for troubleshooting)"
     )
     window._sync_raw_capture_toggle.setChecked(
         bool(settings["raw_capture_enabled"])
     )
     window._sync_raw_capture_toggle.setToolTip(
-        "文件仅保存到当前账号的 logs/nte_core/raw_capture。"
-        "停止同步后自动保留最近 5 份，并优先将历史文件压至 512 MiB；"
-        "正在写入和最新的一份不会被删除。"
+        "Files are saved only to the current account's logs/nte_core/raw_capture. After stopping the sync it keeps the 5 most recent copies and compresses historical files toward 512 MiB; the in-write and latest copy are not deleted."
     )
     raw_capture_row = QHBoxLayout()
     raw_capture_row.addWidget(window._sync_raw_capture_toggle)
-    raw_capture_open_button = QPushButton("打开抓包目录")
+    raw_capture_open_button = QPushButton("Open the capture directory")
     raw_capture_open_handler = getattr(window, "_open_raw_capture_directory", None)
     if callable(raw_capture_open_handler):
         raw_capture_open_button.clicked.connect(raw_capture_open_handler)
@@ -147,22 +144,22 @@ def _build_sync_card(window):
     form.addRow("诊断抓包:", raw_capture_row)
     card.layout().addLayout(form)
 
-    save_button = QPushButton("保存同步设置")
+    save_button = QPushButton("Save sync settings")
     save_button.setObjectName("btnPrimary")
     save_handler = getattr(window, "_save_sync_settings", None)
     if callable(save_handler):
         save_button.clicked.connect(save_handler)
     else:
         save_button.setEnabled(False)
-        save_button.setToolTip("当前页面宿主未启用 SQLite 同步设置")
-    prune_button = QPushButton("清理历史快照")
+        save_button.setToolTip("The current page host has SQLite sync settings disabled")
+    prune_button = QPushButton("Clean history snapshots")
     prune_button.setObjectName("btnDanger")
     prune_handler = getattr(window, "_prune_inventory_snapshots", None)
     if callable(prune_handler):
         prune_button.clicked.connect(prune_handler)
     else:
         prune_button.setEnabled(False)
-        prune_button.setToolTip("当前页面宿主未启用 SQLite 快照维护")
+        prune_button.setToolTip("The current page host has SQLite snapshot maintenance disabled")
     window._prune_snapshots_button = prune_button
     actions = QHBoxLayout()
     actions.addWidget(save_button)
@@ -173,13 +170,13 @@ def _build_sync_card(window):
 
 
 def _build_environment_card(window):
-    card = window._card("环境配置")
+    card = window._card("Environment setup")
     window._environment_configuration_card = card
-    npcap_title = QLabel("Npcap · 背包同步必需")
+    npcap_title = QLabel("Npcap \u00b7 required for sync")
     npcap_title.setStyleSheet(themed_style("font-weight:700;font-size:14px"))
     card.layout().addWidget(npcap_title)
     npcap_description = QLabel(
-        "Npcap 抓包用于识别背包；虽有一定风险，但低于视觉扫描快照，建议优先使用。"
+        "Npcap capture identifies the backpack; it carries some risk, less than the vision-scan snapshot, so prefer it."
     )
     npcap_description.setTextFormat(Qt.RichText)
     npcap_description.setWordWrap(False)
@@ -188,26 +185,23 @@ def _build_environment_card(window):
     )
     card.layout().addWidget(npcap_description)
     npcap_row = QHBoxLayout()
-    npcap_install_button = QPushButton("下载 Npcap 1.88")
+    npcap_install_button = QPushButton("Download Npcap 1.88")
     npcap_install_button.clicked.connect(window._open_npcap_download)
     npcap_row.addWidget(npcap_install_button)
-    npcap_status_button = QPushButton("检测 Npcap 状态")
+    npcap_status_button = QPushButton("Check Npcap state")
     npcap_status_button.clicked.connect(window._show_npcap_status)
     npcap_row.addWidget(npcap_status_button)
-    window._nte_core_diagnostic_button = QPushButton("诊断 nte-core")
+    window._nte_core_diagnostic_button = QPushButton("Diagnose nte-core")
     window._nte_core_diagnostic_button.clicked.connect(window._diagnose_nte_core)
     npcap_row.addWidget(window._nte_core_diagnostic_button)
     npcap_row.addStretch()
     card.layout().addLayout(npcap_row)
 
-    equipment_title = QLabel("装备插件 · 极速装配必需")
+    equipment_title = QLabel("Assembly plugin \u00b7 required for quick assembly")
     equipment_title.setStyleSheet(themed_style("font-weight:700;font-size:14px"))
     card.layout().addWidget(equipment_title)
     equipment_description = QLabel(
-        "<b>简单原理：</b>极速装配会把 dwmapi.dll 放入游戏目录，由游戏加载后通过装备 Mod 脚本"
-        "调用或 Hook 游戏内部功能，直接发送装备指令。"
-        "<br><span style='color:#d29922'><b>风险提示：</b>该功能会介入游戏进程，但不会直接篡改"
-        "游戏数据；仍可能触发游戏保护，产生兼容问题或账号风险。</span>"
+        "<b>Simple principle:</b> Quick assembly puts dwmapi.dll into the game directory; the game loads it and calls or hooks internal functions via the assembly Mod script to send equipment commands directly.<br><span style='color:#d29922'><b>Risk notice:</b> This feature intervenes in the game process but does not directly modify game data; it may still trigger game protection and cause compatibility or account risks.</span>"
     )
     equipment_description.setTextFormat(Qt.RichText)
     equipment_description.setWordWrap(True)
@@ -218,7 +212,7 @@ def _build_environment_card(window):
     form = QFormLayout()
     window._equipment_plugin_game_executable_edit = QLineEdit()
     window._equipment_plugin_game_executable_edit.setPlaceholderText(
-        "可手动粘贴 HTGame.exe 的完整文件地址"
+        "You can paste the full file address of HTGame.exe manually"
     )
     window._equipment_plugin_game_executable_edit.setText(
         str(
@@ -231,28 +225,28 @@ def _build_environment_card(window):
     window._equipment_plugin_game_executable_edit.textChanged.connect(
         lambda _text: window._refresh_equipment_plugin_status()
     )
-    game_picker = QPushButton("选择 HTGame.exe")
+    game_picker = QPushButton("Choose HTGame.exe")
     game_picker.clicked.connect(window._select_equipment_plugin_game_executable)
     game_row = QHBoxLayout()
     game_row.addWidget(window._equipment_plugin_game_executable_edit, 1)
     game_row.addWidget(game_picker)
-    window._equipment_plugin_detect_button = QPushButton("自动检测")
+    window._equipment_plugin_detect_button = QPushButton("Auto-detect")
     window._equipment_plugin_detect_button.clicked.connect(
         window._detect_equipment_plugin_game_executable
     )
     game_row.addWidget(window._equipment_plugin_detect_button)
-    form.addRow("游戏主程序:", game_row)
+    form.addRow("Game main program:", game_row)
     card.layout().addLayout(form)
 
     consent_row = QHBoxLayout()
     window._equipment_plugin_consent = QCheckBox(
-        "我已阅读并理解上述风险，仍自愿使用装备插件并承担相应风险"
+        "I have read and understood the risk notice above and still voluntarily use the assembly plugin and accept the associated risks."
     )
     window._equipment_plugin_consent.setStyleSheet(
         themed_style("color:#d29922;font-weight:600")
     )
     consent_row.addWidget(window._equipment_plugin_consent)
-    window._dwmapi_diagnostic_button = QPushButton("诊断 dwmapi")
+    window._dwmapi_diagnostic_button = QPushButton("Diagnose dwmapi")
     window._dwmapi_diagnostic_button.clicked.connect(window._diagnose_dwmapi)
     consent_row.addWidget(window._dwmapi_diagnostic_button)
     consent_row.addStretch()
@@ -264,11 +258,11 @@ def _build_environment_card(window):
     )
     card.layout().addWidget(window._equipment_plugin_status_label)
     actions = QHBoxLayout()
-    deploy_button = QPushButton("部署装备插件")
+    deploy_button = QPushButton("Deploy assembly plugin")
     deploy_button.setObjectName("btnPrimary")
     deploy_button.clicked.connect(window._deploy_equipment_plugin)
     actions.addWidget(deploy_button)
-    restore_button = QPushButton("还原游戏目录")
+    restore_button = QPushButton("Restore the game directory")
     restore_button.setObjectName("btnDanger")
     restore_button.clicked.connect(window._restore_equipment_plugin)
     actions.addWidget(restore_button)
@@ -304,10 +298,10 @@ def build_settings_page(
     layout.setContentsMargins(20, 16, 20, 16)
     layout.setSpacing(16)
 
-    log_card = window._card("工具设置")
+    log_card = window._card("Tool settings")
     log_row = QHBoxLayout()
-    log_row.addWidget(QLabel("实时日志输出:"))
-    log_toggle = QCheckBox("启用运行日志")
+    log_row.addWidget(QLabel("Live log output:"))
+    log_toggle = QCheckBox("Enable run logs")
     log_toggle.setChecked(window._log_enabled)
     log_toggle.toggled.connect(window._toggle_log)
     window._log_toggle = log_toggle
@@ -322,14 +316,14 @@ def build_settings_page(
     window._refresh_log_session_status()
 
     cloud_mode_row = QHBoxLayout()
-    cloud_mode_row.addWidget(QLabel("云异环模式：正在开发中"))
+    cloud_mode_row.addWidget(QLabel("Cloud Heng mode: in development"))
     cloud_mode_row.addStretch()
     log_card.layout().addLayout(cloud_mode_row)
 
     protagonist_row = QHBoxLayout()
-    protagonist_row.addWidget(QLabel("主角游戏名:"))
+    protagonist_row.addWidget(QLabel("Main character game name:"))
     window._protagonist_game_name_edit = QLineEdit()
-    window._protagonist_game_name_edit.setPlaceholderText("零在游戏内显示的玩家名字")
+    window._protagonist_game_name_edit.setPlaceholderText("The in-game player name for Zero")
     protagonist_name_width = (
         window._protagonist_game_name_edit.fontMetrics().horizontalAdvance("零" * 8) + 36
     )
@@ -356,7 +350,7 @@ def build_settings_page(
     log_card.layout().addLayout(protagonist_row)
 
     theme_row = QHBoxLayout()
-    theme_row.addWidget(QLabel("主题颜色:"))
+    theme_row.addWidget(QLabel("Theme color:"))
     current_theme = getattr(window, "_theme_preference", "black")
     dark_radio = QRadioButton(THEME_LABELS["dark"])
     black_radio = QRadioButton(THEME_LABELS["black"])
@@ -386,7 +380,7 @@ def build_settings_page(
 
     sync_card = _build_sync_card(window)
     plugin_card = _build_environment_card(window)
-    hotkey_card = window._card("快捷键绑定")
+    hotkey_card = window._card("Hotkey bindings")
 
     form = QFormLayout()
     form.setSpacing(10)
@@ -413,7 +407,7 @@ def build_settings_page(
     stop_row.setSpacing(8)
     window._hk_stop_edit = QKeySequenceEdit(QKeySequence(window._hk_stop))
     window._hk_stop_edit.setMaximumWidth(160)
-    stop_row.addWidget(QLabel("紧急停止按键:"))
+    stop_row.addWidget(QLabel("Emergency stop key:"))
     stop_row.addWidget(window._hk_stop_edit)
     stop_row.addStretch()
     form.addRow(stop_row)
@@ -441,20 +435,20 @@ def build_settings_page(
     hotkey_card.layout().addLayout(form)
     layout.addWidget(hotkey_card)
 
-    update_card = window._card("软件更新")
+    update_card = window._card("Software update")
     window._update_status = QLabel(f"当前版本: {app_version}")
     update_card.layout().addWidget(window._update_status)
     update_row = QHBoxLayout()
     update_row.setSpacing(10)
-    window._check_update_btn = QPushButton("检查更新")
+    window._check_update_btn = QPushButton("Check for updates")
     window._check_update_btn.setObjectName("btnPrimary")
     window._check_update_btn.clicked.connect(lambda: window._check_updates(manual=True))
-    window._mirror_download_btn = QPushButton("Mirror 下载")
+    window._mirror_download_btn = QPushButton("Mirror Download")
     window._mirror_download_btn.setObjectName("btnPrimary")
     window._mirror_download_btn.clicked.connect(window._start_mirror_download)
-    home_btn = QPushButton("GitHub 下载")
+    home_btn = QPushButton("GitHub Download")
     home_btn.clicked.connect(window._open_update_homepage)
-    netdisk_btn = QPushButton("网盘下载")
+    netdisk_btn = QPushButton("Cloud Download")
     netdisk_options = _normalize_netdisk_links(netdisk_links)
     netdisk_btn.clicked.connect(
         lambda: window._show_netdisk_download_dialog(netdisk_options)
@@ -471,7 +465,7 @@ def build_settings_page(
     mirror_cdk_row.setSpacing(10)
     mirror_cdk_label = QLabel("Mirror CDK")
     window._mirror_cdk_edit = QLineEdit()
-    window._mirror_cdk_edit.setPlaceholderText("填写 Mirror CDK（仅用于请求下载地址）")
+    window._mirror_cdk_edit.setPlaceholderText("Fill in the Mirror CDK (used only to request the download address)")
     window._mirror_cdk_edit.setEchoMode(QLineEdit.Password)
     window._mirror_cdk_edit.setFixedWidth(360)
     window._mirror_cdk_edit.setText(str(window._update_config.get("mirror_cdk") or ""))
@@ -482,16 +476,16 @@ def build_settings_page(
     update_card.layout().addLayout(mirror_cdk_row)
     layout.addWidget(update_card)
 
-    about_card = window._card("关于我们")
+    about_card = window._card("About us")
     about_row = QHBoxLayout()
     about_row.setSpacing(10)
     author_bilibili_btn = QPushButton("作者B站")
     author_bilibili_btn.clicked.connect(window._open_bilibili_homepage)
-    project_btn = QPushButton("项目页面")
+    project_btn = QPushButton("Project page")
     project_btn.clicked.connect(window._open_project_homepage)
-    support_btn = QPushButton("支持我们")
+    support_btn = QPushButton("Support us")
     support_btn.clicked.connect(window._open_support_homepage)
-    group_chat_btn = QPushButton("加入群聊")
+    group_chat_btn = QPushButton("Join the group chat")
     group_chat_btn.clicked.connect(window._show_group_chat_notice)
     about_row.addWidget(author_bilibili_btn)
     about_row.addWidget(project_btn)
@@ -516,9 +510,9 @@ def build_settings_page(
     screenshot_row = QHBoxLayout()
     screenshot_row.setSpacing(10)
     actions = [
-        ("清理所有截图", window._clear_ss),
+        ("Clear all screenshots", window._clear_ss),
         (
-            "打开文件夹",
+            "Open folder",
             lambda: os.startfile(str(_settings_paths(app_context).screenshot_dir))
             if _settings_paths(app_context).screenshot_dir.exists()
             else None,
@@ -526,7 +520,7 @@ def build_settings_page(
     ]
     for text, slot in actions:
         button = QPushButton(text)
-        if "清理" in text:
+        if "Clean" in text:
             button.setObjectName("btnDanger")
         button.clicked.connect(slot)
         screenshot_row.addWidget(button)
@@ -534,7 +528,7 @@ def build_settings_page(
     screenshot_card.layout().addLayout(screenshot_row)
     layout.addWidget(screenshot_card)
 
-    quick_card = window._card("快捷访问")
+    quick_card = window._card("Quick access")
     quick_row = QHBoxLayout()
     quick_row.setSpacing(10)
     quick_paths = [
@@ -550,7 +544,7 @@ def build_settings_page(
     quick_card.layout().addLayout(quick_row)
     layout.addWidget(quick_card)
 
-    thanks_card = window._card("致谢")
+    thanks_card = window._card("Credits")
     thanks_card.layout().setSpacing(12)
     thanks_row = QHBoxLayout()
     thanks_row.setSpacing(8)
@@ -561,7 +555,7 @@ def build_settings_page(
             "border:1px solid #1f6feb;border-radius:6px;padding:5px 10px"
         )
     )
-    thanks_desc = QLabel("提供角色评分标准与词条权重参考")
+    thanks_desc = QLabel("Provides character scoring standards and sub-stat weight references")
     thanks_desc.setStyleSheet(
         themed_style(
             "color:#c9d1d9;background:#161b22;"
@@ -587,7 +581,7 @@ def build_settings_page(
             "border-radius:6px;padding:5px 10px"
         )
     )
-    toolkit_desc = QLabel("提供协议解析核心程序以及装配插件支持")
+    toolkit_desc = QLabel("Provides the protocol-parsing core and assembly-plugin support")
     toolkit_desc.setStyleSheet(
         themed_style(
             "color:#c9d1d9;background:#161b22;"

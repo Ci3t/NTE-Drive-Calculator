@@ -56,33 +56,31 @@ def _equipment_failure_details(
 ) -> str:
     """Render one concrete failure category without conflating pipe states."""
 
-    message = str(error or "未知错误")
+    message = str(error or "Unknown error")
     if failure_kind == "plugin_unavailable":
         probe = pipe_probe if pipe_probe is not None else probe_equipment_pipe()
         state = str(probe.get("state") or "error")
         if state == "missing":
             return (
-                "当前探测确认装备插件命名管道不存在。"
-                "通常表示 DLL/脚本未完成加载、Viewport Tick 未运行，或 IPC 版本不匹配。"
+                "The probe confirms the assembly-plugin named pipe does not exist. This usually means the DLL/script has not finished loading, the Viewport Tick is not running, or the IPC versions mismatch."
             )
         if state == "busy":
-            return "当前探测确认命名管道存在，但连接实例仍被占用。"
+            return "The probe confirms the named pipe exists, but its connection instance is still in use."
         if state == "available":
             return (
-                "当前探测确认命名管道存在；此前请求更可能是管道短暂不可用或等待响应超时，"
-                "不是持续性的管道缺失。"
+                "The probe confirms the named pipe exists; the earlier request was more likely a transient pipe-unavailable or response-timeout issue, not a persistent pipe-missing one."
             )
         if state == "access_denied":
-            return "当前探测确认命名管道访问被拒绝，请检查程序与游戏的权限级别。"
+            return "The probe confirms the named pipe access was denied; check the permission level of the program and the game."
         return f"装备插件通道不可用，当前管道探测结果：{probe.get('message') or message}"
     if failure_kind == "plugin_busy":
-        return "装备插件队列在 6 次串行退避后仍繁忙，本次请求未进入执行队列。"
+        return "The assembly-plugin queue is still busy after six serial back-offs; this request did not enter the execution queue."
     if failure_kind == "core_request_timeout":
-        return "nte-core 的请求响应等待超时；这不是命名管道缺失的检测结果。"
+        return "The nte-core request response timed out; this is not a named-pipe-missing result."
     if failure_kind == "request_rejected":
         return f"装备插件已收到请求但拒绝执行：{message}"
     if failure_kind == "snapshot_timeout":
-        return "装配请求已经下发，但没有在等待时间内取得新的稳定背包快照。"
+        return "The assembly request was issued but no new stable backpack snapshot arrived within the wait."
     if failure_kind == "snapshot_error":
         return f"装配请求已经下发，但背包同步复核失败：{message}"
     if failure_kind == "loadout_mismatch":
@@ -114,13 +112,13 @@ def _run_nte_core_equipment_apply(
 ) -> dict[str, Any]:
     sync_service = getattr(self, "_inventory_sync_service", None)
     if sync_service is None:
-        raise RuntimeError("背包同步服务尚未启动，请先在首页启动后台同步")
+        raise RuntimeError("The sync service has not started; start the background sync on the home page first")
     app_context = getattr(self, "app_context", None)
     database_path = (
         app_context.account.user_database_path if app_context is not None else getattr(self, "user_database_path", None)
     )
     if database_path is None:
-        raise RuntimeError("极速装配缺少当前账号数据库依赖")
+        raise RuntimeError("Quick assembly is missing the current-account database dependency")
     return BulkEquipmentApplyService(
         database_path,
         sync_service,
@@ -147,7 +145,7 @@ def _run_nte_core_equipment_apply(
 
 def _is_missing_character_instance_request(request: dict) -> bool:
     reason = str(request.get("reason") or "")
-    return "角色实例缓存均未包含" in reason or "当前稳定背包快照未包含" in reason
+    return "Neither character-instance cache contains" in reason or "当前稳定背包快照未包含" in reason
 
 
 def _show_fast_apply_identity_gaps(
@@ -162,19 +160,19 @@ def _show_fast_apply_identity_gaps(
     if applied:
         lines.append(f"已先完成 {len(applied)} 个可获取角色实例的极速装配。")
     if missing_instances:
-        lines.append("以下角色尚未获取到可用的角色实例 UID，未执行极速装配：")
+        lines.append("The following characters haven't got a usable instance UID, so fast apply wasn't used:")
         lines.extend(f"• {request['role_name']}" for request in missing_instances)
     if ambiguous_instances:
-        lines.append("以下角色存在无法安全确定的角色实例 UID，未执行极速装配：")
+        lines.append("The following characters have instance UIDs that can't be safely confirmed, so fast apply wasn't used:")
         lines.extend(f"• {request['role_name']}" for request in ambiguous_instances)
     lines.extend(
         (
             "",
-            "请保持游戏在线后重新启动背包同步，等待新的稳定快照，再重试未完成角色。",
-            "若多次同步仍无法获取这些角色的实例 UID，建议改用自动装配；也可以在游戏内手动完成这些角色的配装。",
+            "Stay online in the game, restart the sync, wait for a new stable snapshot, then retry the unfinished characters.",
+            "If repeated syncs still cannot get these characters' instance UIDs, switch to auto-assembly; you can also outfit them in-game manually.",
         )
     )
-    QMessageBox.warning(self, "部分角色未极速装配", "\n".join(lines))
+    QMessageBox.warning(self, "Some characters were not quickly assembled", "\n".join(lines))
 
 
 def _start_nte_core_equipment_apply(
@@ -187,13 +185,13 @@ def _start_nte_core_equipment_apply(
 ) -> None:
     current_worker = getattr(self, "_equipment_apply_worker", None)
     if current_worker is not None and current_worker.isRunning():
-        QMessageBox.information(self, "正在装配", "已有装配任务正在执行，请等待指令下发完成。")
+        QMessageBox.information(self, "Assembling", "已有装配任务正在执行，请等待指令下发完成。")
         return
 
     progress_state: dict[str, Any] = {
         "current": 0,
         "total": max(1, len(slot_ids or role_names)),
-        "message": "正在准备极速装配…",
+        "message": "Preparing quick assembly\u2026",
         "show_progress_bar": True,
     }
     progress_dialog = QProgressDialog(
@@ -203,7 +201,7 @@ def _start_nte_core_equipment_apply(
         progress_state["total"],
         self,
     )
-    progress_dialog.setWindowTitle("极速装配进度")
+    progress_dialog.setWindowTitle("Quick-assembly progress")
     progress_dialog.setWindowModality(Qt.WindowModality.WindowModal)
     progress_dialog.setCancelButton(None)
     progress_dialog.setAutoClose(False)
@@ -218,7 +216,7 @@ def _start_nte_core_equipment_apply(
         total = max(1, int(progress_state.get("total", 1)))
         progress_dialog.setMaximum(total)
         progress_dialog.setValue(min(total, max(0, int(progress_state.get("current", 0)))))
-        progress_dialog.setLabelText(str(progress_state.get("message") or "正在极速装配…"))
+        progress_dialog.setLabelText(str(progress_state.get("message") or "Quick-assembling\u2026"))
         progress_bar = progress_dialog.findChild(QProgressBar)
         if progress_bar is not None:
             progress_bar.setVisible(bool(progress_state.get("show_progress_bar", True)))
@@ -256,7 +254,7 @@ def _start_nte_core_equipment_apply(
             )
             QMessageBox.warning(
                 self,
-                "极速装配未开始",
+                "Quick assembly not started",
                 "没有向游戏发送任何装配指令。以下已保存方案不能用于极速装配：\n\n"
                 f"{details}\n\n请重新计算并保存完整方案后再试。",
             )
@@ -265,7 +263,7 @@ def _start_nte_core_equipment_apply(
         requests = report.get("identity_requests") or []
         summary, role_details = build_fast_apply_completion_summary(applied)
         if report.get("failed_role"):
-            error_message = str(report.get("error") or "未知错误")
+            error_message = str(report.get("error") or "Unknown error")
             failure_kind = str(report.get("failure_kind") or "apply_error")
             if (
                 failure_kind == "plugin_unavailable"
@@ -277,7 +275,7 @@ def _start_nte_core_equipment_apply(
                 )
                 QMessageBox.warning(
                     self,
-                    "装备插件不可用",
+                    "Assembly plugin unavailable",
                     f"任务 #{report.get('job_id')} 在 [{report['failed_role']}] 停止。\n"
                     f"{reason}\n\n"
                     "请先确认：\n"
@@ -291,7 +289,7 @@ def _start_nte_core_equipment_apply(
             reason = _equipment_failure_details(failure_kind, error_message)
             retry = QMessageBox.question(
                 self,
-                "装配暂停",
+                "Assembly paused",
                 f"任务 #{report.get('job_id')} 在 [{report['failed_role']}] 停止。\n{reason}\n\n"
                 f"此前已确认 {len(applied)} 个角色；任务日志已保存。是否重试失败角色并继续？",
                 QMessageBox.Yes | QMessageBox.No,
@@ -315,7 +313,7 @@ def _start_nte_core_equipment_apply(
             )
             QMessageBox.warning(
                 self,
-                "装配复核未完成",
+                "Assembly recheck incomplete",
                 f"{summary}。\n\n第 {attempt} 次装配后的复核未完成：{reason}\n\n"
                 "由于没有取得可靠的新快照，本次没有继续发送后续装配请求。",
             )
@@ -325,7 +323,7 @@ def _start_nte_core_equipment_apply(
             f"\n\n{role_details}"
             "\n\n极速装配可能会有装配遗漏，建议自行检查一遍，并对遗漏角色单独进行极速装配补足。"
         )
-        completion_box = QMessageBox(QMessageBox.Icon.Information, "装配完成", message, QMessageBox.StandardButton.Ok, self)
+        completion_box = QMessageBox(QMessageBox.Icon.Information, "Assembly complete", message, QMessageBox.StandardButton.Ok, self)
         completion_box.setMinimumWidth(560)
         completion_box.exec()
         refresh = getattr(self, "_refresh_equip", None)
@@ -336,7 +334,7 @@ def _start_nte_core_equipment_apply(
         close_progress_dialog()
         QMessageBox.critical(
             self,
-            "装配失败",
+            "Assembly failed",
             f"本地组件未能完成装配：\n{message}\n\n请确认游戏已登录、插件已加载，且首页背包同步处于“后台监听”。",
         )
 
@@ -353,7 +351,7 @@ def _confirm_automatic_assembly_fallback(
 
     result = QMessageBox.question(
         self,
-        "切换自动装配",
+        "Switch to auto-assembly",
         f"{detail}\n\n是否改用逐步自动装配？",
         QMessageBox.Yes | QMessageBox.Cancel,
         QMessageBox.Cancel,
@@ -382,7 +380,7 @@ def _preview_nte_core_assemble_role(
             )
             source = source_summary.get("source") if source_summary else None
     except Exception as exc:
-        QMessageBox.warning(self, "极速装配", f"无法读取已保存方案：{exc}")
+        QMessageBox.warning(self, "Quick assembly", f"无法读取已保存方案：{exc}")
         return
     if is_visual_inventory_source(source):
         if _confirm_automatic_assembly_fallback(
@@ -409,7 +407,7 @@ def _preview_nte_core_assemble_role(
         return
     ret = QMessageBox.question(
         self,
-        "极速装配",
+        "Quick assembly",
         f"将通过游戏内装备插件把 [{role_name}] 的已保存方案直接装入游戏。\n\n"
         "若当前已经是目标配装会立即完成，否则发送指令并等待稳定背包快照确认；"
         "不需要切换到游戏配装页面。是否继续？",
@@ -441,7 +439,7 @@ def _preview_nte_core_assemble_all_roles(
                 if missing:
                     QMessageBox.information(
                         self,
-                        "极速装配",
+                        "Quick assembly",
                         f"以下角色尚未保存当前方案：{'、'.join(missing)}",
                     )
                     return
@@ -468,7 +466,7 @@ def _preview_nte_core_assemble_all_roles(
                 elif summary and is_visual_inventory_source(summary.get("source")):
                     visual_roles.append(role_name)
     except Exception as exc:
-        QMessageBox.warning(self, "极速装配", f"无法读取官方 SQLite 方案：{exc}")
+        QMessageBox.warning(self, "Quick assembly", f"无法读取官方 SQLite 方案：{exc}")
         return
     if nte_slot_ids:
         selected_slot_ids = list(nte_slot_ids)
@@ -486,14 +484,14 @@ def _preview_nte_core_assemble_all_roles(
             )
         return
     else:
-        QMessageBox.information(self, "极速装配", "当前没有来自官方背包快照的已保存方案。请先重新计算并保存。")
+        QMessageBox.information(self, "Quick assembly", "当前没有来自官方背包快照的已保存方案。请先重新计算并保存。")
         return
     if confirmed:
         _start_nte_core_equipment_apply(self, [], slot_ids=selected_slot_ids)
         return
     ret = QMessageBox.question(
         self,
-        "极速装配",
+        "Quick assembly",
         f"将依次向本地组件发送 {len(selected_slot_ids)} 个角色的装配指令，"
         "已经正确装配的角色会直接跳过，其余角色在稳定背包快照确认后再处理下一个。"
         "\n\n是否继续？",
@@ -520,7 +518,7 @@ def _select_single_role_assembly_mode(
     """让用户为一个角色显式选择极速或自动装配。"""
 
     dialog = QMessageBox(self)
-    dialog.setWindowTitle("选择装配方式")
+    dialog.setWindowTitle("Choose an assembly method")
     dialog.setIcon(QMessageBox.Question)
     # QMessageBox 会根据标签内容重新收缩；同时设置标签最小宽度和初始尺寸，
     # 确保两种装配方式的说明不会挤在窄弹窗里。
@@ -531,8 +529,8 @@ def _select_single_role_assembly_mode(
         "极速装配：通过游戏内装备插件直接写入方案，速度快，无需打开配装页。\n\n"
         "自动装配：模拟游戏内操作逐步完成，无需装备插件，但需停在角色详情页且耗时更长。"
     )
-    fast_button = dialog.addButton("极速装配", QMessageBox.ActionRole)
-    automatic_button = dialog.addButton("自动装配", QMessageBox.ActionRole)
+    fast_button = dialog.addButton("Quick assembly", QMessageBox.ActionRole)
+    automatic_button = dialog.addButton("Auto assembly", QMessageBox.ActionRole)
     dialog.addButton(QMessageBox.Cancel)
     dialog.resize(720, 400)
     dialog.exec()

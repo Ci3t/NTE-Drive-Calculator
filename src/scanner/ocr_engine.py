@@ -125,7 +125,7 @@ def _ocr_backend_preference(value: str | None = None) -> str:
     DirectML is opt-in: broken dGPUs and non-direct-display laptops can expose
     NVIDIA/AMD adapters but still run DirectML slowly or unstably.
     """
-    source = "参数" if value is not None else "NTE_OCR_BACKEND"
+    source = "Parameters" if value is not None else "NTE_OCR_BACKEND"
     value = (value if value is not None else os.environ.get("NTE_OCR_BACKEND", "openvino")).strip().lower()
     aliases = {
         "ov": "openvino",
@@ -225,7 +225,7 @@ def _create_ocr_engine(backend_preference: str | None = None):
     providers = _available_ort_providers()
     if backend_pref in {"amd_compat", "low_load"}:
         mode_label = (
-            "异常兼容模式" if backend_pref == "amd_compat" else "正式低负载模式"
+            "Exception-compatibility mode" if backend_pref == "amd_compat" else "正式低负载模式"
         )
         logger.warning(
             f"已启用 {mode_label}：禁用 DirectML，限制 OCR/图像处理线程，并使用低负载 OCR 初始化。"
@@ -322,6 +322,6 @@ class OCREngine:
     def identify_item_type(self, identity_image_input: np.ndarray) -> str:
         texts = self.extract_text(identity_image_input)
         full_text = "".join(texts)
-        if any(char in full_text for char in ["驱", "动", "型", "I"]):
+        if any(char in full_text for char in ["Drive", "动", "型", "I"]):
             return "drive"
         return "tape"

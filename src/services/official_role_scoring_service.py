@@ -71,7 +71,7 @@ def calculate_official_role_margins(detail: Mapping[str, Any], context_key: str)
     candidates.extend(scaling_candidates.get(inputs[0].scaling_stat, ()))
     if element_property:
         candidates.append((
-            element_property, "异能伤害%", "damage_increases",
+            element_property, "Attribute-damage%", "damage_increases",
             ROLE_PANEL_MARGINAL_UNITS["ElementDamage"], True,
         ))
     rows: list[dict[str, Any]] = []

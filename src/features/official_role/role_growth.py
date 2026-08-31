@@ -60,7 +60,7 @@ def _build_base_group(window, character_id: int, detail: dict, editor: dict) -> 
     character = detail["character"]
     profile = detail["profile"]
     growth_rows = detail["growth_rows"]
-    group = QGroupBox("基础加成")
+    group = QGroupBox("Base bonus")
     group.setObjectName("officialRoleBaseGroup")
     group.setStyleSheet("QGroupBox{font-weight:bold;}")
     layout = QVBoxLayout(group)
@@ -97,7 +97,7 @@ def _build_base_group(window, character_id: int, detail: dict, editor: dict) -> 
     growth_combo.setButtonSymbols(QSpinBox.NoButtons)
     level_row = QHBoxLayout()
     level_row.setSpacing(6)
-    level_label = QLabel("等级:")
+    level_label = QLabel("Level:")
     level_label.setStyleSheet("font-weight:bold;color:#58a6ff;")
     level_row.addWidget(level_label)
     growth_combo.setFixedWidth(72)
@@ -182,19 +182,19 @@ def _build_base_group(window, character_id: int, detail: dict, editor: dict) -> 
     pointer_dialog.resize(520, 240)
     pointer_layout = QVBoxLayout(pointer_dialog)
     pointer_form = QFormLayout()
-    pointer_form.addRow("觉醒等级", awakening)
-    pointer_form.addRow("直伤技能", skill_combo)
+    pointer_form.addRow("Awakening level", awakening)
+    pointer_form.addRow("Direct-damage skill", skill_combo)
     skill_level = NoWheelSpinBox()
     skill_level.setMinimum(1)
-    pointer_form.addRow("技能等级", skill_level)
+    pointer_form.addRow("Skill level", skill_level)
     pointer_layout.addLayout(pointer_form)
-    pointer_note = QLabel("角色等级与突破在主页面左侧选择；其余技能等级会继续保留在账号数据库中。")
+    pointer_note = QLabel("Character level and breakthrough are chosen on the left of the main page; other skill levels are kept in the account database.")
     pointer_note.setWordWrap(True)
     pointer_layout.addWidget(pointer_note)
-    pointer_close = QPushButton("关闭")
+    pointer_close = QPushButton("Close")
     pointer_close.clicked.connect(pointer_dialog.accept)
     pointer_layout.addWidget(pointer_close)
-    help_button.setToolTip("设置觉醒和直伤技能")
+    help_button.setToolTip("Set awakening and direct-damage skill")
     help_button.clicked.connect(pointer_dialog.exec)
 
     skills_by_id = {str(skill["skill_id"]): skill for skill in detail["skills"]}
@@ -286,17 +286,17 @@ def _fork_skill_description(star: dict) -> str:
 
 def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> QGroupBox:
     profile = detail["profile"]
-    group = QGroupBox("弧盘加成")
+    group = QGroupBox("Arc-plate bonus")
     group.setObjectName("officialRoleForkGroup")
     layout = QVBoxLayout(group)
     identity = QHBoxLayout()
-    identity.addWidget(QLabel("名称:"))
+    identity.addWidget(QLabel("Name:"))
     fork_combo = NoWheelComboBox()
     fork_combo.setMaxVisibleItems(10)
-    fork_combo.addItem("未装备弧盘", None)
+    fork_combo.addItem("No arc plate equipped", None)
     for fork in detail["forks"]:
         exclusive = str(character_id) in {str(value) for value in fork.get("exclusive_character_ids") or []}
-        suffix = "（专属）" if exclusive else "（常驻同类型）"
+        suffix = "(exclusive)" if exclusive else "（常驻同类型）"
         fork_combo.addItem(f"{fork.get('name_zh') or fork['fork_id']} {suffix}", fork["fork_id"])
     fork_index = fork_combo.findData(profile.get("fork_id"))
     fork_combo.setCurrentIndex(fork_index if fork_index >= 0 else 0)
@@ -304,7 +304,7 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
     fork_level = NoWheelSpinBox()
     fork_level.setRange(1, 80)
     fork_level.setValue(int(profile.get("fork_level") or 80))
-    identity.addWidget(QLabel("等级:"))
+    identity.addWidget(QLabel("Level:"))
     identity.addWidget(fork_level)
     refinement = NoWheelComboBox()
     refinement.setMaxVisibleItems(5)
@@ -312,9 +312,9 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
         refinement.addItem(str(level), level)
     refinement_index = refinement.findData(int(profile.get("fork_refinement_level") or 1))
     refinement.setCurrentIndex(refinement_index if refinement_index >= 0 else 0)
-    identity.addWidget(QLabel("精炼:"))
+    identity.addWidget(QLabel("Refine:"))
     identity.addWidget(refinement)
-    margin_label = QLabel("直伤收益: --")
+    margin_label = QLabel("Direct-damage gain: --")
     margin_label.setStyleSheet("color:#ffaa00;font-weight:bold;font-size:13px;")
     identity.addWidget(margin_label)
     layout.addLayout(identity)
@@ -339,7 +339,7 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
         level = fork_level.value()
         stats = _fork_stats(detail, fork_id, level)
         if not stats:
-            stats_layout.addWidget(QLabel("未装备弧盘"))
+            stats_layout.addWidget(QLabel("No arc plate equipped"))
         for property_id, value in stats.items():
             row = QHBoxLayout()
             row.addWidget(QLabel(_attribute_name(detail, property_id)))
@@ -366,7 +366,7 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
             gain = (current["damage"] / baseline["damage"] - 1.0) * 100.0
             margin_label.setText(f"直伤收益: {gain:+.2f}%")
         else:
-            margin_label.setText("直伤收益: --")
+            margin_label.setText("Direct-damage gain: --")
         fork = next((item for item in detail["forks"] if item.get("fork_id") == fork_id), None)
         star_rows = list((fork or {}).get("star_levels") or ())
         star = next(
@@ -377,7 +377,7 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
             description = _fork_skill_description(star)
             effect_text.setText(f"{star.get('title_zh') or ''}\n{description}".strip())
         else:
-            effect_text.setText("暂无官方精炼说明。")
+            effect_text.setText("No official refinement notes yet.")
 
     fork_combo.currentIndexChanged.connect(refresh_fork_summary)
     fork_level.valueChanged.connect(refresh_fork_summary)

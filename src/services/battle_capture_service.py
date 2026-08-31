@@ -158,7 +158,7 @@ class BattleCaptureService:
         log_event(
             "INFO",
             "battle_report.capture_started",
-            "开始战报采集",
+            "Starting battle report capture",
             self._operation_context,
             phase="started",
         )
@@ -182,7 +182,7 @@ class BattleCaptureService:
             capture_started = True
             self._publish(
                 "running",
-                "采集中：进入战斗后将实时显示队伍伤害。",
+                "Capturing: team damage shows live once combat begins.",
                 running=True,
             )
             self._stop_event.wait()
@@ -245,13 +245,13 @@ class BattleCaptureService:
                 else None
             )
             message = {
-                "saved": "战报采集已结束并自动保存。",
-                "skipped_empty": "战报采集已结束；没有有效伤害，未保存记录。",
-                "discarded_stale": "账号上下文已变化，旧战报未保存。",
+                "saved": "Battle report capture finished and saved automatically.",
+                "skipped_empty": "Battle report capture ended; no valid damage recorded.",
+                "discarded_stale": "The account context has changed; the old battle report wasn't saved.",
                 "final_summary_unavailable": (
                     "战报采集已结束，但未取得最终摘要，未保存记录。"
                 ),
-            }.get(persistence_status, "战报采集已结束。")
+            }.get(persistence_status, "Battle report capture ended.")
             self._publish(
                 "stopped",
                 message,
@@ -264,7 +264,7 @@ class BattleCaptureService:
             log_event(
                 "INFO",
                 "battle_report.capture_succeeded",
-                "战报采集结束",
+                "Battle report capture ended",
                 self._operation_context,
                 phase="succeeded",
                 result="succeeded",
@@ -277,7 +277,7 @@ class BattleCaptureService:
         else:
             self._publish(
                 "error",
-                "战报采集失败。",
+                "Battle report capture failed.",
                 running=False,
                 summary=summary,
                 error=str(terminal_error),
@@ -286,7 +286,7 @@ class BattleCaptureService:
             log_event(
                 "ERROR",
                 "battle_report.capture_failed",
-                "战报采集失败",
+                "Battle report capture failed",
                 self._operation_context,
                 phase="failed",
                 result="failed",
@@ -311,7 +311,7 @@ class BattleCaptureService:
             (
                 "正在停止采集并读取最终战报……"
                 if current_phase == "stopping"
-                else "采集中：已收到实时伤害数据。"
+                else "Capturing: real-time damage data received."
             ),
             running=True,
             summary=summary,

@@ -191,7 +191,7 @@ def recommend_rewind_plans(
     distributions = tuple(_shape_distributions(len(ordered_shapes), selection_limit))
     variants = (
         ("score", "冲分方案", 0.02),
-        ("balanced", "综合方案", 0.14),
+        ("balanced", "Combined plan", 0.14),
         ("economy", "省币方案", 0.55),
     )
     plans: list[RewindPlan] = []

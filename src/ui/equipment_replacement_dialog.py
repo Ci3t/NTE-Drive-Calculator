@@ -150,7 +150,7 @@ def show_equipment_replacement_dialog(
     description.setStyleSheet(themed_style("color:#8b949e"))
     root.addWidget(description)
 
-    comparison_group = QGroupBox("候选装备与当前装备")
+    comparison_group = QGroupBox("Candidate equipment vs current")
     comparison_group.setObjectName("equipmentReplacementComparisonGroup")
     comparison_group.setLayoutDirection(Qt.LeftToRight)
     comparison_group.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
@@ -160,7 +160,7 @@ def show_equipment_replacement_dialog(
     comparison_layout.setSpacing(10)
     current_column = QVBoxLayout()
     current_column.setSpacing(3)
-    current_label = QLabel("当前装备")
+    current_label = QLabel("Current equipment")
     current_label.setStyleSheet(themed_style("font-weight:700;color:#c9d1d9"))
     current_column.addWidget(current_label)
     current_host = QWidget(comparison_group)
@@ -181,7 +181,7 @@ def show_equipment_replacement_dialog(
 
     comparison_layout.addStretch(1)
 
-    comparison_text = QLabel("点击下方候选卡片进行比较。")
+    comparison_text = QLabel("Click a candidate card below to compare.")
     comparison_text.setObjectName("equipmentReplacementComparison")
     comparison_text.setAlignment(Qt.AlignCenter)
     comparison_text.setWordWrap(True)
@@ -196,7 +196,7 @@ def show_equipment_replacement_dialog(
 
     selected_column = QVBoxLayout()
     selected_column.setSpacing(3)
-    selected_label = QLabel("候选装备")
+    selected_label = QLabel("Candidate equipment")
     selected_label.setStyleSheet(themed_style("font-weight:700;color:#c9d1d9"))
     selected_column.addWidget(selected_label)
     selected_host = QWidget(comparison_group)
@@ -242,7 +242,7 @@ def show_equipment_replacement_dialog(
     candidate_widgets: dict[str, WarehouseResultCard] = {}
     selected: list[EquipmentReplacementCard | None] = [None]
 
-    confirm = QPushButton("确定替换")
+    confirm = QPushButton("Confirm replacement")
     confirm.setObjectName("btnAction")
     confirm.setEnabled(False)
 
@@ -321,7 +321,7 @@ def show_equipment_replacement_dialog(
             replacement_callback=lambda value=choice: select(value),
             parent=content,
         )
-        card.setToolTip("点击选择，并在上方与当前装备比较")
+        card.setToolTip("Click to select, then compare with the current equipment above.")
         candidate_widgets[choice.key] = card
         grid.addWidget(
             card,
@@ -336,7 +336,7 @@ def show_equipment_replacement_dialog(
 
     actions = QHBoxLayout()
     actions.addStretch()
-    cancel = QPushButton("取消")
+    cancel = QPushButton("Cancel")
     cancel.clicked.connect(dialog.reject)
     actions.addWidget(cancel)
     actions.addWidget(confirm)
@@ -349,7 +349,7 @@ def show_equipment_replacement_dialog(
         try:
             on_confirm(choice)
         except Exception as exc:
-            QMessageBox.warning(dialog, "替换失败", str(exc))
+            QMessageBox.warning(dialog, "Replace failed", str(exc))
             return
         dialog.accept()
 

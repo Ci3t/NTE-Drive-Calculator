@@ -47,7 +47,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
             self._db().commit()
         except sqlite3.Error as exc:
             self._db().rollback()
-            raise UserDataError("无法保存角色实例映射") from exc
+            raise UserDataError("Cannot save the character instance mapping.") from exc
         return self.list_character_instance_mappings(raw_character_id)[0]
 
     def list_character_instance_mappings(self, character_id: int | None = None) -> list[dict[str, Any]]:
@@ -93,9 +93,9 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
     ) -> int:
         raw_snapshot_id = _integer(source_snapshot_id, "source_snapshot_id", minimum=1)
         if self.inventory_snapshot_summary(raw_snapshot_id) is None:
-            raise UserDataValidationError("装配任务引用的稳定背包快照不存在")
+            raise UserDataValidationError("The load inventory snapshot referenced by the assembly task doesn't exist.")
         if not prepared_roles:
-            raise UserDataValidationError("装配任务至少需要一个角色")
+            raise UserDataValidationError("An assembly task needs at least one character")
         now = _utc_now()
         connection = self._db()
         try:
@@ -112,7 +112,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
                 uid = self._character_uid(_plain_object(role.get("character_uid"), "character_uid"))
                 role_name = str(role.get("role_name") or "").strip()
                 if not role_name:
-                    raise UserDataValidationError("装配任务角色名称不能为空")
+                    raise UserDataValidationError("The assembly task's character name can't be empty.")
                 plan_id = _integer(role.get("plan_id"), "plan_id", minimum=1)
                 connection.execute(
                     """INSERT INTO equipment_apply_job_item(
@@ -122,7 +122,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
                 )
             connection.execute(
                 "INSERT INTO equipment_apply_job_log(job_id, created_at_utc, level, message) VALUES (?, ?, 'info', ?)",
-                (job_id, now, "任务已创建，等待执行"),
+                (job_id, now, "Task created; waiting to execute."),
             )
             connection.commit()
             return job_id
@@ -130,7 +130,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
             connection.rollback()
             if isinstance(exc, UserDataValidationError):
                 raise
-            raise UserDataError("无法创建一键装配任务") from exc
+            raise UserDataError("Can't create a one-click assembly task.") from exc
 
     def get_equipment_apply_job(self, job_id: int) -> dict[str, Any] | None:
         raw_job_id = _integer(job_id, "job_id", minimum=1)
@@ -153,16 +153,16 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
         now = _utc_now()
         self._db().execute("UPDATE equipment_apply_job_item SET status = 'pending', last_error = NULL WHERE job_id = ? AND status = 'failed'", (raw_job_id,))
         self._db().execute("UPDATE equipment_apply_job SET status = 'prepared', last_error = NULL WHERE job_id = ?", (raw_job_id,))
-        self._db().execute("INSERT INTO equipment_apply_job_log(job_id, created_at_utc, level, message) VALUES (?, ?, 'info', ?)", (raw_job_id, now, "失败角色已重置，等待重试"))
+        self._db().execute("INSERT INTO equipment_apply_job_log(job_id, created_at_utc, level, message) VALUES (?, ?, 'info', ?)", (raw_job_id, now, "Failed character reset; waiting to retry."))
         self._db().commit()
 
     def mark_equipment_apply_job_item(self, job_item_id: int, *, status: str, error: str | None = None, before_snapshot_id: int | None = None, after_snapshot_id: int | None = None, verified: bool = True) -> None:
         if status not in {"running", "succeeded", "failed"}:
-            raise UserDataValidationError("装配任务项状态无效")
+            raise UserDataValidationError("The assembly task item's status is invalid.")
         raw_item_id = _integer(job_item_id, "job_item_id", minimum=1)
         item = self._one("SELECT job_id, role_name FROM equipment_apply_job_item WHERE job_item_id = ?", (raw_item_id,))
         if item is None:
-            raise UserDataValidationError("装配任务项不存在")
+            raise UserDataValidationError("The assembly task item doesn't exist")
         now = _utc_now()
         connection = self._db()
         connection.execute("BEGIN IMMEDIATE")
@@ -178,8 +178,8 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
                 else (f"角色 [{item['role_name']}] 装配指令已下发，待下次稳定背包同步更新", "info")
             )
         else:
-            connection.execute("UPDATE equipment_apply_job_item SET status = 'failed', completed_at_utc = ?, last_error = ? WHERE job_item_id = ?", (now, str(error or "未知错误"), raw_item_id))
-            connection.execute("UPDATE equipment_apply_job SET status = 'failed', last_error = ? WHERE job_id = ?", (str(error or "未知错误"), item["job_id"]))
+            connection.execute("UPDATE equipment_apply_job_item SET status = 'failed', completed_at_utc = ?, last_error = ? WHERE job_item_id = ?", (now, str(error or "Unknown error"), raw_item_id))
+            connection.execute("UPDATE equipment_apply_job SET status = 'failed', last_error = ? WHERE job_id = ?", (str(error or "Unknown error"), item["job_id"]))
             message, level = f"角色 [{item['role_name']}] 失败：{error or '未知错误'}", "error"
         connection.execute("INSERT INTO equipment_apply_job_log(job_id, job_item_id, created_at_utc, level, message) VALUES (?, ?, ?, ?, ?)", (item["job_id"], raw_item_id, now, level, message))
         connection.commit()

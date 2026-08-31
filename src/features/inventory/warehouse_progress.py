@@ -40,7 +40,7 @@ def show_warehouse_state_progress(
         0,
         window,
     )
-    dialog.setWindowTitle("仓库状态修改进度")
+    dialog.setWindowTitle("Warehouse-state change progress")
     dialog.setWindowModality(Qt.WindowModality.WindowModal)
     dialog.setCancelButton(None)
     dialog.setAutoClose(False)
@@ -110,6 +110,6 @@ def on_warehouse_state_error(window: Any, error: str) -> None:
     logger.error(f"仓库状态管理失败: {error}")
     QMessageBox.critical(
         window,
-        "仓库管理失败",
+        "Warehouse management failed",
         f"未能完成一键弃置/锁定：\n{error}",
     )

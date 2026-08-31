@@ -122,7 +122,7 @@ def build_home_page(window) -> QScrollArea:
     hero_layout = QHBoxLayout(hero)
     hero_layout.setContentsMargins(22, 18, 22, 18)
     title_column = QVBoxLayout()
-    title = QLabel("NTE Drive Calc 2.1 工作台")
+    title = QLabel("NTE Drive Calc 2.1 Workbench")
     title.setStyleSheet(themed_style("color:#f0f6fc;font-size:21px;font-weight:700"))
     window.home_account_label = QLabel("正在读取账号数据…")
     window.home_account_label.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
@@ -147,9 +147,9 @@ def build_home_page(window) -> QScrollArea:
         )
         hero_icon.setStyleSheet("background:transparent")
         hero_layout.addWidget(hero_icon)
-    window.home_sync_badge = QLabel("未启动")
+    window.home_sync_badge = QLabel("Not started")
     window.home_sync_badge.setAlignment(Qt.AlignCenter)
-    set_status_badge(window.home_sync_badge, "未启动", "neutral")
+    set_status_badge(window.home_sync_badge, "Not started", "neutral")
     hero_layout.addWidget(window.home_sync_badge)
     root.addWidget(hero)
 
@@ -157,12 +157,12 @@ def build_home_page(window) -> QScrollArea:
     metrics.setHorizontalSpacing(12)
     metrics.setVerticalSpacing(12)
     definitions = (
-        ("inventory", "稳定背包", "等待首次同步"),
+        ("inventory", "Stable inventory", "等待首次同步"),
         ("module", "驱动", "原始游戏 UID"),
         ("core", "卡带", "原始游戏 UID"),
-        ("equipped", "已装备", "按当前稳定快照"),
-        ("plans", "配装方案", "保存在当前账号"),
-        ("characters", "角色数据", "来自随程序静态数据库"),
+        ("equipped", "Equipped", "按当前稳定快照"),
+        ("plans", "Loadout plan", "保存在当前账号"),
+        ("characters", "Character data", "来自随程序静态数据库"),
     )
     window.home_metric_labels = {}
     for index, (key, label, subtitle) in enumerate(definitions):
@@ -172,20 +172,20 @@ def build_home_page(window) -> QScrollArea:
     root.addLayout(metrics)
 
     sync_card, sync_layout = _section(
-        "背包同步",
-        "请先关闭代理和加速器，停留在游戏登录页，再启动同步并进入游戏；稳定后仍会在后台监听后续变化。",
+        "Backpack sync",
+        "Turn off proxies and accelerators first, stay on the game login page, then start the sync and enter the game; once stable it keeps listening in the background.",
     )
-    window.home_sync_detail = QLabel("尚未启动 nte-core")
+    window.home_sync_detail = QLabel("nte-core has not started")
     window.home_sync_detail.setWordWrap(True)
     sync_layout.addWidget(window.home_sync_detail)
     sync_actions = QHBoxLayout()
-    window.home_start_sync_button = QPushButton("启动背包同步")
+    window.home_start_sync_button = QPushButton("Start inventory sync")
     window.home_start_sync_button.setObjectName("btnPrimary")
     window.home_start_sync_button.clicked.connect(window._start_inventory_sync)
-    window.home_stop_sync_button = QPushButton("停止同步")
+    window.home_stop_sync_button = QPushButton("Stop sync")
     window.home_stop_sync_button.clicked.connect(window._stop_inventory_sync)
     window.home_stop_sync_button.setEnabled(False)
-    environment_button = QPushButton("环境配置")
+    environment_button = QPushButton("Environment setup")
     environment_button.clicked.connect(window._focus_environment_configuration)
     sync_actions.addWidget(window.home_start_sync_button)
     sync_actions.addWidget(window.home_stop_sync_button)
@@ -194,13 +194,13 @@ def build_home_page(window) -> QScrollArea:
     sync_layout.addLayout(sync_actions)
     root.addWidget(sync_card)
 
-    actions_card, actions_layout = _section("快捷操作")
+    actions_card, actions_layout = _section("Quick actions")
     actions = QHBoxLayout()
     for label, page_key in (
-        ("计算配装", "execute"),
-        ("查看方案", "equipment"),
-        ("角色边际", "my_role"),
-        ("仓库管理", "warehouse"),
+        ("Calculate loadout", "execute"),
+        ("View plan", "equipment"),
+        ("Character margin", "my_role"),
+        ("Warehouse", "warehouse"),
         ("空幕鉴定", "identify"),
     ):
         button = QPushButton(label)
@@ -234,4 +234,4 @@ def refresh_home_page(window, dashboard: dict[str, Any]) -> None:
     if inventory:
         inventory_subtitle.setText(f"快照 #{inventory['snapshot_id']} · {inventory['captured_at_utc']}")
     else:
-        inventory_subtitle.setText("等待首次同步")
+        inventory_subtitle.setText("Waiting for the first sync")

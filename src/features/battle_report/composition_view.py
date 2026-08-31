@@ -125,7 +125,7 @@ class BattleDamageCompositionPanel(QWidget):
             )
         )
         header.addWidget(badge)
-        description = QLabel("倾陷、环境、共享及未归因伤害")
+        description = QLabel("Collapse, environment, shared and unattributed damage")
         description.setStyleSheet(themed_style("font-size:12px;color:#8b949e"))
         header.addWidget(description)
         header.addStretch()
@@ -140,7 +140,7 @@ class BattleDamageCompositionPanel(QWidget):
         layout.addWidget(
             self._rows_scroll(
                 composition.other_entries,
-                empty_text="当前范围内没有公共其他伤害",
+                empty_text="No public other-damage in the current range",
             )
         )
         return card
@@ -220,7 +220,7 @@ class BattleDamageCompositionPanel(QWidget):
             for entry in entries:
                 rows.addWidget(self._damage_row(entry))
         else:
-            placeholder = QLabel(empty_text or "暂无伤害数据")
+            placeholder = QLabel(empty_text or "No damage data yet")
             placeholder.setFixedHeight(_DAMAGE_ROW_HEIGHT)
             placeholder.setStyleSheet(themed_style("color:#6e7681;font-size:11px"))
             rows.addWidget(placeholder)

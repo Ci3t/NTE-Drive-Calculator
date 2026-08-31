@@ -40,7 +40,7 @@ class RewindExecutionDialog(QDialog):
     def __init__(self, parent=None, *, initial: RewindExecutionOptions | None = None) -> None:
         super().__init__(parent)
         options = initial or RewindExecutionOptions()
-        self.setWindowTitle("进行倒带")
+        self.setWindowTitle("Run rewind")
         self.setMinimumWidth(560)
         root = QVBoxLayout(self)
         root.setSpacing(12)
@@ -57,13 +57,13 @@ class RewindExecutionDialog(QDialog):
         ))
         root.addWidget(prerequisite)
 
-        root.addWidget(QLabel("抽取品质（可多选）"))
+        root.addWidget(QLabel("Draw grade (multi-select)"))
         quality_grid = QGridLayout()
         self._quality_buttons: dict[str, QPushButton] = {}
         for index, (label, value, tone) in enumerate((
-            ("蓝色品质", "blue", "#58a6ff"),
-            ("紫色品质", "purple", "#bc8cff"),
-            ("金色品质", "gold", "#f2cc60"),
+            ("Blue grade", "blue", "#58a6ff"),
+            ("Purple grade", "purple", "#bc8cff"),
+            ("Gold grade", "gold", "#f2cc60"),
         )):
             button = self._tile(label, tone, checked=value in options.qualities)
             button.setObjectName("rewindQualityTile")
@@ -74,7 +74,7 @@ class RewindExecutionDialog(QDialog):
         root.addLayout(quality_grid)
 
         customization_header = QHBoxLayout()
-        customization_header.addWidget(QLabel("驱动定制"))
+        customization_header.addWidget(QLabel("Drive customization"))
         customization_help = QPushButton("?")
         customization_help.setObjectName("rewindCustomizationHelp")
         customization_help.setToolTip("查看三种驱动定制方式的区别")
@@ -92,9 +92,9 @@ class RewindExecutionDialog(QDialog):
         self._customization = QButtonGroup(self)
         self._customization_buttons: dict[str, QPushButton] = {}
         for index, (label, value, tone) in enumerate((
-            ("否", "none", "#8b949e"),
-            ("是且不做更改", "enabled", "#58a6ff"),
-            ("是且应用方案", "apply_plan", "#3fb950"),
+            ("No", "none", "#8b949e"),
+            ("Yes and no change", "enabled", "#58a6ff"),
+            ("Yes and apply plan", "apply_plan", "#3fb950"),
         )):
             button = self._tile(label, tone, checked=value == options.drive_customization)
             button.setObjectName("rewindCustomizationTile")
@@ -105,8 +105,8 @@ class RewindExecutionDialog(QDialog):
         root.addLayout(customization_grid)
 
         buttons = QDialogButtonBox()
-        start = buttons.addButton("开始", QDialogButtonBox.AcceptRole)
-        cancel = buttons.addButton("取消", QDialogButtonBox.RejectRole)
+        start = buttons.addButton("Start", QDialogButtonBox.AcceptRole)
+        cancel = buttons.addButton("Cancel", QDialogButtonBox.RejectRole)
         start.setObjectName("rewindStart")
         cancel.setObjectName("rewindCancel")
         start.clicked.connect(self.accept)
@@ -120,9 +120,9 @@ class RewindExecutionDialog(QDialog):
             manager = getattr(parent, "global_hotkey_manager", None)
             configuration = getattr(manager, "configuration", None)
             if configuration is not None:
-                return str(getattr(configuration, "stop", "全局停止键"))
+                return str(getattr(configuration, "stop", "Global stop key"))
             parent = parent.parentWidget()
-        return "全局停止键"
+        return "Global stop key"
 
     @staticmethod
     def _tile(label: str, tone: str, *, checked: bool) -> QPushButton:
@@ -161,7 +161,7 @@ class RewindExecutionDialog(QDialog):
     def _show_customization_help(self) -> None:
         QMessageBox.information(
             self,
-            "驱动定制说明",
+            "Drive-customization notes",
             "· 否：使用随机驱动，十连固定消耗 600。\n"
             "· 是且不做更改：沿用游戏内当前自定义候选。\n"
             "· 是且应用方案：先把已保存的八槽推荐写入游戏，再按识别价格十连。\n\n"
@@ -180,13 +180,13 @@ class RewindShapeReplacementDialog(QDialog):
         current_shape_id: str | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("添加驱动候选")
+        self.setWindowTitle("Add drive candidate")
         self.setFixedWidth(760)
         self._candidates = candidates
         self._selected_shape_id = current_shape_id or (candidates[0].shape.shape_id if candidates else "")
 
         root = QVBoxLayout(self)
-        root.addWidget(QLabel("从 12 种驱动中选择，确认后填入当前候选槽："))
+        root.addWidget(QLabel("Choose from the 12 drive shapes; confirm to fill the current candidate slot:"))
         grid = QGridLayout()
         grid.setContentsMargins(0, 8, 0, 8)
         grid.setHorizontalSpacing(8)

@@ -171,7 +171,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法初始化角色词条权重") from exc
+            raise UserDataError("Can't initialize character sub-stat weights.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -222,7 +222,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法保存角色词条权重") from exc
+            raise UserDataError("Cannot save the character stat weights.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -289,7 +289,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法刷新未修改的角色词条权重") from exc
+            raise UserDataError("Can't refresh the unchanged character sub-stat weights.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -344,7 +344,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法重置角色词条权重") from exc
+            raise UserDataError("Cannot reset the character stat weights.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -433,7 +433,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法保存角色额外形状加成") from exc
+            raise UserDataError("Cannot save the character extra-shape bonus.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -499,7 +499,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法重置角色养成指针") from exc
+            raise UserDataError("Cannot reset the character growth pointer.") from exc
         return bool(cursor.rowcount)
 
     def reset_all_character_profiles(self) -> int:
@@ -613,7 +613,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             raise UserDataValidationError("角色页顺序或养成指针无效") from exc
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法保存角色养成指针") from exc
+            raise UserDataError("Cannot save the character growth pointer.") from exc
         profile = self.get_character_profile(raw_character_id)
         assert profile is not None
         return profile

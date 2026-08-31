@@ -210,7 +210,7 @@ def bonus_rows_for_mode(ctx: BonusSummaryContext, role_name: str, tape, drives, 
 
 
 def bonus_summary_mode_label(mode: str) -> str:
-    return "角色属性汇总" if mode == "character" else "空幕属性汇总"
+    return "Character attribute summary" if mode == "character" else "空幕属性汇总"
 
 
 def bonus_uses_percent(stat) -> bool:

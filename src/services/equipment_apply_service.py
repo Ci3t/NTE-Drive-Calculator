@@ -185,10 +185,10 @@ class EquipmentApplyService:
         """Validate the live sync once and return the snapshot to pin for a job."""
         state = self.sync_service.state
         if not self.sync_service.is_running or state.phase not in {"listening", "collecting"}:
-            raise EquipmentApplyError("背包同步必须处于稳定监听状态才能一键装配")
+            raise EquipmentApplyError("Inventory sync must be in a stable listening state for one-click assembly.")
         snapshot_id = self.user_dao.current_inventory_snapshot_id()
         if snapshot_id is None:
-            raise EquipmentApplyError("当前账号还没有可用于极速装配的稳定背包快照")
+            raise EquipmentApplyError("This account has no stable inventory snapshot usable for fast assembly yet.")
         if state.last_snapshot_id != snapshot_id:
             # A guarded residual event may temporarily keep the UI state on
             # its earlier notification while the immutable current snapshot
@@ -557,7 +557,7 @@ class EquipmentApplyService:
         for index, assignment in enumerate(modules):
             uid_pair = (assignment["uid_serial"], assignment["uid_slot"])
             if uid_pair in selected_uids:
-                raise EquipmentApplyError("方案中存在重复装备 UID")
+                raise EquipmentApplyError("The plan has a repeated equipment UID.")
             selected_uids.add(uid_pair)
             item = by_uid.get(uid_pair)
             if item is None or item["kind"] != "module":
@@ -580,7 +580,7 @@ class EquipmentApplyService:
         if core_assignment is not None:
             core_pair = (core_assignment["uid_serial"], core_assignment["uid_slot"])
             if core_pair in selected_uids:
-                raise EquipmentApplyError("方案中存在重复装备 UID")
+                raise EquipmentApplyError("The plan has a repeated equipment UID.")
             core_item = by_uid.get(core_pair)
             if core_item is None or core_item["kind"] != "core":
                 raise EquipmentApplyError(f"方案核心 UID {core_pair} 不在当前稳定背包中")
@@ -646,7 +646,7 @@ class EquipmentApplyService:
                     core=_item_uid(core_item),
                     timeout=timeout,
                 ),
-                operation="一键装配",
+                operation="One-click assembly",
                 settle_seconds=(
                     0.0
                     if verify_after_dispatch
@@ -737,7 +737,7 @@ class EquipmentApplyService:
                     verified=False,
                 )
         if after_snapshot_id is None or after_snapshot_id <= before_snapshot_id:
-            raise EquipmentApplyError("核心组件没有返回装配后的新稳定快照")
+            raise EquipmentApplyError("The core component didn't return a new stable snapshot after assembly.")
 
         mismatch = (
             plan_mismatch(

@@ -292,9 +292,9 @@ def _equip_card(
             _status_label("CHANGE", theme_color("#7ee787"), theme_color("#2ea043"), theme_rgba("#238636", 0.10))
         )
     if is_discarded:
-        status_labels.append(_status_label("弃置", "#ff7b72", "#ff7b72", "rgba(218,54,51,0.16)"))
+        status_labels.append(_status_label("Discard", "#ff7b72", "#ff7b72", "rgba(218,54,51,0.16)"))
     if is_duplicate_drive:
-        status_labels.append(_status_label("重复", "#ffb86c", "#ff9d3d", "rgba(255,152,0,0.16)"))
+        status_labels.append(_status_label("Duplicate", "#ffb86c", "#ff9d3d", "rgba(255,152,0,0.16)"))
     if status_labels and shape_id:
         for status_label in status_labels:
             hdr.addWidget(status_label, 0, Qt.AlignTop)
@@ -346,7 +346,7 @@ def _equip_card(
     if score_frame is not None:
         hdr.addWidget(score_frame, 0, Qt.AlignTop)
     if replacement_callback:
-        replacement_btn = QPushButton(str(replacement_text or ("优化" if shape_id else "替换")))
+        replacement_btn = QPushButton(str(replacement_text or ("Optimize" if shape_id else "替换")))
         replacement_btn.setObjectName("btnAction")
         if is_feature_card:
             replacement_btn.setFixedSize(74, 33)

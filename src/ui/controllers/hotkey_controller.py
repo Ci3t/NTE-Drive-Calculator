@@ -54,7 +54,7 @@ def _save_hotkeys(self, *, announce=False):
             stop_hotkey=stop,
         )
     if announce:
-        QMessageBox.information(self,"保存","快捷键已保存！\n全局截图: "+self._hk_capture+"\n截图完成: "+self._hk_finish+"\n停止: "+self._hk_stop)
+        QMessageBox.information(self,"Save","快捷键已保存！\n全局截图: "+self._hk_capture+"\n截图完成: "+self._hk_finish+"\n停止: "+self._hk_stop)
     return True
 
 

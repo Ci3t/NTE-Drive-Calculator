@@ -86,7 +86,7 @@ def run_inventory_sync(service: Any) -> None:
             log_event(
                 "INFO",
                 "inventory_sync.capture_started",
-                "背包同步抓包已启动，等待完整背包快照",
+                "Inventory sync capture started; waiting for a full inventory snapshot.",
                 service._operation_context,
                 raw_capture=bool(raw_enabled),
                 capture_device_configured=bool(capture_device),
@@ -96,7 +96,7 @@ def run_inventory_sync(service: Any) -> None:
                 log_event(
                     "INFO",
                     "inventory_sync.current_snapshot_loaded",
-                    "已加载当前稳定背包摘要",
+                    "Loaded the current stable inventory summary.",
                     service._operation_context.with_values(snapshot_id=current_id),
                     **stored_snapshot_log_fields(
                         current_summary,
@@ -105,13 +105,13 @@ def run_inventory_sync(service: Any) -> None:
                 )
             service._publish(
                 "waiting" if current_summary is None else "listening",
-                "等待进入游戏并接收完整背包"
+                "Waiting to enter the game and receive the full inventory"
                 if current_summary is None
                 else (
                     "当前为旧版背包快照，未包含独立角色实例；"
                     "正在等待新 nte-core 写入完整角色快照"
                     if not current_has_character_instances
-                    else "背包已同步，正在后台监听变化"
+                    else "Inventory synced; watching for changes in the background."
                 ),
                 running=True,
                 capturing=True,
@@ -142,7 +142,7 @@ def run_inventory_sync(service: Any) -> None:
                             log_event(
                                 "DEBUG",
                                 "inventory_sync.runtime_state_delta_applied",
-                                "已合并局部装备状态，不变更完整背包快照",
+                                "Merged the partial equipment state without changing the full inventory snapshot.",
                                 service._operation_context,
                                 updated_count=updated_count,
                             )
@@ -169,7 +169,7 @@ def run_inventory_sync(service: Any) -> None:
                         log_event(
                             "DEBUG",
                             "inventory_sync.legacy_event_ignored",
-                            "忽略紧随角色实例快照后的旧格式背包事件",
+                            "Ignore the old-format inventory event that follows a character-instance snapshot.",
                             service._operation_context,
                         )
                         continue
@@ -179,7 +179,7 @@ def run_inventory_sync(service: Any) -> None:
                         log_event(
                             "DEBUG",
                             "inventory_sync.candidate_received",
-                            "已接收背包快照候选，等待内容稳定",
+                            "Received the inventory snapshot candidate; waiting for it to stabilize.",
                             service._operation_context,
                             added_count=result.added_count,
                             removed_count=result.removed_count,
@@ -200,7 +200,7 @@ def run_inventory_sync(service: Any) -> None:
                         log_event(
                             "DEBUG",
                             "inventory_sync.candidate_reverted",
-                            "收到未变更的背包快照，继续监听",
+                            "Received an unchanged inventory snapshot; keeping the background check running.",
                             service._operation_context,
                         )
                         service._publish(
@@ -210,7 +210,7 @@ def run_inventory_sync(service: Any) -> None:
                                 "极速装配仍不可用。请确认本次运行的是新 nte-core，"
                                 "并等待其输出带 characters 的完整快照"
                                 if not current_has_character_instances
-                                else "背包变化已撤销，继续后台监听"
+                                else "Inventory change reverted; watching for changes in the background."
                             ),
                             running=True,
                             capturing=True,
@@ -240,7 +240,7 @@ def run_inventory_sync(service: Any) -> None:
                     log_event(
                         "WARNING",
                         "inventory_sync.snapshot_commit_retry",
-                        "保存稳定背包失败，将自动重试",
+                        "Couldn't save the backup inventory; it'll retry automatically.",
                         service._operation_context,
                         error=exc,
                         retry_delay_seconds=2,
@@ -248,7 +248,7 @@ def run_inventory_sync(service: Any) -> None:
                     retry_save_at = time.monotonic() + 2.0
                     service._publish(
                         "error",
-                        "保存稳定背包失败，后台将自动重试",
+                        "Failed to save the stable inventory snapshot; the background will retry automatically.",
                         running=True,
                         capturing=True,
                         error=f"{type(exc).__name__}: {exc}",
@@ -264,7 +264,7 @@ def run_inventory_sync(service: Any) -> None:
                 log_event(
                     "INFO",
                     "inventory_sync.snapshot_committed",
-                    "已保存稳定背包快照",
+                    "Stable inventory snapshot saved.",
                     committed_context,
                     protocol_version=service._protocol_version(client),
                     **stored_snapshot_log_fields(
@@ -279,7 +279,7 @@ def run_inventory_sync(service: Any) -> None:
                             log_event(
                                 "INFO",
                                 "inventory_sync.templates_refreshed",
-                                "已刷新公共角色与弧盘模板",
+                                "Public character and halo templates refreshed.",
                                 committed_context,
                                 role_count=int(refreshed.get("role_count", 0)),
                                 fork_count=int(refreshed.get("fork_count", 0)),
@@ -299,7 +299,7 @@ def run_inventory_sync(service: Any) -> None:
                         log_event(
                             "INFO",
                             "inventory_sync.retention_applied",
-                            "已按保留策略清理历史背包快照",
+                            "Cleared historical inventory snapshots per the retention policy.",
                             committed_context,
                             deleted_snapshot_count=retention["deleted_snapshot_count"],
                             retained_snapshot_count=retention["total_after"],
@@ -316,7 +316,7 @@ def run_inventory_sync(service: Any) -> None:
                 retry_save_at = 0.0
                 service._publish(
                     "listening",
-                    "背包同步完成，正在后台监听变化",
+                    "Inventory sync done; watching for changes in the background.",
                     running=True,
                     capturing=True,
                     pending_item_count=None,
@@ -333,7 +333,7 @@ def run_inventory_sync(service: Any) -> None:
         log_event(
             "ERROR",
             "inventory_sync.failed",
-            "背包同步服务异常停止",
+            "Inventory sync service stopped abnormally.",
             service._operation_context,
             error=exc,
             error_code=(
@@ -344,7 +344,7 @@ def run_inventory_sync(service: Any) -> None:
         )
         service._publish(
             "error",
-            "背包同步服务已停止",
+            "Inventory sync service stopped",
             running=False,
             capturing=False,
             error=f"{type(exc).__name__}: {exc}",
@@ -374,12 +374,12 @@ def run_inventory_sync(service: Any) -> None:
             log_event(
                 "INFO",
                 "inventory_sync.stopped",
-                "背包同步已停止",
+                "Inventory sync stopped",
                 service._operation_context,
             )
             service._publish(
                 "stopped",
-                "背包同步已停止",
+                "Inventory sync stopped",
                 running=False,
                 capturing=False,
                 pending_item_count=None,

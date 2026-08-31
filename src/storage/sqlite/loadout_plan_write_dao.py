@@ -40,11 +40,11 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
     ) -> int:
         plan_name = str(name).strip()
         if not plan_name:
-            raise UserDataValidationError("装配方案名称不能为空")
+            raise UserDataValidationError("The loadout plan name can't be empty.")
         raw_character_id = _integer(character_id, "character_id", minimum=1)
         raw_status = str(status).strip()
         if not raw_status:
-            raise UserDataValidationError("装配方案状态不能为空")
+            raise UserDataValidationError("The loadout plan status can't be empty.")
         normalized: list[tuple[int, int, str, dict[str, Any]]] = []
         seen: set[tuple[int, int]] = set()
         for ordinal, raw_assignment in enumerate(assignments):
@@ -55,7 +55,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             if kind not in ("module", "core"):
                 raise UserDataValidationError("装配项 kind 必须是 module 或 core")
             if (serial, slot) in seen:
-                raise UserDataValidationError("同一装配方案不能重复使用相同 UID")
+                raise UserDataValidationError("One loadout plan can't reuse the same UID twice.")
             seen.add((serial, slot))
             for coordinate in ("target_row", "target_column"):
                 value = assignment.get(coordinate)
@@ -64,7 +64,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             normalized.append((serial, slot, kind, assignment))
         if is_active:
             if source_snapshot_id is None:
-                raise UserDataValidationError("激活装配方案必须记录来源背包快照")
+                raise UserDataValidationError("The active loadout plan must record the source inventory snapshot.")
             return self.replace_active_loadout_plans([{
                 "name": plan_name,
                 "character_id": raw_character_id,
@@ -138,7 +138,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
         except sqlite3.Error as exc:
             if owns_transaction:
                 connection.rollback()
-            raise UserDataError("无法保存装配方案") from exc
+            raise UserDataError("Cannot save the loadout plan.") from exc
 
     def _repair_active_loadout_plan_conflicts_in_transaction(
         self,
@@ -299,13 +299,13 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             ).fetchone()
             if duplicate is not None:
                 raise UserDataValidationError(
-                    "修复后仍存在被多个激活方案占用的装备"
+                    "Some equipment is still claimed by multiple active plans after the fix."
                 )
             connection.commit()
             return repaired
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法修复激活装配方案的装备占用冲突") from exc
+            raise UserDataError("Can't fix the equipment-usage conflict in the active loadout plan.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -323,19 +323,19 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             plan = _plain_object(raw_plan, f"plans[{plan_index}]")
             name = str(plan.get("name") or "").strip()
             if not name:
-                raise UserDataValidationError("装配方案名称不能为空")
+                raise UserDataValidationError("The loadout plan name can't be empty.")
             character_id = _integer(
                 plan.get("character_id"), "character_id", minimum=1
             )
             if character_id in target_characters:
-                raise UserDataValidationError("批量保存中不能重复覆盖同一角色")
+                raise UserDataValidationError("Batch save can't overwrite the same character twice.")
             target_characters.add(character_id)
             snapshot_id = _integer(
                 plan.get("source_snapshot_id"), "source_snapshot_id", minimum=1
             )
             status = str(plan.get("status") or "ready").strip()
             if not status:
-                raise UserDataValidationError("装配方案状态不能为空")
+                raise UserDataValidationError("The loadout plan status can't be empty.")
             normalized_assignments: list[dict[str, Any]] = []
             role_uids: set[tuple[int, int]] = set()
             for ordinal, raw_assignment in enumerate(plan.get("assignments") or ()):
@@ -362,11 +362,11 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                         )
                 elif slot <= 0 or serial <= 0:
                     raise UserDataValidationError(
-                        "真实装配项必须使用正整数原生 UID"
+                        "Real assembly items must use positive native UIDs."
                     )
                 if uid in role_uids:
                     raise UserDataValidationError(
-                        "同一装配方案不能重复使用相同 UID"
+                        "One loadout plan can't reuse the same UID twice."
                     )
                 if not virtual and uid in claimed_uids:
                     raise UserDataValidationError(
@@ -383,7 +383,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                         )
                 normalized_assignments.append(assignment)
             if not normalized_assignments:
-                raise UserDataValidationError("每个激活方案至少需要一件装备")
+                raise UserDataValidationError("Each active plan needs at least one piece of equipment.")
             normalized_plans.append({
                 "name": name,
                 "character_id": character_id,
@@ -397,7 +397,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 "assignments": normalized_assignments,
             })
         if not normalized_plans:
-            raise UserDataValidationError("没有可保存的装配方案")
+            raise UserDataValidationError("No loadout plan to save.")
 
         connection = self._db()
         now = _utc_now()
@@ -454,7 +454,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 ).fetchone()
                 if slot is None or str(slot["slot_key"]) != "primary":
                     raise UserDataValidationError(
-                        "活动配装兼容入口只能覆盖主力槽位；备用槽位请使用槽位保存接口"
+                        "The active loadout compat entry can only cover the main slot; use the slot-save interface for backup slots."
                     )
             self.assert_active_allocation_locks_preserved(
                 target_characters=target_characters,
@@ -708,7 +708,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             connection.rollback()
             if isinstance(exc, UserDataValidationError):
                 raise
-            raise UserDataError("无法原子覆盖激活装配方案") from exc
+            raise UserDataError("Can't atomically overwrite the active loadout plan.") from exc
         except BaseException:
             connection.rollback()
             raise

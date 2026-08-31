@@ -195,7 +195,7 @@ class DamageCalculationService:
     def calculate_direct(values: DirectDamageInput) -> DirectDamageResult:
         """Return direct damage and every multiplier in the project-standard formula."""
         if values.skill_multiplier < 0:
-            raise ValueError("技能伤害倍率不能为负数。")
+            raise ValueError("The skill damage multiplier can't be negative.")
         if values.character_level < 0 or values.enemy_level < 0:
             raise ValueError("角色等级和敌人等级不能为负数。")
 
@@ -434,7 +434,7 @@ def skill_tier_for_effective_level(effective_skill_level: int, tier_count: int =
     if effective_skill_level < 1:
         raise ValueError("有效技能等级必须至少为 1。")
     if tier_count < 1:
-        raise ValueError("技能倍率档位数必须至少为 1。")
+        raise ValueError("The skill multiplier steps must be at least 1.")
     return min(effective_skill_level - 1, tier_count - 1)
 
 
@@ -445,7 +445,7 @@ def effective_skill_level(base_skill_level: int, awakening_level: int) -> int:
     skill. Other awakening effects are deliberately not inferred here.
     """
     if base_skill_level < 1:
-        raise ValueError("基础技能等级必须至少为 1。")
+        raise ValueError("The base skill level must be at least 1.")
     if awakening_level < 0:
         raise ValueError("觉醒等级不能为负数。")
     return base_skill_level + int(awakening_level >= 3)

@@ -106,7 +106,7 @@ def save_public_character_shape_bonus(
         started_event="shape_bonus.save_started",
         succeeded_event="shape_bonus.save_succeeded",
         failed_event="shape_bonus.save_failed",
-        message="保存全部账号共享的额外形状覆盖",
+        message="Save the extra-shape overlay shared across all accounts",
         character_id=int(character_id),
         shape_label=str(shape_label or ""),
         property_count=len(property_values),
@@ -214,7 +214,7 @@ def reset_public_character_shape_bonus(
         started_event="shape_bonus.reset_started",
         succeeded_event="shape_bonus.reset_succeeded",
         failed_event="shape_bonus.reset_failed",
-        message="恢复全部账号共享的额外形状发行默认值",
+        message="Reset the shared extra shapes to their released defaults across all accounts.",
         character_id=int(character_id),
     ) as span:
         result = _reset_public_character_shape_bonus(

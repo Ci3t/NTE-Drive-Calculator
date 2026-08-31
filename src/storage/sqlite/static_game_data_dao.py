@@ -145,7 +145,7 @@ class StaticGameDataDao(StaticGameDataExtendedQueriesMixin):
             ).fetchone()
         except sqlite3.Error as exc:
             self.close()
-            raise StaticGameDataError("文件不是 NTE 静态游戏数据库") from exc
+            raise StaticGameDataError("File isn't the NTE static game database") from exc
         version = version_row["version"] if version_row is not None else None
         if version != SCHEMA_VERSION:
             self.close()

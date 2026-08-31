@@ -58,9 +58,9 @@ def assembly_report_dialog(
                     f"第 {int(entry['slot_index']) + 1} 个角色"
                 )
             else:
-                position = "未知位置"
+                position = "Unknown location"
             raw_text = (
-                str(entry.get("raw_text") or "").strip() or "未读取到文字"
+                str(entry.get("raw_text") or "").strip() or "Text not read"
             )
             lines.append(f"- {position}（OCR：{raw_text}）")
     duplicate_missing: list[tuple[str, str, int | None]] = []
@@ -73,7 +73,7 @@ def assembly_report_dialog(
         for failure in verification_failures:
             if not isinstance(failure, dict):
                 continue
-            role_name = str(failure.get("role_name") or "未知角色")
+            role_name = str(failure.get("role_name") or "Unknown character")
             if failure.get("reason") == "empty_screenshot":
                 empty_screenshots.append(role_name)
                 continue
@@ -113,18 +113,16 @@ def assembly_report_dialog(
             lines.append(f"- {role_name}：未取得游戏截图，无法确认图纸结果。")
         if duplicate_missing:
             lines.append(
-                "原因：这些驱动在游戏筛选器中的形状、品质和词条条件相同，"
-                "自动装配无法唯一定位目标，可能装错同类驱动或留下空位。"
+                "Cause: these drives share the same shape, grade and stat conditions in the game filter, so auto-assembly cannot uniquely locate the target; it may install the wrong same-type drive or leave empty slots."
             )
             lines.append(
-                "处理：请在游戏内手动补装上述驱动；"
-                "也可先让重复驱动的等级、锁定或弃置状态不同后再重试。"
+                "Fix: install the drives above manually in-game; or make the repeated drives' grade, lock or discard state different, then retry."
             )
     if incomplete and (missing or skipped or duplicates):
-        lines.append("请检查角色识别结果后重新执行。")
+        lines.append("Check the character-identification result, then re-run.")
     elif incomplete and verification_failures and not duplicate_missing:
-        lines.append("请检查游戏画面是否稳定、图纸位置是否正确后重新执行。")
+        lines.append("Check that the game screen is stable and the blueprint position is correct, then re-run.")
     elif unrecognized:
-        lines.append("其余未识别槽位不属于本次目标角色，不影响本次装配结果。")
+        lines.append("The other unidentified slots do not belong to this round's target characters and do not affect the assembly result.")
     return title, "\n".join(lines), not incomplete
 

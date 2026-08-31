@@ -90,7 +90,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             isinstance(item, bool) or not isinstance(item, int)
             for item in character_ids
         ):
-            raise UserDataError("战报角色索引损坏")
+            raise UserDataError("The battle report's character index is corrupt.")
         result["character_ids"] = tuple(int(item) for item in character_ids)
         for field in (
             "has_first_half",
@@ -152,7 +152,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
         if context_kind == "non_abyss" and normalized_floor is not None:
             raise UserDataValidationError("非深渊战报不能保存 abyss_floor")
         if bool(abyss_detected) != (context_kind == "abyss"):
-            raise UserDataValidationError("深渊识别状态与战斗上下文不一致")
+            raise UserDataValidationError("The abyss recognition state doesn't match the battle context.")
 
         normalized_character_ids = [
             _integer(item, f"character_ids[{index}]", minimum=1)
@@ -290,7 +290,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
 
         record = self._battle_record_history_row(record_id)
         if record is None:
-            raise UserDataError("战报提交后不存在")
+            raise UserDataError("The battle report doesn't exist after submission.")
         return {
             "record": record,
             "inserted": True,
@@ -337,12 +337,12 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             (normalized_id,),
         )
         if raw_row is None:
-            raise UserDataError("战报原始 JSON 不存在")
+            raise UserDataError("The battle report's original JSON doesn't exist.")
         raw_json = str(raw_row["raw_summary_json"])
         result["raw_summary_json"] = raw_json
         payload = _decoded(raw_json, None)
         if not isinstance(payload, dict):
-            raise UserDataError("战报原始 JSON 顶层不是对象")
+            raise UserDataError("The top level of the battle report's original JSON isn't an object.")
         result["raw_summary_payload"] = payload
         return result
 
@@ -369,7 +369,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
                 (normalized_id,),
             ).fetchone()
             if retention is None:
-                raise UserDataValidationError("要保存的战报不存在")
+                raise UserDataValidationError("The battle report to save doesn't exist.")
             changed = str(retention["retention_kind"]) != "manual"
             if changed:
                 connection.execute(
@@ -393,7 +393,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             raise
         record = self._battle_record_history_row(normalized_id)
         if record is None:
-            raise UserDataError("手动保存的当前战报被意外淘汰")
+            raise UserDataError("The currently saved battle report was unexpectedly retired.")
         return {
             "record": record,
             "changed": changed,
@@ -422,7 +422,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
                 (normalized_id,),
             ).fetchone()
             if retention is None:
-                raise UserDataValidationError("要取消保存的战报不存在")
+                raise UserDataValidationError("The battle report to cancel doesn't exist.")
             changed = str(retention["retention_kind"]) != "auto"
             if changed:
                 connection.execute(
@@ -492,7 +492,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             "SELECT battle_record_id FROM battle_record WHERE battle_record_id = ?",
             (normalized_id,),
         ) is None:
-            raise UserDataValidationError("页面要恢复的战报不存在")
+            raise UserDataValidationError("The battle report to restore on this page doesn't exist.")
         now = _utc_now()
         self._upsert_battle_report_page_state(
             normalized_id,
@@ -581,7 +581,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
         ).fetchall()
         record_ids = [int(row["battle_record_id"]) for row in rows]
         if len(record_ids) != excess:
-            raise UserDataError("战报保留上限已超出，但没有足够的可淘汰记录")
+            raise UserDataError("The battle report retention limit is exceeded, but there aren't enough records to retire.")
         self._db().executemany(
             "DELETE FROM battle_record WHERE battle_record_id = ?",
             [(record_id,) for record_id in record_ids],

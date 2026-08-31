@@ -39,8 +39,8 @@ def show_official_role_replacement(
     if not candidates:
         QMessageBox.information(
             window,
-            "替换优化",
-            "没有同套装、同形状且未被当前方案使用的可替换装备。",
+            "Replace & optimize",
+            "No replaceable equipment of the same set and shape that isn't used by the current plan.",
         )
         return False
 
@@ -137,11 +137,10 @@ def show_official_role_replacement(
 
     accepted = show_equipment_replacement_dialog(
         window,
-        title="替换优化",
+        title="Replace & optimize",
         role_name=str((detail.get("character") or {}).get("name_zh") or ""),
         summary=(
-            "候选已按该角色最终权重的隐藏装备评分降序排列；"
-            "直伤边际收益仅用于展示比较。所有卡片均按官方满级主属性计算。"
+            "Candidates are ordered by hidden equipment score for this character's final weights; direct-damage marginal gains are for display only. All cards are based on official max-level main stats."
         ),
         current=current,
         candidates=choices,
@@ -151,5 +150,5 @@ def show_official_role_replacement(
         return False
     if on_saved is not None:
         on_saved()
-    QMessageBox.information(window, "替换优化", "已保存为新的配装方案。")
+    QMessageBox.information(window, "Replace & optimize", "已保存为新的配装方案。")
     return True

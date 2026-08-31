@@ -43,7 +43,7 @@ def collect_windows_capture_support(
     """
 
     if os.name != "nt":
-        return {"supported": False, "reason": "仅支持 Windows 抓包环境诊断"}
+        return {"supported": False, "reason": "Only supports the Windows capture-environment diagnosis"}
 
     runner = command_runner or _run_command
     program_files = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
@@ -95,9 +95,9 @@ def _probe_json(script: str, runner: CommandRunner) -> dict[str, Any]:
     try:
         payload = json.loads(output)
     except json.JSONDecodeError:
-        return {"state": "query_error", "error": "Windows 查询返回了不可解析结果"}
+        return {"state": "query_error", "error": "The Windows query returned an unparseable result"}
     if not isinstance(payload, (Mapping, list)):
-        return {"state": "query_error", "error": "Windows 查询返回了无效对象"}
+        return {"state": "query_error", "error": "The Windows query returned an invalid object"}
     return {"state": "ok", "details": dict(payload) if isinstance(payload, Mapping) else payload}
 
 
@@ -130,10 +130,10 @@ def _public_adapter(adapter: Mapping[str, Any]) -> dict[str, Any]:
 
 def _runtime_libraries(core_executable: Path, npcap_dir: Path, system_root: Path) -> list[dict[str, Any]]:
     locations = (
-        ("核心目录", core_executable.parent),
-        ("Npcap 系统目录", system_root / "System32" / "Npcap"),
+        ("Core directory", core_executable.parent),
+        ("Npcap system directory", system_root / "System32" / "Npcap"),
         ("System32", system_root / "System32"),
-        ("Npcap 安装目录", npcap_dir),
+        ("Npcap install directory", npcap_dir),
     )
     libraries: list[dict[str, Any]] = []
     for location_name, directory in locations:
@@ -145,7 +145,7 @@ def _runtime_libraries(core_executable: Path, npcap_dir: Path, system_root: Path
             try:
                 details["sha256_prefix"] = _sha256(path)[:12]
             except OSError:
-                details["sha256_prefix"] = "读取失败"
+                details["sha256_prefix"] = "Read failed"
             libraries.append(details)
     return libraries
 
@@ -159,4 +159,4 @@ def _sha256(path: Path) -> str:
 
 
 def _compact_error(value: str) -> str:
-    return " ".join(value.split())[:240] or "Windows 查询失败"
+    return " ".join(value.split())[:240] or "Windows query failed"

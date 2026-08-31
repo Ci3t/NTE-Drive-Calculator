@@ -125,7 +125,7 @@ def render_weighted_allocation_result(
     result = preview.result
     context = preview.context
     _clear_layout(window.weighted_result_layout)
-    card = window._card("计算结果")
+    card = window._card("Calculation results")
     card_layout = card.layout()
     window._weighted_role_equip_buttons = []
     candidates = {candidate.uid: candidate for candidate in (context.candidates if context else ())}
@@ -205,7 +205,7 @@ class _LazyWeightedRoleCards(QWidget):
                 themed_style("QFrame{border:1px solid #30363d;border-radius:10px;background:#0d1117}")
             )
             placeholder_layout = QVBoxLayout(placeholder)
-            name = getattr(window, "_weighted_role_names", {}).get(option.character_id, "角色")
+            name = getattr(window, "_weighted_role_names", {}).get(option.character_id, "Characters")
             placeholder_layout.addWidget(QLabel(f"正在准备 {name} 的结果…"))
             placeholder_layout.addStretch()
             self._layout.addWidget(placeholder)
@@ -332,7 +332,7 @@ def _role_option_card(
     shape_resources: dict[str, str] | None = None,
     detail_cache: dict[int, Mapping[str, Any] | None] | None = None,
 ) -> QWidget:
-    name = getattr(window, "_weighted_role_names", {}).get(option.character_id, "角色")
+    name = getattr(window, "_weighted_role_names", {}).get(option.character_id, "Characters")
     card = QGroupBox()
     card.setStyleSheet(
         themed_style(
@@ -355,9 +355,9 @@ def _role_option_card(
     )
     role_header.addWidget(role_label)
     role_header.addStretch()
-    role_header.addWidget(_result_badge("评分", f"{option.score:.1f}", grade_color))
-    role_header.addWidget(_result_badge("评级", grade, grade_color))
-    equip_button = QPushButton("装配")
+    role_header.addWidget(_result_badge("Score", f"{option.score:.1f}", grade_color))
+    role_header.addWidget(_result_badge("Rating", grade, grade_color))
+    equip_button = QPushButton("Assemble")
     equip_button.setObjectName("btnPrimary")
     equip_button.setEnabled(
         core is not None
@@ -394,7 +394,7 @@ def _role_option_card(
         detail,
     )
     if option.generated_board:
-        layout.addWidget(_section_label("拼图图纸:"))
+        layout.addWidget(_section_label("Puzzle blueprint:"))
         board_row = QHBoxLayout()
         board_row.setSpacing(18)
         board_row.setAlignment(Qt.AlignLeft | Qt.AlignTop)
@@ -617,7 +617,7 @@ def _allocation_direct_damage_scores(
         "equipment_contexts": {
             **(detail.get("equipment_contexts") or {}),
             context_key: {
-                "title": "词条配装结果",
+                "title": "Stat-loadout results",
                 "items": tuple(items_by_uid.values()),
                 "calculation_items": tuple(calculation_items),
                 "available": True,

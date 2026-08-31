@@ -89,7 +89,7 @@ class BattleReportPersistenceService:
         ) as user_dao:
             profile = user_dao.profile()
             if str(profile["account_id"]) != dependencies.account_id:
-                raise UserDataError("战报目标数据库与冻结账号不一致")
+                raise UserDataError("The battle report's target database doesn't match the frozen account.")
             if not self._context_is_current(dependencies):
                 return BattleSummaryPersistenceOutcome(status="discarded_stale")
             result = user_dao.insert_auto_summary_snapshot(
@@ -124,14 +124,14 @@ class BattleReportPersistenceService:
         record_id = int(record["battle_record_id"])
         retention_kind = str(record["retention_kind"])
         if retention_kind not in {"auto", "manual"}:
-            raise UserDataError("战报保留状态无效")
+            raise UserDataError("The battle report retention is invalid.")
         pruned_ids = tuple(
             int(item) for item in result["pruned_battle_record_ids"]
         )
         log_event(
             "INFO",
             "battle_report.summary_saved",
-            "最终战报摘要已保存",
+            "Final battle report summary saved",
             self._operation_context,
             phase="persisted",
             battle_record_id=record_id,

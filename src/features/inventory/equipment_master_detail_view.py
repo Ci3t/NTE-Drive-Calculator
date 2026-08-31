@@ -176,19 +176,19 @@ def _role_badges(state: dict[str, Any]) -> list[tuple[str, str, str, str]]:
     badges: list[tuple[str, str, str, str]] = []
     if state.get("_game_mode"):
         if state.get("_game_existing_plan_locked"):
-            badges.append(("", "对应计算配装已锁定", "#30363d", "lock"))
+            badges.append(("", "The corresponding calculation loadout is locked", "#30363d", "lock"))
         if state.get("_game_imported"):
             badges.append(("✓", "当前游戏配装已导入", "#238636", "imported"))
         elif not state.get("_game_importable"):
-            badges.append(("!", str(state.get("_game_reason") or "游戏配装不完整"), "#9e6a03", "incomplete"))
+            badges.append(("!", str(state.get("_game_reason") or "In-game loadout incomplete"), "#9e6a03", "incomplete"))
         else:
-            tip = str(state.get("_game_reason") or "可导入为计算配装")
+            tip = str(state.get("_game_reason") or "Importable as the calculation loadout")
             if state.get("_game_existing_plan_locked"):
-                tip += "（需先解除计算配装锁定）"
+                tip += "(unlock the calculation loadout first)"
             badges.append(("↓", tip, "#1f6feb", "importable"))
         return badges
     if state.get("_allocation_locked"):
-        badges.append(("", "计算配装已锁定", "#30363d", "lock"))
+        badges.append(("", "Calculate loadout locked", "#30363d", "lock"))
     if (state.get(ROLE_LAST_DIFF) or {}).get(DIFF_CHANGED):
         badges.append(("Δ", "与上一套计算配装存在变动", "#1f6feb", "changed"))
     return badges
@@ -456,7 +456,7 @@ def show_equipment_master_detail(
         slot_id = state.get("_loadout_slot_id")
         if slot_id is not None:
             manage_button = QToolButton(button)
-            manage_button.setToolTip("管理该角色的配装槽位")
+            manage_button.setToolTip("Manage this character's loadout slots")
             manage_button.setFixedSize(20, 20)
             manage_button.move(124, 36)
             manage_button.setStyleSheet(
@@ -544,8 +544,8 @@ def filter_equipment_master_detail(window: Any) -> None:
         if not text or match_pinyin(name, text)
     ]
     empty_message = (
-        "没有匹配的游戏内角色。"
+        "No matching in-game character."
         if getattr(window, "_equipment_mode", "saved") == "game"
-        else "没有匹配的已配装角色。"
+        else "No matching equipped character."
     )
     show_equipment_master_detail(window, roles, empty_message=empty_message)

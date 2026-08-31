@@ -77,7 +77,7 @@ class GlobalHotkeyManager:
             stop=str(stop_hotkey).strip(),
         )
         if not all((configuration.capture, configuration.finish, configuration.stop)):
-            raise ValueError("全局热键不能为空")
+            raise ValueError("The global hotkey cannot be empty")
         with self._lock:
             self._configuration = configuration
 
@@ -93,7 +93,7 @@ class GlobalHotkeyManager:
 
         owner_name = str(owner).strip()
         if not owner_name:
-            raise ValueError("热键会话 owner 不能为空")
+            raise ValueError("The hotkey session owner cannot be empty")
         self.stop()
         callbacks: dict[HotkeyAction, HotkeyCallback] = {"stop": on_stop}
         if on_capture is not None:

@@ -18,7 +18,7 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QHBoxLayout,
 from src.app.constants import NETDISK_DOWNLOAD_LINKS
 from src.app.theme import themed_style
 
-UPDATE_FAILURE_MESSAGE = "Mirror 酱更新服务请求失败，请稍后重试。"
+UPDATE_FAILURE_MESSAGE = "Mirror update service request failed; please retry shortly."
 UPDATE_CHECK_TIMEOUT_SECONDS = 5
 UPDATE_DOWNLOAD_TIMEOUT_SECONDS = 30
 _UPDATE_DOWNLOAD_CHUNK_SIZE = 128 * 1024
@@ -78,7 +78,7 @@ def fetch_update_info(
     if not isinstance(payload, dict):
         return {
             "has_release": False, "newer": False, "url": "", "message": UPDATE_FAILURE_MESSAGE,
-            "error": "Mirror 酱响应不是对象。",
+            "error": "The Mirror response is not an object.",
         }
     code = payload.get("code")
     if code != 0:
@@ -86,7 +86,7 @@ def fetch_update_info(
             "has_release": False,
             "newer": False,
             "url": "",
-            "message": str(payload.get("msg") or "Mirror 酱未返回可用更新信息。"),
+            "message": str(payload.get("msg") or "The Mirror returned no usable update information."),
             "error": f"Mirror 酱错误码：{code}",
         }
     data = payload.get("data") or {}
@@ -96,7 +96,7 @@ def fetch_update_info(
     if not latest:
         return {
             "has_release": False, "newer": False, "url": "", "message": UPDATE_FAILURE_MESSAGE,
-            "error": "Mirror 酱响应缺少 version_name。",
+            "error": "The Mirror response is missing version_name.",
         }
     return {
         "has_release": True,
@@ -124,9 +124,9 @@ def download_update_installer(
     removed if downloading fails or is cancelled.
     """
     if not str(url).strip().lower().startswith(("https://", "http://")):
-        raise ValueError("Mirror 下载地址无效。")
+        raise ValueError("Invalid Mirror download address.")
     if cancel_check and cancel_check():
-        raise UpdateDownloadCancelled("已取消更新下载安装包。")
+        raise UpdateDownloadCancelled("Update installer download cancelled.")
 
     target_dir = Path(destination_dir) if destination_dir else Path(tempfile.mkdtemp(prefix="NTE-Drive-Calc-update-"))
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -149,20 +149,20 @@ def download_update_installer(
             with partial_path.open("wb") as stream:
                 while True:
                     if cancel_check and cancel_check():
-                        raise UpdateDownloadCancelled("已取消更新下载安装包。")
+                        raise UpdateDownloadCancelled("Update installer download cancelled.")
                     block = response.read(_UPDATE_DOWNLOAD_CHUNK_SIZE)
                     if not block:
                         break
                     if downloaded == 0 and not block.startswith(b"MZ"):
-                        raise RuntimeError("下载内容不是有效的 Windows 安装程序。")
+                        raise RuntimeError("The downloaded content is not a valid Windows installer.")
                     stream.write(block)
                     downloaded += len(block)
                     if progress_callback:
                         progress_callback(downloaded, expected)
         if downloaded < 2:
-            raise RuntimeError("下载的安装程序为空或不完整。")
+            raise RuntimeError("The downloaded installer is empty or incomplete.")
         if expected and downloaded != expected:
-            raise RuntimeError("安装程序下载不完整，请重新下载。")
+            raise RuntimeError("The installer download is incomplete; please re-download.")
         os.replace(partial_path, final_path)
         return {"path": str(final_path), "downloaded": downloaded, "total": expected}
     except BaseException:
@@ -180,7 +180,7 @@ def update_notes_markdown(message: object) -> str:
 
     text = str(message or "").replace("\r\n", "\n").replace("\r", "\n").strip()
     if not text:
-        return "此版本没有填写更新说明。"
+        return "This version has no update notes filled in."
     normalized_lines: list[str] = []
     lines = text.split("\n")
     for index, line in enumerate(lines):
@@ -210,7 +210,7 @@ def should_show_startup_update(update_config: dict, info: dict) -> bool:
 def show_update_dialog(parent, style_sheet: str, info: dict, app_version: str) -> dict:
     latest = str(info.get("latest") or "未知")
     dialog = QDialog(parent)
-    dialog.setWindowTitle("发现更新")
+    dialog.setWindowTitle("Update found")
     dialog.setMinimumSize(560, 420)
     dialog.setStyleSheet(style_sheet)
 
@@ -238,14 +238,14 @@ def show_update_dialog(parent, style_sheet: str, info: dict, app_version: str) -
         link.setTextInteractionFlags(Qt.TextBrowserInteraction)
         link.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         layout.addWidget(link)
-    never_cb = QCheckBox("永不提醒")
-    ignore_cb = QCheckBox("当前版本不再提醒")
+    never_cb = QCheckBox("Never remind again")
+    ignore_cb = QCheckBox("No longer remind for the current version")
     layout.addWidget(never_cb)
     layout.addWidget(ignore_cb)
     footer = QHBoxLayout()
     footer.addStretch()
-    netdisk_button = QPushButton("网盘下载")
-    mirror_button = QPushButton("Mirror 下载")
+    netdisk_button = QPushButton("Cloud Download")
+    mirror_button = QPushButton("Mirror Download")
     buttons = QDialogButtonBox(QDialogButtonBox.Ok)
     buttons.accepted.connect(dialog.accept)
     def open_netdisk_download():

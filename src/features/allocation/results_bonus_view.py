@@ -332,7 +332,7 @@ def _bonus_comparison_column(
     title,
     aligned_rows,
     value_key,
-    empty_text="暂无可汇总属性",
+    empty_text="No attributes to summarize",
     priority_stats=None,
     role_name=None,
     mode="equipment",
@@ -439,11 +439,11 @@ def _bonus_delta_column(self, aligned_rows, priority_stats=None, role_name=None,
     layout = QVBoxLayout(column)
     layout.setContentsMargins(7, 5, 7, 5)
     layout.setSpacing(4)
-    title = QLabel("变化")
+    title = QLabel("Changed")
     title.setStyleSheet(themed_style("font-size:11px;font-weight:800;color:#8b949e;border:none;background:transparent"))
     layout.addWidget(title)
     if not aligned_rows:
-        empty = QLabel("无变化")
+        empty = QLabel("No change")
         empty.setStyleSheet(themed_style("color:#6e7681;border:none;background:transparent"))
         layout.addWidget(empty)
     else:
@@ -487,9 +487,9 @@ def _bonus_comparison_widget(
     if compact:
         aligned = aligned[:4]
     colored_stats = {item.get("stat") for item in aligned[:4]} if mode == "character" else None
-    old_title = old_title or ("旧" if compact else "旧方案")
-    new_title = new_title or ("新" if compact else "新方案")
-    old_empty = "无已保存配装" if not has_old else ("暂无属性变化" if compact else "暂无可汇总属性")
+    old_title = old_title or ("Old" if compact else "旧方案")
+    new_title = new_title or ("New" if compact else "新方案")
+    old_empty = "No saved loadouts" if not has_old else ("暂无属性变化" if compact else "暂无可汇总属性")
     old_column = self._bonus_comparison_column(
         old_title,
         aligned,
@@ -504,7 +504,7 @@ def _bonus_comparison_widget(
         new_title,
         aligned,
         "new",
-        "暂无属性变化" if compact and not aligned else "暂无可汇总属性",
+        "No attribute changes" if compact and not aligned else "暂无可汇总属性",
         priority_stats=priority_stats,
         role_name=role_name,
         mode=mode,
@@ -612,7 +612,7 @@ def _refresh_bonus_summary_panel(
     visible = rows[:5]
     colored_stats = {stat for stat, _value in visible} if mode == "character" else None
     if not visible:
-        empty = QLabel("暂无可汇总属性")
+        empty = QLabel("No attributes to summarize")
         empty.setStyleSheet(themed_style("color:#6e7681;border:none;background:transparent"))
         content_layout.addWidget(empty)
     for stat, value in visible:

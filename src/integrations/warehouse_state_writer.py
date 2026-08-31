@@ -72,7 +72,7 @@ class WarehouseStateWriter:
             or getattr(state, "phase", None) != "listening"
         ):
             raise WarehouseStateWriteError(
-                "背包同步必须处于稳定监听状态才能管理仓库"
+                "The sync must be in stable-listening mode to manage the warehouse"
             )
         capabilities = (self.sync_service.core_hello_result or {}).get(
             "capabilities",
@@ -80,7 +80,7 @@ class WarehouseStateWriter:
         )
         if not isinstance(capabilities, list) or "equipment" not in capabilities:
             raise WarehouseStateWriteError(
-                "当前 nte-core 不支持 equipment 状态管理能力"
+                "The current nte-core does not support equipment-state management"
             )
 
     def apply_one(

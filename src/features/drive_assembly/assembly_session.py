@@ -78,7 +78,7 @@ def _log_mouse_delivery_diagnostics(backend: MouseBackend) -> None:
             f"{record.get('stage')}:{state_text}:send={sent_text}:"
             f"requested={requested}:dispatched={dispatched}:cursor={cursor}"
         )
-    logger.info("驱动装配鼠标送达诊断 | " + " | ".join(states))
+    logger.info("Drive-assembly mouse delivery diagnosis | " + " | ".join(states))
 _RECORDED_ASSEMBLY_ACTIONS = {
     "open_role_list",
     "confirm_role_list_selection",
@@ -167,7 +167,7 @@ def build_single_role_assembly_plan(
         return {
             "role_name": role_name,
             "available": False,
-            "reason": "未找到该角色的已保存装配数据。",
+            "reason": "No saved assembly data found for this character.",
             "actions": [],
         }
     actions: list[dict[str, Any]] = []
@@ -202,7 +202,7 @@ def build_single_role_assembly_plan(
     return {
         "role_name": role_name,
         "available": bool(actions),
-        "reason": "" if actions else "该角色没有可装配的卡带或驱动块。",
+        "reason": "" if actions else "This character has no tape or drive block to assemble.",
         "tape_count": 1 if tape_filter else 0,
         "drive_count": len(drive_blocks),
         "drive_blocks": drive_blocks,
@@ -337,7 +337,7 @@ def _execute_roles_from_current_game_page(
     required_roles = assembly_plan.get("roles", [])
     _log_assembly_plan_diagnostics(assembly_plan, screen_size, action_rect)
     if not required_roles:
-        logger.warning("驱动装配未启动 | 原因=没有可装配的目标角色")
+        logger.warning("Drive assembly not started | reason=no assemblable target character")
         return execute_role_traversal_assembly_plan({"plans": []}, assembly_plan, backend=backend)
     recognition_roles = role_recognition_candidates(required_roles, template_root, equipped_state, role_name_aliases)
     ocr_engine = OCREngine()
@@ -387,7 +387,7 @@ def _execute_roles_from_current_game_page(
             should_stop=checker,
         )
         _log_mouse_delivery_diagnostics(action_backend)
-        logger.info("角色列表鼠标入口已执行 | 右侧下滑×1 | 首个头像 | 信息页签 | 右下角色列表按钮")
+        logger.info("Character-list mouse entry executed | right-side swipe \u00d71 | first avatar | info tab | bottom-right character-list button")
         recorder.capture_foreground("role_list_opened")
 
     row_scan = map_role_list_mouse_row_scan(screen_size, action_rect)
@@ -524,7 +524,7 @@ def close_assembly_backend(backend: MouseBackend) -> bool:
     except Exception as exc:
         logger.warning(f"虚拟手柄关闭失败 | {exc}")
         return False
-    logger.info("虚拟手柄已重置并关闭")
+    logger.info("Virtual gamepad reset and closed")
     return True
 
 
@@ -541,7 +541,7 @@ def _log_assembly_plan_diagnostics(
         f"窗口尺寸={screen_size} | 操作区域={content_rect}"
     )
     for role_plan in assembly_plan.get("role_plans", []):
-        role_name = role_plan.get("role_name", "未命名")
+        role_name = role_plan.get("role_name", "Unnamed")
         if not role_plan.get("available"):
             logger.warning(f"角色装配计划不可用 | 角色={role_name} | 原因={role_plan.get('reason', '未知')}")
             continue
@@ -711,7 +711,7 @@ def summarize_assembly_plan(plan: dict[str, Any]) -> str:
                 lines.append(f"- {role_plan['role_name']}：{role_plan.get('reason', '不可装配')}")
         return "\n".join(lines)
     if not plan.get("available"):
-        return f"{plan.get('role_name', '角色')}：{plan.get('reason', '不可装配')}"
+        return f"{plan.get('role_name', 'Characters')}：{plan.get('reason', '不可装配')}"
     return f"{plan['role_name']}：卡带 {plan.get('tape_count', 0)}，驱动 {plan.get('drive_count', 0)}"
 
 

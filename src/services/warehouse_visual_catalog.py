@@ -25,13 +25,13 @@ def _shape_label(value: Any) -> str:
 
 def _quality_key(value: Any) -> str:
     text = str(value or "").casefold()
-    if any(token in text for token in ("gold", "golden", "orange", "金", "橙")):
+    if any(token in text for token in ("gold", "golden", "orange", "Gold", "橙")):
         return "gold"
-    if "purple" in text or "紫" in text:
+    if "purple" in text or "Purple" in text:
         return "purple"
-    if "blue" in text or "蓝" in text:
+    if "blue" in text or "Blue" in text:
         return "blue"
-    if "green" in text or "绿" in text:
+    if "green" in text or "Green" in text:
         return "green"
     return text or "unknown"
 

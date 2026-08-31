@@ -38,7 +38,7 @@ class BattleReportOverlay(QWidget):
 
     def __init__(self, *, game_ui_asset_root) -> None:
         super().__init__(None)
-        self.setWindowTitle("NTE 实时战报")
+        self.setWindowTitle("NTE live battle report")
         self.setWindowFlags(Qt.Tool | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setWindowFlag(Qt.WindowTransparentForInput, True)
         self.setAttribute(Qt.WA_TranslucentBackground, True)
@@ -93,7 +93,7 @@ class BattleReportOverlay(QWidget):
             self._halo_text(
                 painter,
                 QRectF(16, 0, self.width() - 32, self.height()),
-                "等待战斗数据…",
+                "Waiting for combat data\u2026",
                 15,
                 Qt.AlignCenter,
                 QColor("#f0f6fc"),
@@ -119,7 +119,7 @@ class BattleReportOverlay(QWidget):
         self._halo_text(
             painter,
             QRectF(self.width() - 152, 8, 138, 18),
-            "总伤害 / 受击",
+            "Total damage / hits",
             9,
             Qt.AlignRight | Qt.AlignVCenter,
             QColor("#d8dee9"),
@@ -154,11 +154,11 @@ class BattleReportOverlay(QWidget):
             painter.drawRect(QRectF(x, bar_rect.y(), width, bar_rect.height()))
             x += width
 
-        half_label = summary.abyss.active_half if summary.abyss.detected else "全局战斗"
+        half_label = summary.abyss.active_half if summary.abyss.detected else "Global combat"
         self._halo_text(
             painter,
             QRectF(14, 69, self.width() - 28, 16),
-            half_label or "深渊战斗",
+            half_label or "Abyss combat",
             9,
             Qt.AlignLeft | Qt.AlignVCenter,
             QColor("#b8c0cc"),

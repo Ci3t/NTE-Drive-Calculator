@@ -26,7 +26,7 @@ def process_single_image(processor, image_path: str):
     read_start = time.perf_counter()
     img = imread_unicode(image_path)
     if img is None:
-        raise ValueError("图像损坏或无法读取")
+        raise ValueError("Image is corrupted or unreadable")
     img = crop_window_border_from_image(img)
     read_ms = _elapsed_ms(read_start)
 
@@ -130,13 +130,13 @@ def process_reward_scene(processor, img, filename: str = ""):
         return _synthesize_reward_drive(processor, img, lines)
     if scene_type == "tape":
         return _synthesize_reward_tape(processor, lines)
-    raise ValueError("未识别到奖励场景")
+    raise ValueError("Reward scene not recognized")
 
 
 def _detect_reward_scene_type(processor, lines: list[dict]) -> str | None:
     joined = "".join(str(line.get("text", "") or "") for line in lines)
     compact = joined.replace(" ", "")
-    if "倒带获得" in compact or "型驱动" in compact:
+    if "Rewind gained" in compact or "型驱动" in compact:
         return "drive"
     if "卡带" in compact:
         return "tape"
@@ -175,7 +175,7 @@ def _reward_sub_stat_texts(processor, lines: list[dict]) -> list[str]:
     label_indexes = [
         index
         for index, line in enumerate(ordered)
-        if "副属性" in str(line.get("text", "") or "").replace(" ", "")
+        if "Sub-attribute" in str(line.get("text", "") or "").replace(" ", "")
     ]
     for label_index in label_indexes:
         texts = []

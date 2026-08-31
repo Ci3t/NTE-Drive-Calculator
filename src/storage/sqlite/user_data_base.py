@@ -78,7 +78,7 @@ class UserDataDaoCore:
 
     def _db(self) -> sqlite3.Connection:
         if self._connection is None:
-            raise UserDataError("用户数据库 DAO 已关闭")
+            raise UserDataError("User database DAO is closed.")
         return self._connection
 
     def _initialize(self, schema_path: Path, *, account_id: str, account_name: str) -> None:
@@ -113,7 +113,7 @@ class UserDataDaoCore:
             connection.commit()
             connection.execute("PRAGMA journal_mode = WAL")
         except (OSError, sqlite3.Error) as exc:
-            raise UserDataError("无法初始化用户数据库") from exc
+            raise UserDataError("Can't initialize the user database.") from exc
 
     def _migrate_schema(self) -> None:
         connection = self._db()
@@ -122,7 +122,7 @@ class UserDataDaoCore:
                 "SELECT MAX(version) AS version FROM schema_migration"
             ).fetchone()
         except sqlite3.Error as exc:
-            raise UserDataError("文件不是 NTE 用户数据库") from exc
+            raise UserDataError("File isn't the NTE user database") from exc
         version = int(row["version"] or 0) if row is not None else 0
         if version > SCHEMA_VERSION:
             raise UserDataError(
@@ -161,7 +161,7 @@ class UserDataDaoCore:
                         )
         except (OSError, sqlite3.Error) as exc:
             connection.rollback()
-            raise UserDataError("无法升级用户数据库结构") from exc
+            raise UserDataError("Can't upgrade the user database structure.") from exc
 
     @staticmethod
     def _execute_migration_script(connection: sqlite3.Connection, script: str) -> None:
@@ -175,7 +175,7 @@ class UserDataDaoCore:
                     connection.execute(statement)
                 statement = ""
         if statement.strip():
-            raise UserDataError("用户数据库迁移脚本包含未结束的 SQL 语句")
+            raise UserDataError("The user database migration script contains an unterminated SQL statement.")
 
     def _validate_schema(self) -> None:
         try:
@@ -183,7 +183,7 @@ class UserDataDaoCore:
                 "SELECT MAX(version) AS version FROM schema_migration"
             ).fetchone()
         except sqlite3.Error as exc:
-            raise UserDataError("文件不是 NTE 用户数据库") from exc
+            raise UserDataError("File isn't the NTE user database") from exc
         version = row["version"] if row is not None else None
         if version != SCHEMA_VERSION:
             raise UserDataError(

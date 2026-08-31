@@ -22,7 +22,7 @@ def export_inventory_snapshot(
     with UserDataDao(database_path) as user_dao:
         selected_id = user_dao.current_inventory_snapshot_id() if snapshot_id is None else int(snapshot_id)
         if selected_id is None:
-            raise ValueError("尚无可导出的稳定背包快照")
+            raise ValueError("No stable inventory snapshot to export yet")
         summary = user_dao.inventory_snapshot_summary(selected_id)
         if summary is None or not summary.get("complete"):
             raise ValueError(f"背包快照 {selected_id} 不存在或未完成")

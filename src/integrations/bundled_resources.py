@@ -13,7 +13,7 @@ def bundled_root() -> Path:
     spec = find_spec("src")
     locations = tuple(spec.submodule_search_locations or ()) if spec is not None else ()
     if not locations:
-        raise RuntimeError("无法从 src 包装载位置解析发行资源目录")
+        raise RuntimeError("Cannot resolve the packaged resources directory from the src packaging location")
     return Path(locations[0]).resolve().parent
 
 

@@ -107,7 +107,7 @@ class SharedDataDao:
                 connection.commit()
             except (OSError, sqlite3.Error) as exc:
                 connection.rollback()
-                raise SharedDataError("无法初始化公共覆盖数据库") from exc
+                raise SharedDataError("Can't initialize the public-coverage database.") from exc
 
         row = connection.execute(
             "SELECT MAX(version) AS version FROM schema_migration"
@@ -146,7 +146,7 @@ class SharedDataDao:
             "SELECT database_kind FROM database_profile WHERE singleton_id = 1"
         ).fetchone()
         if profile is None or profile["database_kind"] != "app_shared":
-            raise SharedDataError("文件不是 NTE 本机公共覆盖数据库")
+            raise SharedDataError("File isn't the NTE local public-coverage database")
 
     def get_shape_bonus_override(
         self,
@@ -254,7 +254,7 @@ class SharedDataDao:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise SharedDataError("无法保存公共额外形状覆盖") from exc
+            raise SharedDataError("Can't save the public extra-shape overlay.") from exc
         result = self.get_shape_bonus_override(key)
         assert result is not None
         return result
@@ -277,7 +277,7 @@ class SharedDataDao:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise SharedDataError("无法删除公共额外形状覆盖") from exc
+            raise SharedDataError("Can't delete the public extra-shape overlay.") from exc
         return bool(cursor.rowcount)
 
     def migration_completed(self, migration_key: str) -> bool:
@@ -309,7 +309,7 @@ class SharedDataDao:
                     ),
                 )
         except sqlite3.Error as exc:
-            raise SharedDataError("无法记录公共覆盖数据迁移") from exc
+            raise SharedDataError("Can't record the public-coverage data migration.") from exc
 
     def apply_shape_bonus_migration(
         self,
@@ -430,5 +430,5 @@ class SharedDataDao:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise SharedDataError("旧版公共覆盖差异迁移失败") from exc
+            raise SharedDataError("Old public-coverage differential migration failed.") from exc
         return inserted

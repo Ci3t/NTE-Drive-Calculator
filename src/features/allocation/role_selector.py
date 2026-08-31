@@ -170,34 +170,34 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
         search_row = QHBoxLayout()
         search_row.setSpacing(8)
         self.search = QLineEdit()
-        self.search.setPlaceholderText("搜索角色（支持拼音）...")
+        self.search.setPlaceholderText("Search characters (supports pinyin)\u2026")
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self._filter)
         search_row.addWidget(self.search, 1)
 
-        primary_reset_btn = QPushButton("重置")
+        primary_reset_btn = QPushButton("Reset")
         primary_reset_btn.setObjectName("btnDanger")
         primary_reset_btn.clicked.connect(self.reset_selection)
         search_row.addWidget(primary_reset_btn)
 
-        primary_restore_btn = QPushButton("恢复")
+        primary_restore_btn = QPushButton("Restore")
         primary_restore_btn.setObjectName("btnAction")
         primary_restore_btn.clicked.connect(self.restore_temporary_priority_config)
         search_row.addWidget(primary_restore_btn)
 
-        primary_save_btn = QPushButton("保存")
+        primary_save_btn = QPushButton("Save")
         primary_save_btn.setObjectName("btnAction")
         primary_save_btn.clicked.connect(lambda _checked=False: self.save_priority_config())
         search_row.addWidget(primary_save_btn)
 
-        primary_load_btn = QPushButton("读取")
+        primary_load_btn = QPushButton("Read")
         primary_load_btn.setObjectName("btnAction")
         primary_load_btn.clicked.connect(self.load_priority_config)
         search_row.addWidget(primary_load_btn)
 
         help_btn = QPushButton("?")
         help_btn.setObjectName("btnHelp")
-        help_btn.clicked.connect(lambda: self._show_help("优先级存档说明", PRIORITY_SAVE_HELP))
+        help_btn.clicked.connect(lambda: self._show_help("Priority-archive notes", PRIORITY_SAVE_HELP))
         search_row.addWidget(help_btn)
         layout.addLayout(search_row)
 
@@ -301,7 +301,7 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
             if not query or match_pinyin(name, query)
         ]
         if not visible_indexes:
-            empty = QLabel("未选择角色")
+            empty = QLabel("No character selected")
             empty.setStyleSheet(themed_style("color:#8b949e;border:none;font-size:12px"))
             self.priority_layout.addWidget(empty, 0, 0)
             return
@@ -326,7 +326,7 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
 
             name_btn = PriorityRoleButton(self, name, index)
             name_btn.setObjectName("btnSm")
-            name_btn.setToolTip("点击移出当前优先级；拖动可调整顺序")
+            name_btn.setToolTip("Click to remove from the current priority; drag to reorder")
             name_btn.setFixedWidth(self._priority_role_name_width())
             name_size = self._priority_role_name_font_size(name)
             name_btn.setStyleSheet(
@@ -338,7 +338,7 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
             )
             item_layout.addWidget(name_btn)
 
-            manage_btn = QPushButton("管理")
+            manage_btn = QPushButton("Manage")
             manage_btn.setObjectName("btnSm")
             manage_btn.setFixedSize(48, 28)
             manage_btn.setStyleSheet(
@@ -585,10 +585,10 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
         self._fill_search_combo(combo, choices)
         row.addWidget(combo, 1)
 
-        add_btn = QPushButton("添加")
+        add_btn = QPushButton("Add New")
         add_btn.setObjectName("btnAction")
         add_btn.setFixedWidth(60)
-        clear_btn = QPushButton("清空")
+        clear_btn = QPushButton("Clear")
         clear_btn.setObjectName("btnDanger")
         clear_btn.setFixedWidth(74)
         row.addWidget(add_btn)

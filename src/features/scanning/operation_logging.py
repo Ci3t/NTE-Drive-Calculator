@@ -25,7 +25,7 @@ def begin_scan_operation(
     log_event(
         "INFO",
         "scanning.started",
-        "开始扫描或解析库存",
+        "Start scanning or parsing inventory",
         operation,
         route=route,
         **fields,

@@ -85,7 +85,7 @@ def show_warehouse_item_identification(
     worker.error.connect(
         lambda error: QMessageBox.warning(
             owner,
-            "装备鉴定失败",
+            "Equipment identification failed",
             f"未能完成角色匹配评分：\n{error}",
         )
     )
@@ -120,12 +120,12 @@ def select_warehouse_compare_item(
     first_item = first["item"]
     if str(first_item.get("uid")) == str(item.get("uid")):
         QMessageBox.information(
-            owner, "装备对比", "请再选择另一件同类别装备进行对比。"
+            owner, "Equipment comparison", "请再选择另一件同类别装备进行对比。"
         )
         return
     if first["category"] != category:
         QMessageBox.warning(
-            owner, "装备对比", "驱动和卡带不能互相对比；请选择同类别装备。"
+            owner, "Equipment comparison", "驱动和卡带不能互相对比；请选择同类别装备。"
         )
         return
     active_worker = getattr(owner, "_warehouse_identification_worker", None)
@@ -158,7 +158,7 @@ def select_warehouse_compare_item(
     worker.error.connect(
         lambda error: QMessageBox.warning(
             owner,
-            "装备对比失败",
+            "Equipment comparison failed",
             f"未能完成同类别装备鉴定对比：\n{error}",
         )
     )
@@ -172,7 +172,7 @@ def show_warehouse_identification_dialog(
 ) -> None:
     del item
     dialog = QDialog(owner)
-    dialog.setWindowTitle("装备鉴定结果")
+    dialog.setWindowTitle("Equipment identification result")
     dialog.setFixedSize(560, 520)
     layout = QVBoxLayout(dialog)
     layout.setContentsMargins(16, 16, 16, 12)
@@ -186,7 +186,7 @@ def show_warehouse_identification_dialog(
     content_layout = QVBoxLayout(content)
     content_layout.setContentsMargins(2, 2, 2, 2)
     content_layout.setSpacing(8)
-    match_group = QGroupBox("匹配角色评分")
+    match_group = QGroupBox("Matching-character score")
     match_layout = QVBoxLayout(match_group)
     match_layout.setSpacing(8)
     rows = list(result.get("rows") or []) if isinstance(result, dict) else []
@@ -200,7 +200,7 @@ def show_warehouse_identification_dialog(
                 )
             )
     else:
-        empty = QLabel("没有找到图纸可使用该装备的角色。")
+        empty = QLabel("No character blueprint uses this equipment.")
         empty.setStyleSheet(themed_style("color:#8b949e"))
         match_layout.addWidget(empty)
     content_layout.addWidget(match_group)
@@ -221,15 +221,15 @@ def show_warehouse_identification_comparison(
     results: tuple[dict[str, Any], dict[str, Any]],
 ) -> None:
     dialog = QDialog(owner)
-    dialog.setWindowTitle("装备鉴定对比")
+    dialog.setWindowTitle("Equipment identification comparison")
     dialog.setFixedSize(1120, 620)
     layout = QVBoxLayout(dialog)
     layout.setContentsMargins(16, 16, 16, 12)
     columns = QHBoxLayout()
     columns.setSpacing(12)
     for title, item, result in (
-        ("左栏", left, results[0]),
-        ("右栏", right, results[1]),
+        ("Left column", left, results[0]),
+        ("Right column", right, results[1]),
     ):
         group = QGroupBox(
             f"{title} · {item.get('display_name') or item.get('title')}"
@@ -260,7 +260,7 @@ def show_warehouse_identification_comparison(
                     )
                 )
         else:
-            empty = QLabel("没有找到图纸可使用该装备的角色。")
+            empty = QLabel("No character blueprint uses this equipment.")
             empty.setStyleSheet(themed_style("color:#8b949e"))
             content_layout.addWidget(empty)
         content_layout.addStretch()

@@ -77,10 +77,10 @@ class SqliteLoadoutOptimizer:
                 raise ValueError("property_id 不能为空")
             weight = float(raw_weight)
             if weight < 0:
-                raise ValueError("属性权重不能小于 0")
+                raise ValueError("Attribute weight can't be less than 0.")
             result[property_id] = weight
         if not result:
-            raise ValueError("至少需要一个官方属性 ID 权重")
+            raise ValueError("At least one official attribute-ID weight is required.")
         return result
 
     def optimize(
@@ -102,11 +102,11 @@ class SqliteLoadoutOptimizer:
             raise LoadoutOptimizationError(f"角色 {character_id} 没有官方装备蓝图")
         if snapshot_id is None:
             raise LoadoutOptimizationError(
-                "保存官方配装方案必须显式指定计算使用的稳定背包快照"
+                "Saving an official loadout plan requires explicitly specifying the stable inventory snapshot used for the calculation."
             )
         pinned_snapshot_id = int(snapshot_id)
         if pinned_snapshot_id is None:
-            raise LoadoutOptimizationError("尚无稳定背包快照")
+            raise LoadoutOptimizationError("No stable inventory snapshot yet")
         if self.user_dao.inventory_snapshot_summary(pinned_snapshot_id) is None:
             raise LoadoutOptimizationError(f"背包快照 {pinned_snapshot_id} 不存在")
 

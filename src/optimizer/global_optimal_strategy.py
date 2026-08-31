@@ -35,7 +35,7 @@ class GlobalOptimalStrategy(MatrixBaseStrategy):
         custom_sets: CustomSetMap,
         crit_priority_modes: StatPriorityConfigMap = None,
     ) -> AllocationResult:
-        logger.info("启动分配模式: 全局最优 (匈牙利算法)")
+        logger.info("Starting allocation: global optimum (Hungarian algorithm)")
         crit_priority_modes = crit_priority_modes or {}
         drives_pool = candidate_pool.get("drives", [])
         assigned_tapes = self._pre_allocate_tapes_optimal(

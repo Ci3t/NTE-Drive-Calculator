@@ -106,7 +106,7 @@ def _check_updates(self, manual=True):
     log_event(
         "INFO",
         "update.check_started",
-        "开始检查更新",
+        "Checking for updates",
         self._update_operation_context,
         trigger="manual" if manual else "startup",
         current_version=APP_VERSION,
@@ -137,7 +137,7 @@ def _on_update_checked(self, info):
     log_event(
         "INFO",
         "update.check_succeeded",
-        "更新检查完成",
+        "Update check complete",
         operation,
         trigger="manual" if manual else "startup",
         has_release=bool(info.get("has_release")),
@@ -147,7 +147,7 @@ def _on_update_checked(self, info):
     if manual:
         self._check_update_btn.setEnabled(True)
     if not info.get("has_release"):
-        message = info.get("message") or "Mirror 酱未返回可用更新信息。"
+        message = info.get("message") or "The Mirror returned no usable update information."
         self._update_status.setText(message)
         if manual:
             self._show_update_failure_netdisk_prompt(info.get("error", message))
@@ -161,7 +161,7 @@ def _on_update_checked(self, info):
         self._update_status.setText(f"当前已是最新版本: {APP_VERSION}")
         if manual:
             QMessageBox.information(
-                self, "检查更新",
+                self, "Check for updates",
                 f"当前已是最新版本。\n当前版本: {APP_VERSION}\n最新版本: {latest}",
             )
 
@@ -174,12 +174,12 @@ def _on_update_error(self, err):
     log_event(
         "ERROR",
         "update.check_failed",
-        "更新检查失败",
+        "Update check failed",
         operation,
         trigger="manual" if manual else "startup",
         error=err,
     )
-    message = "Mirror 酱更新服务请求失败，请稍后重试。"
+    message = "Mirror update service request failed; please retry shortly."
     if manual:
         self._check_update_btn.setEnabled(True)
         self._update_status.setText(message)
@@ -243,10 +243,10 @@ def _on_mirror_download_ready(self, info):
             )
             if hasattr(self, "_mirror_download_btn"):
                 self._mirror_download_btn.setEnabled(True)
-            self._update_status.setText("当前已是最新版本，无法下载历史旧版本。")
+            self._update_status.setText("You're on the latest version; older versions can't be downloaded.")
             QMessageBox.information(
                 self,
-                "Mirror 下载",
+                "Mirror Download",
                 "当前版本高于 Mirror 可下载版本，已是最新版本，无法下载历史旧版本。",
             )
             return
@@ -280,7 +280,7 @@ def _start_mirror_installer_download(self, url):
     """Download and launch the installer without sending the user to a browser."""
     self._update_status.setText("正在通过 Mirror 酱下载更新安装程序…")
     progress = QProgressDialog("正在下载更新安装程序…", "取消", 0, 0, self)
-    progress.setWindowTitle("Mirror 下载")
+    progress.setWindowTitle("Mirror Download")
     progress.setWindowModality(Qt.WindowModality.WindowModal)
     progress.setAutoClose(False)
     progress.setAutoReset(False)
@@ -328,7 +328,7 @@ def _on_mirror_installer_downloaded(self, result):
     )
     path = Path(str((result or {}).get("path") or ""))
     if not path.is_file():
-        self._on_mirror_installer_download_error("安装程序下载完成后未找到文件。")
+        self._on_mirror_installer_download_error("Installer download finished but the file wasn't found.")
         return
     log_event(
         "INFO",
@@ -337,26 +337,26 @@ def _on_mirror_installer_downloaded(self, result):
         operation,
         installer_name=path.name,
     )
-    self._update_status.setText("安装程序下载完成，正在自动启动…")
+    self._update_status.setText("Installer download done; starting automatically\u2026")
     QTimer.singleShot(150, lambda: self._launch_mirror_installer(str(path)))
 
 
 def _on_mirror_installer_download_error(self, error):
     self._finish_mirror_download_ui()
-    message = str(error or "安装程序下载失败，请稍后重试。")
+    message = str(error or "Installer download failed; please try again later.")
     operation = getattr(
         self,
         "_mirror_download_operation_context",
         _new_update_operation(self, feature="update_download"),
     )
-    if "已取消更新下载安装包" in message:
+    if "Update download package cancelled." in message:
         log_event(
             "WARNING",
             "update.download_cancelled",
-            "用户取消 Mirror 下载",
+            "User cancelled the Mirror download.",
             operation,
         )
-        self._update_status.setText("已取消 Mirror 下载。")
+        self._update_status.setText("Mirror download cancelled.")
         return
     log_event(
         "ERROR",
@@ -368,21 +368,21 @@ def _on_mirror_installer_download_error(self, error):
     self._update_status.setText("Mirror 下载失败，可前往项目页面尝试下载。")
     _show_mirror_project_download_dialog(
         self,
-        "下载或启动安装程序失败，请稍后重试；若仍失败，可前往下方项目页面尝试下载。",
+        "Failed to download or launch the installer; try again later. If it still fails, you can download it from the project page below.",
     )
 
 
 def _launch_mirror_installer(self, path):
     installer = Path(path)
     if not installer.is_file():
-        self._on_mirror_installer_download_error("安装程序文件不存在。")
+        self._on_mirror_installer_download_error("The installer file doesn't exist.")
         return
     try:
         subprocess.Popen([str(installer)], cwd=str(installer.parent))
     except OSError as exc:
         self._on_mirror_installer_download_error(str(exc))
         return
-    self._update_status.setText("安装程序已启动，当前程序即将退出。")
+    self._update_status.setText("Installer started; this program will quit shortly.")
     operation = getattr(
         self,
         "_mirror_download_operation_context",
@@ -402,7 +402,7 @@ def _launch_mirror_installer(self, path):
 
 def _show_mirror_cdk_required_dialog(self):
     dialog = QDialog(self)
-    dialog.setWindowTitle("Mirror 下载")
+    dialog.setWindowTitle("Mirror Download")
     dialog.setMinimumWidth(460)
     if hasattr(self, "_current_style_sheet"):
         dialog.setStyleSheet(self._current_style_sheet())
@@ -439,7 +439,7 @@ def _mirror_download_version_is_available(latest: str, current: str) -> bool:
 def _show_mirror_project_download_dialog(self: Any, summary: str) -> None:
     """Show a download failure with a direct, browser-openable Mirror link."""
     dialog = QDialog(self)
-    dialog.setWindowTitle("Mirror 下载")
+    dialog.setWindowTitle("Mirror Download")
     dialog.setMinimumWidth(460)
     if hasattr(self, "_current_style_sheet"):
         dialog.setStyleSheet(self._current_style_sheet())
@@ -449,7 +449,7 @@ def _show_mirror_project_download_dialog(self: Any, summary: str) -> None:
     message = QLabel(summary)
     message.setWordWrap(True)
     layout.addWidget(message)
-    link = QLabel(_mirror_project_link_text("尝试下载"))
+    link = QLabel(_mirror_project_link_text("Try download"))
     link.setWordWrap(True)
     link.setTextFormat(Qt.TextFormat.RichText)
     link.setOpenExternalLinks(True)
@@ -477,11 +477,11 @@ def _show_update_dialog(self, info, manual=False):
 
 def _show_update_failure_netdisk_prompt(self, detail=""):
     box = QMessageBox(self)
-    box.setWindowTitle("检查更新失败")
-    box.setText("Mirror 酱更新服务请求失败，请稍后重试。")
+    box.setWindowTitle("Failed to check for updates")
+    box.setText("Mirror update service request failed; please retry shortly.")
     if detail:
         box.setInformativeText(str(detail))
-    box.addButton("确定", QMessageBox.AcceptRole)
+    box.addButton("OK", QMessageBox.AcceptRole)
     box.exec()
 
 
@@ -502,7 +502,7 @@ def _open_support_homepage(self):
 
 
 def _show_group_chat_notice(self):
-    QMessageBox.information(self, "加入群聊", GROUP_CHAT_NOTICE)
+    QMessageBox.information(self, "Join the group chat", GROUP_CHAT_NOTICE)
 
 
 def _show_netdisk_download_dialog(self, links):
@@ -510,13 +510,13 @@ def _show_netdisk_download_dialog(self, links):
     if not links:
         return
     box = QMessageBox(self)
-    box.setWindowTitle("网盘下载")
-    box.setText("请选择下载网盘")
+    box.setWindowTitle("Cloud Download")
+    box.setText("Choose a download site.")
     box.setInformativeText("\n\n".join(f"{name}：\n{url}" for name, url in links))
     box.setMinimumSize(620, 300)
     box.setStyleSheet(box.styleSheet() + "\nQLabel{min-width:560px;}")
     buttons = [(box.addButton(f"打开{name}", QMessageBox.AcceptRole), url) for name, url in links]
-    box.addButton("取消", QMessageBox.RejectRole)
+    box.addButton("Cancel", QMessageBox.RejectRole)
     box.exec()
     for button, url in buttons:
         if box.clickedButton() is button:

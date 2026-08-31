@@ -230,8 +230,8 @@ def validate_post_action_config(config: dict[str, Any] | None, selected_roles: l
     lock = config["lock"]
     if discard["enabled"] and lock["enabled"]:
         if GRADE_ORDER.index(lock["grade"]) >= GRADE_ORDER.index(discard["grade"]):
-            return "锁定阈值必须高于弃置阈值。"
-    for title, module in (("弃置模块", discard), ("锁定模块", lock)):
+            return "The lock threshold must be higher than the discard threshold."
+    for title, module in (("Discard module", discard), ("锁定模块", lock)):
         if (
             module["enabled"]
             and module.get("role_scope") == "selected"

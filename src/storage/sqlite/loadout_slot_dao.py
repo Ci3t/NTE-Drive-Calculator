@@ -176,7 +176,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
             connection.rollback()
             if isinstance(exc, UserDataValidationError):
                 raise
-            raise UserDataError("无法创建配装槽位") from exc
+            raise UserDataError("Can't create the loadout slot.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -202,7 +202,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
             return False
         current_plan = slot.get("current_plan") or {}
         if current_plan.get("allocation_locked"):
-            raise UserDataValidationError("锁定方案所在槽位不能归档；请先解除锁定")
+            raise UserDataValidationError("The locked plan's slot can't be archived; unlock it first.")
         connection = self._db()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -219,7 +219,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
                     (int(slot["character_id"]), raw_slot_id),
                 ).fetchone()
                 if replacement is None:
-                    raise UserDataValidationError("至少保留一个配装槽位后才能删除默认槽位")
+                    raise UserDataValidationError("You must keep at least one loadout slot before deleting the default slot.")
                 connection.execute(
                     """
                     UPDATE role_loadout_slot
@@ -275,7 +275,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
     ) -> int:
         slot = self.get_loadout_slot(slot_id)
         if slot is None or slot["is_archived"]:
-            raise UserDataValidationError("配装槽位不存在或已归档")
+            raise UserDataValidationError("The loadout slot doesn't exist or is archived.")
         self.assert_loadout_slot_save_allowed(
             int(slot["slot_id"]), assignments, source_snapshot_id=source_snapshot_id
         )
@@ -316,7 +316,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
 
         target_slot = self.get_loadout_slot(slot_id)
         if target_slot is None or target_slot["is_archived"]:
-            raise UserDataValidationError("配装槽位不存在或已归档")
+            raise UserDataValidationError("The loadout slot doesn't exist or is archived.")
         if source_snapshot_id is None:
             raise UserDataValidationError("替换优化必须保留来源背包快照")
         target_snapshot_id = _integer(
@@ -371,7 +371,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
                 continue
             if owner_plan.get("allocation_locked"):
                 raise UserDataValidationError(
-                    "不能借用锁定槽位方案中的装备；请先解除原槽位锁定"
+                    "Cannot borrow equipment from a locked slot plan; unlock the original slot first."
                 )
             owners.append({"slot": owner_slot, "plan": owner_plan, "removed_uids": removed_uids})
 
@@ -515,13 +515,13 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
         """Save current plans for distinct slots as one SQLite transaction."""
 
         if not plans:
-            raise UserDataValidationError("至少需要保存一个槽位方案")
+            raise UserDataValidationError("You must save at least one slot plan.")
         slot_ids = [
             _integer(row.get("slot_id"), "slot_id", minimum=1)
             for row in plans
         ]
         if len(set(slot_ids)) != len(slot_ids):
-            raise UserDataValidationError("同一次保存不能重复覆盖同一配装槽位")
+            raise UserDataValidationError("A single save can't overwrite the same loadout slot twice.")
         connection = self._db()
         if connection.in_transaction:
             raise UserDataError("配装槽位批量保存不能嵌套事务")
@@ -579,7 +579,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
             (raw_slot_id, raw_character_id),
         )
         if slot is None:
-            raise UserDataValidationError("配装槽位不属于该角色或已经归档")
+            raise UserDataValidationError("The loadout slot doesn't belong to this character or is archived.")
         self._rename_primary_default_slot_if_needed(slot, default_name)
         return raw_slot_id
 
@@ -615,7 +615,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
         slot = {
             "slot_id": int(cursor.lastrowid),
             "slot_key": PRIMARY_LOADOUT_SLOT_KEY,
-            "slot_name": "主力",
+            "slot_name": "Main",
         }
         self._rename_primary_default_slot_if_needed(slot, default_name)
         return int(cursor.lastrowid)
@@ -628,7 +628,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
         role_name = str(default_name or "").strip()
         if (
             str(slot.get("slot_key") or "") != PRIMARY_LOADOUT_SLOT_KEY
-            or str(slot.get("slot_name") or "") != "主力"
+            or str(slot.get("slot_name") or "") != "Main"
             or not role_name
         ):
             return
@@ -648,7 +648,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
     def _normalize_slot_name(name: str) -> str:
         value = str(name).strip()
         if not value or len(value) > 24:
-            raise UserDataValidationError("配装槽位名称必须为 1 到 24 个字符")
+            raise UserDataValidationError("The loadout slot name must be 1 to 24 characters.")
         return value
 
     @staticmethod

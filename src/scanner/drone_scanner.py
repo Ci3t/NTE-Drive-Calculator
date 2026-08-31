@@ -89,7 +89,7 @@ class DroneScanner:
 
         self.confidence_threshold = 0.85
 
-        logger.info("扫描器初始化完成，模板已加载。")
+        logger.info("Scanner ready; templates loaded.")
 
     def _apply_window_rect(self, rect):
         self._window_rect = rect
@@ -132,7 +132,7 @@ class DroneScanner:
 
     def emergency_stop(self):
         logger.error("\n" + "!" * 50)
-        logger.error("接收到全局停止键指令，已紧急停止")
+        logger.error("Received the global stop key; emergency stop engaged.")
         logger.error("!" * 50)
         self._stopped = True
 
@@ -249,7 +249,7 @@ class DroneScanner:
                     break
 
                 if self._is_bottom_reached(img_gray):
-                    logger.success("已到达底部，扫描结束")
+                    logger.success("Reached the bottom; scan finished.")
                     break
 
                 self._swipe_up()
@@ -262,7 +262,7 @@ class DroneScanner:
         """半自动模式：手动点击装备后按 F9 截图，F10 结束"""
         logger.warning("\n" + "=" * 50)
         logger.warning("半自动模式已启动")
-        logger.warning("请切回游戏，手动点击要录入的 NEW 装备。")
+        logger.warning("Switch back to the game and tap the NEW equipment to record it.")
         logger.warning("详情面板弹出后按 F9 抓取，录入完毕后按 F10 结束。")
         logger.warning("=" * 50)
 

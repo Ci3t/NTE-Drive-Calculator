@@ -102,7 +102,7 @@ def run_streaming_scan_parse(
     effective_post_config = post_actions_config
     effective_post_config = merge_post_action_config(effective_post_config) if effective_post_config else None
     if cancel_check is not None and cancel_check():
-        logger.warning("流水线扫描已取消，解析结果不会写入库存。")
+        logger.warning("Pipeline scan cancelled; parse results won't be written to inventory.")
         post_action_filter_summary = {}
         post_action_summary = summarize_state_changes([])
     elif scan_result.captured_count == int(total_drives):

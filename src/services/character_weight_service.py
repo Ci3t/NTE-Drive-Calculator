@@ -235,7 +235,7 @@ def reset_account_character_weights(
         started_event="basic_weight.reset_started",
         succeeded_event="basic_weight.reset_succeeded",
         failed_event="basic_weight.reset_failed",
-        message="恢复当前账号角色基础权重默认值",
+        message="Reset this account's characters' base weights to defaults.",
         requested_character_count=len(wanted_ids),
     ) as span:
         restored = _reset_account_character_weights(

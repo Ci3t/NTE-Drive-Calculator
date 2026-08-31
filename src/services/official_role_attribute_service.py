@@ -287,11 +287,11 @@ def calculate_official_role_attribute_summaries(
                 )
             )
 
-    add_panel_total("PanelAtk", "总攻击力", "atk_base", "AtkBase", "AtkUp", "AtkAdd")
+    add_panel_total("PanelAtk", "Total attack", "atk_base", "AtkBase", "AtkUp", "AtkAdd")
     add_panel_total(
-        "PanelHP", "总生命值", "hp_base", "HPMaxBase", "HPMaxUp", "HPMaxAdd"
+        "PanelHP", "Total HP", "hp_base", "HPMaxBase", "HPMaxUp", "HPMaxAdd"
     )
-    add_panel_total("PanelDef", "总防御力", "def_base", "DefBase", "DefUp", "DefAdd")
+    add_panel_total("PanelDef", "Total defense", "def_base", "DefBase", "DefUp", "DefAdd")
     character_rows.extend(
         (
             OfficialAttributeSummaryValue(

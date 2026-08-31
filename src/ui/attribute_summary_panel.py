@@ -57,7 +57,7 @@ def build_attribute_summary_mode_switch(
     *,
     mode_defs: Sequence[tuple[str, str]] = (
         ("equipment", "空幕属性汇总"),
-        ("character", "角色属性汇总"),
+        ("character", "Character attribute summary"),
     ),
 ) -> QWidget:
     """Build the shared compact mode switch used by allocation summaries."""
@@ -230,7 +230,7 @@ class AttributeSummaryPanel(QFrame):
         rows = self._rows_by_mode.get(self._mode, ())
         self._more_button.setVisible(bool(rows))
         if not rows:
-            empty = QLabel("暂无可汇总属性")
+            empty = QLabel("No attributes to summarize")
             empty.setStyleSheet(themed_style(
                 "color:#6e7681;border:none;background:transparent"
             ))
@@ -283,7 +283,7 @@ class AttributeSummaryPanel(QFrame):
         if not rows:
             return
         label = (
-            "角色属性汇总" if self._mode == "character" else "空幕属性汇总"
+            "Character attribute summary" if self._mode == "character" else "空幕属性汇总"
         )
         dialog = QDialog(self)
         dialog.setWindowTitle(f"{self._role_name} {label}")

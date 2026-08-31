@@ -39,8 +39,8 @@ class NTEAppFacade:
             Path(input_dir) if input_dir is not None else self.screenshot_dir
         )
         if resolved_input_dir is None:
-            raise ValueError("视觉解析必须显式提供截图目录")
-        logger.info("开始视觉解析...")
+            raise ValueError("Vision parse requires a screenshot directory.")
+        logger.info("Starting vision parse...")
         processor = BatchProcessor(
             input_dir=str(resolved_input_dir),
             config_dir=self.config_dir,
@@ -51,7 +51,7 @@ class NTEAppFacade:
                 self.user_database_path,
                 [item.model_dump() for item in processor.inventory],
             )
-        logger.success("视觉解析完成")
+        logger.success("Vision parse complete")
 
     def execute_allocation_inventory(
         self,
@@ -106,7 +106,7 @@ class NTEAppFacade:
     def create_nte_core_client(self, **options) -> NteCoreClient:
         """创建一个尚未启动的 nte-core"""
         if self.log_dir is None or self.app_dir is None:
-            raise ValueError("创建 nte-core 客户端必须显式提供日志目录和应用目录")
+            raise ValueError("Creating the nte-core client requires a log directory and application directory.")
         options.setdefault(
             "data_dir",
             str(self.log_dir / "nte_core"),

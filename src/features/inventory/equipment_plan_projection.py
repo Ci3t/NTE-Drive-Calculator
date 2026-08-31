@@ -44,7 +44,7 @@ def display_stat_label(property_id: object) -> str:
     """Return the same display label used by saved-plan equipment cards."""
 
     raw_property_id = str(property_id or "")
-    return _OFFICIAL_STAT_LABELS.get(raw_property_id, raw_property_id or "未知属性")
+    return _OFFICIAL_STAT_LABELS.get(raw_property_id, raw_property_id or "Unknown attribute")
 
 
 def official_stat_values(stats):
@@ -61,4 +61,4 @@ def official_stat_values(stats):
 
 def display_shape_id(geometry):
     value = str(geometry or "").removeprefix("EquipmentGeometry_").casefold()
-    return _OFFICIAL_SHAPE_LABELS.get(value, str(geometry or "未知形状"))
+    return _OFFICIAL_SHAPE_LABELS.get(value, str(geometry or "Unknown shape"))

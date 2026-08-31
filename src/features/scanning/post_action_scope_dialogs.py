@@ -42,7 +42,7 @@ class TypeRangeDialog(QDialog):
         selected_set_names: list[str],
     ):
         super().__init__(parent)
-        self.setWindowTitle("选择类型范围")
+        self.setWindowTitle("Choose the type range")
         self.setMinimumSize(760, 560)
         self.shape_options = shape_options
         self.set_options = set_options
@@ -65,7 +65,7 @@ class TypeRangeDialog(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
         header.addWidget(QLabel("驱动形状"))
-        select_all = QPushButton("全选")
+        select_all = QPushButton("Select All")
         select_all.clicked.connect(lambda: self._set_all_shapes(True))
         header.addStretch()
         header.addWidget(select_all)
@@ -108,7 +108,7 @@ class TypeRangeDialog(QDialog):
         outer.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
         header.addWidget(QLabel("卡带套装"))
-        select_all = QPushButton("全选")
+        select_all = QPushButton("Select All")
         select_all.clicked.connect(lambda: self._set_all_sets(True))
         header.addStretch()
         header.addWidget(select_all)
@@ -155,7 +155,7 @@ class RoleScopeDialog(QDialog):
         selected_character_ids: list[int],
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("选择弃置/锁定评估角色")
+        self.setWindowTitle("Choose discard/lock evaluation characters")
         self.setMinimumSize(620, 500)
         self.resize(700, 620)
         self._role_options = list(role_options)
@@ -163,19 +163,19 @@ class RoleScopeDialog(QDialog):
 
         root = QVBoxLayout(self)
         root.setSpacing(10)
-        description = QLabel("这些角色只用于本次弃置/锁定评分，不会改变计算页面的角色选择或优先级。")
+        description = QLabel("These characters are only used for this discard/lock scoring and do not change the character selection or priority on the calculate page.")
         description.setWordWrap(True)
         description.setStyleSheet(themed_style("color:#8b949e"))
         root.addWidget(description)
 
         self.search_edit = QLineEdit()
-        self.search_edit.setPlaceholderText("搜索角色（支持拼音）")
+        self.search_edit.setPlaceholderText("Search characters (pinyin supported)")
         self.search_edit.textChanged.connect(self._apply_filter)
         root.addWidget(self.search_edit)
 
         toolbar = QHBoxLayout()
-        select_all = QPushButton("全选")
-        clear_all = QPushButton("清空")
+        select_all = QPushButton("Select All")
+        clear_all = QPushButton("Clear")
         select_all.clicked.connect(lambda: self._set_visible_items_checked(True))
         clear_all.clicked.connect(lambda: self._set_visible_items_checked(False))
         toolbar.addWidget(select_all)

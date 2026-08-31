@@ -178,7 +178,7 @@ class GameLoadoutProjectionService:
         snapshot_id = self.user_dao.current_inventory_snapshot_id()
         if snapshot_id is None:
             return GameLoadoutSnapshotProjection(
-                None, "", "", False, "请先完成一次背包同步。", 0, (),
+                None, "", "", False, "Please sync your inventory once first.", 0, (),
             )
         summary = self.user_dao.inventory_snapshot_summary(snapshot_id) or {}
         source = str(summary.get("source") or "")
@@ -311,13 +311,13 @@ class GameLoadoutProjectionService:
         requests: Sequence[GameLoadoutImportRequest],
     ) -> tuple[int, ...]:
         if not requests:
-            raise GameLoadoutProjectionError("没有可导入的游戏内方案。")
+            raise GameLoadoutProjectionError("No in-game plan available to import.")
         current_snapshot_id = self.user_dao.current_inventory_snapshot_id()
         if any(
             request.projection.snapshot_id != current_snapshot_id
             for request in requests
         ):
-            raise GameLoadoutProjectionError("背包快照已经变化，请刷新游戏内模式后重试。")
+            raise GameLoadoutProjectionError("The inventory snapshot has changed; refresh the in-game mode and try again.")
         all_items = self.user_dao.list_inventory_items(
             int(current_snapshot_id),
             equipped=True,
@@ -337,7 +337,7 @@ class GameLoadoutProjectionService:
                     projection.reason or f"[{projection.role_name}] 当前游戏内方案不可导入。"
                 )
             if projection.character_id in character_ids:
-                raise GameLoadoutProjectionError("一键导入中不能重复包含同一角色。")
+                raise GameLoadoutProjectionError("You can't add the same character twice with one-click import.")
             character_ids.add(projection.character_id)
             current_items = items_by_character.get(projection.character_id, [])
             if _equipment_fingerprint(current_items) != projection.equipment_fingerprint:
@@ -390,7 +390,7 @@ class GameLoadoutProjectionService:
         if any(slot_id is not None for slot_id in slot_ids):
             if any(slot_id is None for slot_id in slot_ids):
                 raise GameLoadoutProjectionError(
-                    "批量游戏内导入必须为每个角色指定配装槽位，不能混用旧主力入口。"
+                    "Bulk in-game import must set a loadout slot for each character; you can't mix it with the old main-slot entry."
                 )
             try:
                 return tuple(int(plan_id) for plan_id in self.user_dao.save_plans_to_slots(plans))

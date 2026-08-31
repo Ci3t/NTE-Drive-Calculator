@@ -18,8 +18,8 @@ class NavItem:
 
 
 NAV_ITEMS = (
-    NavItem("home", "工作台", "btn_home", "_page_home", "_refresh_home"),
-    NavItem("execute", "⚡  计算", "btn_exec", "_page_execute", "_refresh_execute"),
+    NavItem("home", "Workbench", "btn_home", "_page_home", "_refresh_home"),
+    NavItem("execute", "\u26a1 Calculate", "btn_exec", "_page_execute", "_refresh_execute"),
     NavItem("equipment", "💎  配装", "btn_equip", "_page_equipment", "_refresh_equip"),
     NavItem("my_role", "👤  角色", "btn_my_role", "_page_my_role", "_refresh_my_role"),
     NavItem("warehouse", "📦  仓库", "btn_warehouse", "_page_warehouse", "_refresh_warehouse"),
@@ -38,7 +38,7 @@ NAV_ITEMS = (
     ),
     NavItem(
         "blueprint",
-        "角色图纸",
+        "Character blueprint",
         "btn_blueprint",
         "_page_blueprint",
         "_refresh_blueprints",
@@ -47,7 +47,7 @@ NAV_ITEMS = (
     ),
     NavItem(
         "config",
-        "基础权重",
+        "Base weight",
         "btn_config",
         "_page_config",
         "_refresh_config_forms",

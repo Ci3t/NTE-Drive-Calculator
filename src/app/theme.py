@@ -210,9 +210,9 @@ STYLE = DARK_STYLE
 
 THEME_PREFERENCES = {"dark", "black", "light"}
 THEME_LABELS = {
-    "dark": "原主题",
-    "black": "黑色主题",
-    "light": "白色主题",
+    "dark": "Default",
+    "black": "Black",
+    "light": "White",
 }
 
 
@@ -366,16 +366,16 @@ def _standard_button_value(button) -> int:
 
 
 STANDARD_BUTTON_TEXT = {
-    _standard_button_value(QDialogButtonBox.Ok): "确定",
-    _standard_button_value(QDialogButtonBox.Cancel): "取消",
-    _standard_button_value(QDialogButtonBox.Save): "保存",
-    _standard_button_value(QDialogButtonBox.Close): "关闭",
-    _standard_button_value(QDialogButtonBox.Yes): "是",
-    _standard_button_value(QDialogButtonBox.No): "否",
-    _standard_button_value(QDialogButtonBox.Discard): "放弃",
-    _standard_button_value(QDialogButtonBox.Apply): "应用",
-    _standard_button_value(QDialogButtonBox.Reset): "重置",
-    _standard_button_value(QDialogButtonBox.Open): "打开",
+    _standard_button_value(QDialogButtonBox.Ok): "OK",
+    _standard_button_value(QDialogButtonBox.Cancel): "Cancel",
+    _standard_button_value(QDialogButtonBox.Save): "Save",
+    _standard_button_value(QDialogButtonBox.Close): "Close",
+    _standard_button_value(QDialogButtonBox.Yes): "Yes",
+    _standard_button_value(QDialogButtonBox.No): "No",
+    _standard_button_value(QDialogButtonBox.Discard): "Discard",
+    _standard_button_value(QDialogButtonBox.Apply): "Apply",
+    _standard_button_value(QDialogButtonBox.Reset): "Reset",
+    _standard_button_value(QDialogButtonBox.Open): "Open",
 }
 
 

@@ -47,18 +47,18 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
             raise UserDataValidationError("只有活动角色配装方案可以锁定")
         assignments = tuple(plan.get("assignments") or ())
         if not assignments:
-            raise UserDataValidationError("空方案不能锁定")
+            raise UserDataValidationError("An empty plan can't be locked")
         for assignment in assignments:
             raw_assignment = assignment.get("raw_assignment") or assignment
             if is_virtual_equipment_assignment(raw_assignment):
-                raise UserDataValidationError("含虚拟占位装备的方案不能锁定")
+                raise UserDataValidationError("Plans with virtual placeholder equipment can't be locked.")
             try:
                 slot = int(assignment["uid_slot"])
                 serial = int(assignment["uid_serial"])
             except (KeyError, TypeError, ValueError) as exc:
-                raise UserDataValidationError("方案存在无效装备 UID，不能锁定") from exc
+                raise UserDataValidationError("The plan has an invalid equipment UID; can't lock.") from exc
             if slot <= 0 or serial <= 0:
-                raise UserDataValidationError("方案存在非真实装备，不能锁定")
+                raise UserDataValidationError("The plan has non-real equipment; can't lock.")
 
     def set_allocation_lock(self, plan_id: int, locked: bool) -> bool:
         """Set a plan reservation lock after validating its visible state."""
@@ -66,7 +66,7 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
         raw_plan_id = _integer(plan_id, "plan_id", minimum=1)
         plan = self.get_loadout_plan(raw_plan_id)
         if plan is None:
-            raise UserDataValidationError("未找到要锁定的配装方案")
+            raise UserDataValidationError("Couldn't find a loadout plan to lock")
         target = bool(locked)
         if target:
             self._validate_lockable_plan(
@@ -94,12 +94,12 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.rowcount != 1:
-                raise UserDataValidationError("配装方案已变化，请刷新后重试")
+                raise UserDataValidationError("The loadout plan has changed; refresh and try again.")
             connection.commit()
             return True
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法更新配装锁定状态") from exc
+            raise UserDataError("Can't update the loadout lock state.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -164,7 +164,7 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
                 previous_character_id = owners.setdefault(uid, character_id)
                 if previous_character_id != character_id:
                     raise UserDataValidationError(
-                        "两个锁定方案占用了同一装备，无法自动修复；请先解除其中一个方案的锁定"
+                        "Two locked plans use the same equipment and cannot be auto-repaired; unlock one of them first."
                     )
 
     def assert_active_allocation_locks_preserved(
@@ -184,7 +184,7 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
             for plan in locked_plans
         }.intersection(target_characters):
             raise UserDataValidationError(
-                "锁定方案不能被重新保存或替换；请先在配装页解除锁定"
+                "The locked plan can't be re-saved or replaced; unlock it on the loadout page first."
             )
         locked_claims = {
             (int(item["uid_slot"]), int(item["uid_serial"]))
@@ -211,10 +211,10 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
         raw_slot_id = _integer(slot_id, "slot_id", minimum=1)
         slot = self.get_loadout_slot(raw_slot_id)
         if slot is None or slot.get("is_archived"):
-            raise UserDataValidationError("配装槽位不存在或已归档")
+            raise UserDataValidationError("The loadout slot doesn't exist or is archived.")
         current = slot.get("current_plan") or {}
         if current.get("allocation_locked"):
-            raise UserDataValidationError("锁定方案不能被覆盖；请先解除锁定")
+            raise UserDataValidationError("The locked plan can't be overwritten; unlock it first.")
         claimed_uids: set[tuple[int, int]] = set()
         for assignment in assignments:
             if not isinstance(assignment, Mapping):
@@ -224,7 +224,7 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
             try:
                 uid = (int(assignment["uid_slot"]), int(assignment["uid_serial"]))
             except (KeyError, TypeError, ValueError) as exc:
-                raise UserDataValidationError("方案存在无效装备 UID") from exc
+                raise UserDataValidationError("The plan has an invalid equipment UID.") from exc
             if uid[0] > 0 and uid[1] > 0:
                 claimed_uids.add(uid)
         target_summary = (

@@ -127,7 +127,7 @@ def resolve_character_id_for_saved_role(
         else snapshot_id
     )
     if selected_snapshot_id is None:
-        raise SavedStateLoadoutError("用户数据库中还没有稳定背包快照")
+        raise SavedStateLoadoutError("The user database has no stable inventory snapshot yet.")
     if user_dao.inventory_snapshot_summary(selected_snapshot_id) is None:
         raise SavedStateLoadoutError(
             f"指定的稳定背包快照不存在：{selected_snapshot_id}"
@@ -229,9 +229,9 @@ def character_ids_for_static_role(
 
     raw_name = str(role_name).strip()
     if not raw_name:
-        raise SavedStateLoadoutError("角色名称不能为空")
+        raise SavedStateLoadoutError("The character name can't be empty.")
     characters = static_dao.list_characters()
-    if raw_name == "主角":
+    if raw_name == "Protagonist":
         candidates = [
             row for row in characters
             if row.get("classification") == "available_avatar_variant"
@@ -256,7 +256,7 @@ def custom_character_id_for_role(
 
     raw_name = str(role_name).strip()
     if not raw_name:
-        raise SavedStateLoadoutError("角色名称不能为空")
+        raise SavedStateLoadoutError("The character name can't be empty.")
     matches = [
         row
         for row in user_dao.list_custom_characters()
@@ -466,11 +466,11 @@ class SavedStateLoadoutBridge:
 
         if snapshot_id is None:
             raise SavedStateLoadoutError(
-                "保存配装方案必须显式指定计算使用的稳定背包快照"
+                "Saving a loadout plan requires explicitly specifying the stable inventory snapshot used for the calculation."
             )
         selected_snapshot_id = int(snapshot_id)
         if selected_snapshot_id is None:
-            raise SavedStateLoadoutError("用户数据库中还没有稳定背包快照")
+            raise SavedStateLoadoutError("The user database has no stable inventory snapshot yet.")
         if self.user_dao.inventory_snapshot_summary(selected_snapshot_id) is None:
             raise SavedStateLoadoutError(
                 f"指定的稳定背包快照不存在：{selected_snapshot_id}"

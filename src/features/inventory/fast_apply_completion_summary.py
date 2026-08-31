@@ -27,13 +27,13 @@ def build_fast_apply_completion_summary(
         summary += f"（已进行至第 {last_attempt} 轮装配）"
     lines = []
     for row in applied:
-        role_name = str(row.get("role_name") or "未知角色")
+        role_name = str(row.get("role_name") or "Unknown character")
         module_count = row.get("module_count")
         if module_count is None:
-            detail = "已下发"
+            detail = "Sent"
         else:
             detail = f"{int(module_count)} 个驱动"
             if row.get("core_count"):
-                detail += " + 1 个核心"
+                detail += " + 1 core"
         lines.append(f"• {role_name}：{detail}")
     return summary, "\n".join(lines)

@@ -62,7 +62,7 @@ class GamepadVisionProfile:
         COMMON_DETAIL_PAGE_RULES,
     )
     inventory_first_item_rules: tuple[GamepadVisionRule, ...] = (
-        GamepadVisionRule("第一格粉色选框", (0.04, 0.135, 0.155, 0.34), "pink", "gt", 0.008),
+        GamepadVisionRule("The first slot's pink selection frame", (0.04, 0.135, 0.155, 0.34), "pink", "gt", 0.008),
         GamepadVisionRule("右侧属性白底", (0.68, 0.40, 0.97, 0.90), "white", "gt", 0.12, 165),
         GamepadVisionRule("顶部导航灰色占比", (0.15, 0.025, 0.58, 0.105), "gray", "gt", 0.08),
     )
@@ -180,7 +180,7 @@ class GamepadScanner:
                 raise ViGEmDriverNotReadyError(_format_vigem_error(exc)) from exc
             raise
         time.sleep(self.action_profile.virtual_gamepad_connect_settle_seconds)
-        logger.success("虚拟手柄连接完成")
+        logger.success("Virtual gamepad connected.")
 
     def close(self):
         if self._closed:
@@ -200,11 +200,11 @@ class GamepadScanner:
             self._buttons = None
             del gamepad
             gc.collect()
-            logger.info("虚拟 Xbox 360 手柄已释放")
+            logger.info("The virtual Xbox 360 gamepad is released.")
 
     def emergency_stop(self):
         logger.error("\n" + "!" * 50)
-        logger.error("接收到全局停止键指令，已紧急停止")
+        logger.error("Received the global stop key; emergency stop engaged.")
         logger.error("!" * 50)
         self._stopped = True
 
@@ -376,7 +376,7 @@ class GamepadScanner:
     def _activate_and_focus_last_inventory_equipment(self) -> None:
         """Re-activate the gamepad and focus the final physical item in the last row."""
         profile = self._profile()
-        logger.info("状态同步前发送两次左摇杆下推：激活手柄并定位到最后一行末件。")
+        logger.info("Before state sync, push the left stick down twice; activate the gamepad and locate the last item in the final row.")
         for _ in range(2):
             self.push_left_joystick(
                 0.0,
@@ -389,7 +389,7 @@ class GamepadScanner:
         """Return the final physical grid cell, independent of the S scan direction."""
         total = int(total_drives)
         if total < 1:
-            raise ValueError("全量扫描库存数量必须大于 0。")
+            raise ValueError("The full-scan inventory count must be greater than 0.")
         return divmod(total - 1, self.cols)
 
     def _scan_positions(self, total_drives: int) -> list[tuple[int, int]]:
@@ -501,7 +501,7 @@ class GamepadScanner:
         profile = self._profile()
         deadline = time.monotonic() + timeout_seconds
         stable = 0
-        last_reason = "未获取到有效截图"
+        last_reason = "No valid screenshot obtained"
         with mss.MSS() as sct:
             while time.monotonic() < deadline and not self._stopped:
                 screenshot, _ = capture_foreground_window(sct)
@@ -531,7 +531,7 @@ class GamepadScanner:
         return self._wait_for_page_state(
             self._looks_like_inventory_first_item,
             self._profile().inventory_page_wait_timeout_seconds,
-            "背包第一页第一格",
+            "The first item on inventory page 1",
         )
 
     def _refresh_to_first_item(self):
@@ -540,11 +540,11 @@ class GamepadScanner:
         time.sleep(self._profile().detail_refresh_move_settle_seconds)
         self._press_y()
         if not self._wait_for_detail_page():
-            raise RuntimeError("按 Y 后未检测到强化详情页，已停止扫描后管理以避免误操作。")
+            raise RuntimeError("After pressing Y, the upgrade detail page wasn't detected; scan-after management stopped to avoid a mistaken action.")
         time.sleep(self._profile().page_state_detected_settle_seconds)
         self._press_b()
         if not self._wait_for_inventory_first_item():
-            raise RuntimeError("按 B 返回后未检测到背包第一页第一格，已停止扫描后管理以避免误操作。")
+            raise RuntimeError("After pressing B to go back, the first item on inventory page 1 wasn't detected; scan-after management stopped to avoid a mistaken action.")
         time.sleep(self._profile().page_state_detected_settle_seconds)
 
     def _sync_selected_equipment_state(self, current_state: str, target_state: str) -> bool:
@@ -720,7 +720,7 @@ class GamepadScanner:
         profile = self._profile()
         logger.warning("\n" + "=" * 50)
         logger.warning(f"虚拟手柄已就位，将在 {profile.takeover_countdown_seconds:g} 秒后接管控制，请切回游戏")
-        logger.warning("请确保此时已选中第一排第一个驱动/卡带")
+        logger.warning("Make sure the first item in the top row is selected.")
         logger.warning("=" * 50)
         time.sleep(profile.takeover_countdown_seconds)
 
@@ -768,7 +768,7 @@ class GamepadScanner:
                 move_ms=move_ms_total,
                 status="aborted",
             )
-            logger.warning("全量扫描未完整结束，临时截图未替换当前根目录。")
+            logger.warning("The full scan didn't finish; temporary screenshots haven't replaced the root folder.")
             return 0
 
         if commit_on_complete:

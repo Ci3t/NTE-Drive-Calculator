@@ -18,7 +18,7 @@ def equipment_paths(window) -> tuple[Path, Path, Path]:
             or static_database_path is None
             or asset_dir is None
         ):
-            raise RuntimeError("配装展示缺少 AppContext 或显式路径依赖")
+            raise RuntimeError("Loadout display is missing AppContext or an explicit path dependency")
         return (
             Path(database_path),
             Path(static_database_path),
@@ -36,5 +36,5 @@ def equipment_presentation(window) -> Any:
 
     presentation = getattr(window, "equipment_presentation", None)
     if presentation is None:
-        raise RuntimeError("配装展示缺少公开的 equipment presentation 依赖")
+        raise RuntimeError("Loadout display is missing the public EquipmentPresentation dependency")
     return presentation

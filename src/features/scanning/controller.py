@@ -257,7 +257,7 @@ class ScanningController(QObject):
         except Exception as exc:
             QMessageBox.warning(
                 self.dialog_parent,
-                "保存过滤设置失败",
+                "Failed to save filter settings",
                 str(exc),
             )
             return
@@ -270,7 +270,7 @@ class ScanningController(QObject):
         except AllocationFilterValidationError as exc:
             QMessageBox.warning(
                 self.dialog_parent,
-                "过滤设置无效",
+                "Invalid filter settings",
                 str(exc),
             )
             return False
@@ -286,12 +286,12 @@ class ScanningController(QObject):
             quality_names[value]
             for value in ("Blue", "Purple", "Gold")
             if value in self._allocation_filter_settings.qualities
-        ) or "未选择"
+        ) or "Not selected"
         item_types = "、".join(
             type_names[value]
             for value in ("tape", "drive")
             if value in self._allocation_filter_settings.item_types
-        ) or "未选择"
+        ) or "Not selected"
         label.setText(f"过滤设置：品质 {qualities}；类型 {item_types}")
 
     def _start_scan_hotkeys(self, mode: str) -> None:

@@ -87,7 +87,7 @@ def execute_rewind_request(
     _validate_rewind_request(request)
     stop_checker = should_stop or f12_stop_checker()
     if stop_checker():
-        raise RuntimeError("倒带执行已停止")
+        raise RuntimeError("Rewind execution stopped")
     _image, rect = capture()
     relative = map_rewind_controls(screen_size=(rect.width, rect.height))
     controls = _absolute_controls(relative, rect)
@@ -241,7 +241,7 @@ def _validate_rewind_request(request: RewindExecutionRequest) -> None:
     if request.drive_customization not in {"none", "enabled", "apply_plan"}:
         raise ValueError(f"unknown rewind drive customization mode: {request.drive_customization}")
     if request.drive_customization == "apply_plan" and len(request.shape_ids) != 8:
-        raise ValueError("应用倒带方案需要恰好 8 个驱动候选")
+        raise ValueError("Applying a rewind plan requires exactly 8 drive candidates")
 
 
 def _shape_control_name(shape_id: str) -> str:
@@ -284,7 +284,7 @@ def _absolute_controls(relative: dict[str, Any], rect: WindowRect) -> dict[str, 
 
 def _click(backend: MouseBackend, position: tuple[int, int], should_stop: Callable[[], bool] | None) -> None:
     if should_stop is not None and should_stop():
-        raise RuntimeError("倒带执行已停止")
+        raise RuntimeError("Rewind execution stopped")
     backend.click(position)
 
 
@@ -309,5 +309,5 @@ def _click_with_pause(
 
 def _press_key(backend: MouseBackend, key: str, should_stop: Callable[[], bool] | None) -> None:
     if should_stop is not None and should_stop():
-        raise RuntimeError("倒带执行已停止")
+        raise RuntimeError("Rewind execution stopped")
     backend.press_key(key)

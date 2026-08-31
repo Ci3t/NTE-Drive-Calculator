@@ -43,11 +43,11 @@ from src.storage.sqlite.user_data_dao import UserDataDao
 from src.ui.widgets import NoWheelComboBox
 
 
-ROLE_SCOPE_OPTIONS = (("所有角色", "all"), ("所选角色", "selected"))
-QUALITY_SCOPE_OPTIONS = (("全部", "all"), ("仅金品质", "gold"), ("仅金紫品质", "gold_purple"))
-TYPE_SCOPE_OPTIONS = (("全部", "all"), ("仅驱动", "drive"), ("仅卡带", "tape"))
-STATE_ACTION_OPTIONS = (("跳过", "skip"), ("正常处理", "normal"))
-SUB_MATCH_OPTIONS = (("任意一个", 1), ("任意两个", 2), ("任意三个", 3), ("任意四个", 4))
+ROLE_SCOPE_OPTIONS = (("All characters", "all"), ("所选角色", "selected"))
+QUALITY_SCOPE_OPTIONS = (("All", "all"), ("仅金品质", "gold"), ("仅金紫品质", "gold_purple"))
+TYPE_SCOPE_OPTIONS = (("All", "all"), ("仅驱动", "drive"), ("仅卡带", "tape"))
+STATE_ACTION_OPTIONS = (("Skip", "skip"), ("正常处理", "normal"))
+SUB_MATCH_OPTIONS = (("Any one", 1), ("任意两个", 2), ("任意三个", 3), ("任意四个", 4))
 
 
 def scan_post_action_config_path(user_config_dir: Path) -> Path:
@@ -169,12 +169,12 @@ def _preserve_rule_summary(rule: dict) -> str:
     if rule.get("sub_stats"):
         raw_mode = rule.get("sub_match", "all")
         if raw_mode == "all":
-            mode = "任意四个"
+            mode = "Any four"
         else:
             try:
-                mode = {1: "任意一个", 2: "任意两个", 3: "任意三个", 4: "任意四个"}.get(int(raw_mode), "任意一个")
+                mode = {1: "Any one", 2: "任意两个", 3: "任意三个", 4: "任意四个"}.get(int(raw_mode), "任意一个")
             except (TypeError, ValueError):
-                mode = "任意一个"
+                mode = "Any one"
         parts.append(f"副：{_rule_summary_values(rule['sub_stats'])}（{mode}）")
     if rule.get("required_sub_stats"):
         parts.append(f"必含：{_rule_summary_values(rule['required_sub_stats'])}")
@@ -198,7 +198,7 @@ class ScanPostActionDialog(QDialog):
         config_dir: Path,
         *,
         user_database_path: Path | None = None,
-        window_title: str = "全量扫描管理",
+        window_title: str = "Full-scan management",
     ):
         super().__init__(parent)
         self.user_config_dir = Path(user_config_dir)
@@ -220,7 +220,7 @@ class ScanPostActionDialog(QDialog):
         self._build_ui()
 
     def _style_toggle_button(self, button: QPushButton, checked: bool) -> None:
-        button.setText("开启中" if checked else "关闭中")
+        button.setText("Enabling" if checked else "关闭中")
         if checked:
             button.setStyleSheet(
                 "QPushButton{background:#238636;color:#fff;border:1px solid #2ea043;"
@@ -247,16 +247,16 @@ class ScanPostActionDialog(QDialog):
         root = QVBoxLayout(self)
         root.setSpacing(12)
         footer = QHBoxLayout()
-        self.hmt_region_check = QCheckBox("港澳台服")
+        self.hmt_region_check = QCheckBox("HK/Macau/Taiwan server")
         self.hmt_region_check.setChecked(self.config.get("server_region") == "hmt")
-        self.hmt_region_check.setToolTip("开启后，扫描后弃置/锁定使用港澳台服的十字键左右直控方式。")
+        self.hmt_region_check.setToolTip("When on, post-scan discard/lock uses the HK/Macau/Taiwan server's D-pad left/right direct control.")
         footer.addWidget(self.hmt_region_check)
         footer.addStretch()
         self._scoring_footer = footer
 
         self._main_tabs = QTabWidget()
-        self._main_tabs.addTab(self._build_scoring_page(), "评分处理")
-        self._main_tabs.addTab(self._build_preserve_rules_page(), "预留规则")
+        self._main_tabs.addTab(self._build_scoring_page(), "Score handling")
+        self._main_tabs.addTab(self._build_preserve_rules_page(), "Reserved rule")
         root.addWidget(self._main_tabs, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
@@ -271,8 +271,8 @@ class ScanPostActionDialog(QDialog):
         root.setSpacing(12)
         modules = QHBoxLayout()
         modules.setSpacing(14)
-        modules.addWidget(self._build_module_panel("discard", "弃置模块", "最高评分低于等于"), 1)
-        modules.addWidget(self._build_module_panel("lock", "锁定模块", "最高评分高于等于"), 1)
+        modules.addWidget(self._build_module_panel("discard", "Discard module", "最高评分低于等于"), 1)
+        modules.addWidget(self._build_module_panel("lock", "Lock module", "最高评分高于等于"), 1)
         root.addLayout(modules)
         root.addLayout(self._scoring_footer)
         root.addStretch()
@@ -285,9 +285,9 @@ class ScanPostActionDialog(QDialog):
         root.setSpacing(10)
 
         header = QHBoxLayout()
-        title = QLabel("命中规则的装备将被保留或直接锁定")
+        title = QLabel("Equipment matching a rule is kept or locked directly")
         title.setStyleSheet("color:#8b949e")
-        add_button = QPushButton("新增规则")
+        add_button = QPushButton("Add rule")
         add_button.setStyleSheet(
             "QPushButton{background:#1f6feb;color:#fff;border:1px solid #388bfd;"
             "border-radius:6px;padding:5px 12px;font-weight:700;}"
@@ -322,7 +322,7 @@ class ScanPostActionDialog(QDialog):
     def _render_preserve_rules(self) -> None:
         self._clear_layout(self._preserve_rules_layout)
         if not self._preserve_rules:
-            empty = QLabel("暂未添加预留规则")
+            empty = QLabel("No reserved rule added yet")
             empty.setAlignment(Qt.AlignCenter)
             empty.setStyleSheet("color:#8b949e;padding:48px 0")
             self._preserve_rules_layout.addWidget(empty)
@@ -339,7 +339,7 @@ class ScanPostActionDialog(QDialog):
         layout.setContentsMargins(12, 10, 10, 10)
         layout.setSpacing(10)
         enabled = QCheckBox()
-        enabled.setToolTip("启用此规则")
+        enabled.setToolTip("Enable this rule")
         enabled.setChecked(bool(rule.get("enabled", True)))
         enabled.toggled.connect(lambda checked, current=index: self._set_preserve_rule_enabled(current, checked))
         layout.addWidget(enabled)
@@ -353,9 +353,9 @@ class ScanPostActionDialog(QDialog):
         details.addWidget(name)
         details.addWidget(summary)
         layout.addLayout(details, 1)
-        edit_button = QPushButton("编辑")
-        copy_button = QPushButton("复制")
-        delete_button = QPushButton("删除")
+        edit_button = QPushButton("Edit")
+        copy_button = QPushButton("Copy")
+        delete_button = QPushButton("Delete")
         compact_height = edit_button.sizeHint().height()
         item_type = "卡带" if rule.get("item_type") == "tape" else "驱动"
         type_badge = QLabel(item_type)
@@ -363,7 +363,7 @@ class ScanPostActionDialog(QDialog):
         type_badge.setStyleSheet(themed_style(
             "color:#58a6ff;border:1px solid #1f6feb;border-radius:6px;padding:1px 7px"
         ))
-        action_label = "直接锁定" if rule.get("action") == "lock" else "仅保留"
+        action_label = "Lock directly" if rule.get("action") == "lock" else "仅保留"
         action_badge = QLabel(action_label)
         action_badge.setFixedHeight(compact_height)
         action_badge.setStyleSheet(themed_style(
@@ -429,7 +429,7 @@ class ScanPostActionDialog(QDialog):
     def _delete_preserve_rule(self, index: int) -> None:
         if not 0 <= index < len(self._preserve_rules):
             return
-        if QMessageBox.question(self, "删除规则", "确定删除这条预留规则？") != QMessageBox.Yes:
+        if QMessageBox.question(self, "Delete rule", "确定删除这条预留规则？") != QMessageBox.Yes:
             return
         del self._preserve_rules[index]
         self._render_preserve_rules()
@@ -489,7 +489,7 @@ class ScanPostActionDialog(QDialog):
         type_range_layout.setContentsMargins(0, 0, 0, 0)
         type_range_layout.setSpacing(8)
         type_range_summary = QLabel(self._type_range_summary(key))
-        type_range_button = QPushButton("选择")
+        type_range_button = QPushButton("Select")
         type_range_button.setStyleSheet(
             "QPushButton{background:#1f6feb;color:#fff;border:1px solid #388bfd;"
             "border-radius:6px;padding:3px 12px;font-weight:700;}"
@@ -503,7 +503,7 @@ class ScanPostActionDialog(QDialog):
         role_scope_layout.setContentsMargins(0, 0, 0, 0)
         role_scope_layout.setSpacing(8)
         role_scope_summary = QLabel()
-        role_scope_button = QPushButton("选择")
+        role_scope_button = QPushButton("Select")
         role_scope_button.setStyleSheet(
             "QPushButton{background:#1f6feb;color:#fff;border:1px solid #388bfd;"
             "border-radius:6px;padding:3px 10px;font-weight:700;}"
@@ -514,12 +514,12 @@ class ScanPostActionDialog(QDialog):
         role_scope_layout.addWidget(role_scope_summary, 1)
         role_scope_layout.addWidget(role_scope_button)
         form.addRow(grade_label, grade_combo)
-        form.addRow("角色范围", role_scope_row)
-        form.addRow("品质范围", quality_scope)
-        form.addRow("处理类别", type_scope)
-        form.addRow("类型范围", type_range_row)
-        form.addRow("遇到锁定", on_locked)
-        form.addRow("遇到弃置", on_discarded)
+        form.addRow("Character range", role_scope_row)
+        form.addRow("Grade range", quality_scope)
+        form.addRow("Processing category", type_scope)
+        form.addRow("Type range", type_range_row)
+        form.addRow("Hit a lock", on_locked)
+        form.addRow("Hit a discard", on_discarded)
         outer.addLayout(form)
         self._widgets[key] = {
             "enabled": enabled,
@@ -617,7 +617,7 @@ class ScanPostActionDialog(QDialog):
         config = self._collect_config()
         error = validate_post_action_config(config)
         if error:
-            QMessageBox.warning(self, "配置无效", error)
+            QMessageBox.warning(self, "Invalid config", error)
             return
         save_scan_post_action_config(
             self.user_config_dir,
@@ -633,7 +633,7 @@ def show_scan_post_action_dialog(
     config_dir: Path,
     *,
     user_database_path: Path | None = None,
-    window_title: str = "全量扫描管理",
+    window_title: str = "Full-scan management",
 ) -> bool:
     dialog = ScanPostActionDialog(
         parent,

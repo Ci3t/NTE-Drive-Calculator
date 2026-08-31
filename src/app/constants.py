@@ -14,15 +14,14 @@ MIRROR_PROJECT_URL = "https://mirrorchyan.com/zh/projects?rid=NTE-Drive-Calc&cha
 BILIBILI_HOME_URL = "https://b23.tv/nXJGdh3"
 SUPPORT_US_URL = "https://afdian.com/a/hxwd94666"
 GROUP_CHAT_NOTICE = (
-    "当前开发繁忙，无法面向群聊处理反馈，故群聊暂且只开放给打赏用户，"
-    "后续开发计划完成后再公开。"
+    "Development is busy, so the group chat is temporarily open only to patrons. It will open to everyone after the next plan ships."
 )
 WORKSHOP_WEIGHT_CONFIGS_API = "https://yh.zzzmap.com/api/open/game-character/weight-configs"
 QUARK_NETDISK_URL = "https://pan.quark.cn/s/82f16b845aec"
 BAIDU_NETDISK_URL = "https://pan.baidu.com/s/1sPVqCpzmkQwKYCGstcZuIQ?pwd=ygke"
 NETDISK_DOWNLOAD_LINKS = (
-    ("夸克网盘", QUARK_NETDISK_URL),
-    ("百度网盘", BAIDU_NETDISK_URL),
+    ("Quark Drive", QUARK_NETDISK_URL),
+    ("Baidu Netdisk", BAIDU_NETDISK_URL),
 )
 
 CORE_CONFIG_FILES = ("stats.json",)
@@ -32,19 +31,19 @@ ACCOUNT_USER_FILES = (
 )
 
 SCAN_HELP = {
-    "4": "· 使用现有库存\n· 不扫描、不解析\n· 适合直接重新计算",
-    "3": "· 解析已有截图\n· 生成库存记录\n· 适合扫描后尚未解析",
-    "2": "· 只录入新装备\n· 追加到现有库存\n· 适合日常更新",
-    "1": "· 重新扫描整个背包\n· 重新生成库存记录\n· 适合首次使用或彻底重扫",
+    "4": "\u00b7 Use current inventory\n\u00b7 No scan or parsing\n\u00b7 Best for recompute only",
+    "3": "\u00b7 Parse existing screenshots\n\u00b7 Generate inventory records\n\u00b7 Best after scanning but before parsing",
+    "2": "\u00b7 Only record new equipment\n\u00b7 Append to current inventory\n\u00b7 Best for daily updates",
+    "1": "\u00b7 Rescan the entire backpack\n\u00b7 Regenerate inventory records\n\u00b7 Best for first use or a full rescan",
 }
 
 DRONE_HELP = {
-    "2": "· 手动点选装备\n· F9 截图，F10 完成\n· 更快、更稳定\n· 日常推荐",
-    "1": "· 自动翻页并寻找 NEW 装备\n· 自动完成截图\n· 开始前停在背包首页",
+    "2": "\u00b7 Manually tap equipment\n\u00b7 F9 to screenshot, F10 to finish\n\u00b7 Faster and more stable\n\u00b7 Recommended for daily use",
+    "1": "\u00b7 Auto-page and find NEW equipment\n\u00b7 Auto-capture screenshots\n\u00b7 Stop on the backpack home screen first",
 }
 
 OFFLINE_HELP = {
-    "full": "· 读取全量扫描截图\n· 重新生成库存\n· 适合全量扫描解析中断",
-    "incremental": "· 读取增量扫描截图\n· 追加到现有库存\n· 适合增量解析中断",
-    "all": "· 读取文件夹中的全部截图\n· 可能重复录入旧截图\n· 库存异常时请重新全量扫描",
+    "full": "\u00b7 Read full-scan screenshots\n\u00b7 Regenerate inventory\n\u00b7 Best when a full-scan parse was interrupted",
+    "incremental": "\u00b7 Read incremental-scan screenshots\n\u00b7 Append to current inventory\n\u00b7 Best when an incremental parse was interrupted",
+    "all": "\u00b7 Read every screenshot in the folder\n\u00b7 Old screenshots may be re-recorded\n\u00b7 Rescan fully if inventory looks wrong",
 }

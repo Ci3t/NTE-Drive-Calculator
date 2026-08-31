@@ -72,7 +72,7 @@ class AccountManager:
                     return data
             except Exception as exc:
                 logger.warning(f"账号索引读取失败，使用默认账号配置: {exc}")
-        return {"active_account_id": "default", "accounts": [{"id": "default", "name": "默认账号"}]}
+        return {"active_account_id": "default", "accounts": [{"id": "default", "name": "Default account"}]}
 
     def write_index(self, data: dict) -> None:
         self.accounts_dir.mkdir(parents=True, exist_ok=True)
@@ -85,7 +85,7 @@ class AccountManager:
         for account in data.get("accounts", []):
             if account.get("id") == target:
                 return account
-        return data.get("accounts", [{"id": "default", "name": "默认账号"}])[0]
+        return data.get("accounts", [{"id": "default", "name": "Default account"}])[0]
 
     def account_dir(self, account_id: str) -> Path:
         return self.accounts_dir / account_id
@@ -140,7 +140,7 @@ class AccountManager:
         data = self.read_index()
         account = next((a for a in data.get("accounts", []) if a.get("id") == account_id), None)
         if not account:
-            account = {"id": "default", "name": "默认账号"}
+            account = {"id": "default", "name": "Default account"}
         active_id = account["id"]
         active_name = account.get("name") or active_id
         account_root = self.account_dir(active_id)
@@ -167,7 +167,7 @@ class AccountManager:
             ids.append(account_id)
             normalized.append({"id": account_id, "name": account.get("name") or account_id})
         if not normalized:
-            normalized = [{"id": "default", "name": "默认账号"}]
+            normalized = [{"id": "default", "name": "Default account"}]
         active_id = data.get("active_account_id") if data.get("active_account_id") in ids else normalized[0]["id"]
         self.write_index({"active_account_id": active_id, "accounts": normalized})
         self.seed_account_data(active_id, migrate_legacy=(active_id == "default"))
@@ -338,7 +338,7 @@ def populate_account_combo(combo: QComboBox, accounts_index: dict, active_accoun
 
 def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManager, active_account_id: str, switch_account_callback, refresh_account_combo_callback) -> None:
     dialog = QDialog(parent)
-    dialog.setWindowTitle("管理账号")
+    dialog.setWindowTitle("Manage Accounts")
     dialog.setMinimumSize(460, 220)
     dialog.setStyleSheet(style_sheet)
 
@@ -346,27 +346,27 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
     layout.setSpacing(10)
 
     row = QHBoxLayout()
-    row.addWidget(QLabel("账号"))
+    row.addWidget(QLabel("Account"))
     combo = QComboBox()
     row.addWidget(combo, 1)
     layout.addLayout(row)
 
     name_edit = QLineEdit()
-    name_edit.setPlaceholderText("账号名称")
+    name_edit.setPlaceholderText("Account name")
     layout.addWidget(name_edit)
 
     btn_row = QHBoxLayout()
-    add_btn = QPushButton("添加")
+    add_btn = QPushButton("Add New")
     add_btn.setObjectName("btnAction")
-    rename_btn = QPushButton("保存命名")
+    rename_btn = QPushButton("Save name")
     rename_btn.setObjectName("btnAction")
-    delete_btn = QPushButton("删除账号")
-    export_btn = QPushButton("导出数据")
+    delete_btn = QPushButton("Delete account")
+    export_btn = QPushButton("Export data")
     export_btn.setObjectName("btnAction")
-    import_btn = QPushButton("导入数据")
+    import_btn = QPushButton("Import data")
     import_btn.setObjectName("btnAction")
     delete_btn.setObjectName("btnDanger")
-    close_btn = QPushButton("关闭")
+    close_btn = QPushButton("Close")
     for btn in (add_btn, rename_btn, export_btn, import_btn, delete_btn):
         btn_row.addWidget(btn)
     btn_row.addStretch()
@@ -389,7 +389,7 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         name_edit.setText(account.get("name", ""))
 
     def add_account():
-        name, ok = QInputDialog.getText(dialog, "添加账号", "请输入账号名称：")
+        name, ok = QInputDialog.getText(dialog, "Add account", "请输入账号名称：")
         if not ok or not name.strip():
             return
         account_id = manager.create_account(name.strip())
@@ -411,12 +411,12 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         account_id = current_id()
         data = manager.read_index()
         if len(data.get("accounts", [])) <= 1:
-            QMessageBox.information(dialog, "删除账号", "至少需要保留一个账号。")
+            QMessageBox.information(dialog, "Delete account", "至少需要保留一个账号。")
             return
         account = manager.account_meta(account_id)
         ret = QMessageBox.question(
             dialog,
-            "删除账号",
+            "Delete account",
             f"确定删除账号「{account.get('name', account_id)}」及其库存、配装、截图等数据吗？\n此操作不可恢复。",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,
@@ -436,30 +436,30 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
             return
         account = manager.account_meta(account_id)
         default_name = f"{manager.safe_account_id(account.get('name') or account_id)}_nte_account.zip"
-        path, _ = QFileDialog.getSaveFileName(dialog, "导出账号数据", default_name, "NTE Account Export (*.zip)")
+        path, _ = QFileDialog.getSaveFileName(dialog, "Export account data", default_name, "NTE Account Export (*.zip)")
         if not path:
             return
         try:
             export_account_data(manager, account_id, Path(path))
         except Exception as exc:
-            QMessageBox.critical(dialog, "导出账号数据", f"导出失败：{exc}")
+            QMessageBox.critical(dialog, "Export account data", f"导出失败：{exc}")
             return
-        QMessageBox.information(dialog, "导出账号数据", "当前账号数据已导出。")
+        QMessageBox.information(dialog, "Export account data", "当前账号数据已导出。")
 
     def import_account():
-        path, _ = QFileDialog.getOpenFileName(dialog, "导入账号数据", "", "NTE Account Export (*.zip)")
+        path, _ = QFileDialog.getOpenFileName(dialog, "Import account data", "", "NTE Account Export (*.zip)")
         if not path:
             return
         try:
             imported_id = import_account_data(manager, Path(path))
         except Exception as exc:
-            QMessageBox.critical(dialog, "导入账号数据", f"导入失败：{exc}")
+            QMessageBox.critical(dialog, "Import account data", f"导入失败：{exc}")
             return
         runtime["active_id"] = imported_id
         switch_account_callback(imported_id)
         refresh(imported_id)
         refresh_account_combo_callback()
-        QMessageBox.information(dialog, "导入账号数据", "账号数据已导入。")
+        QMessageBox.information(dialog, "Import account data", "账号数据已导入。")
 
     combo.currentIndexChanged.connect(on_combo_changed)
     add_btn.clicked.connect(add_account)

@@ -140,7 +140,7 @@ def _plan_diff_text(self, role_name, diff):
     removed = diff.get(DIFF_REMOVED, []) or []
     added = diff.get(DIFF_ADDED, []) or []
     if not removed and not added:
-        return "本次配装与已保存方案没有装备变动。"
+        return "This loadout has no equipment changes vs. the saved plan."
     lines = [f"{role_name} 配装变动："]
     if removed:
         lines.append("\n卸下：")
@@ -416,7 +416,7 @@ def _append_equipment_swap_frame(body_layout, role_name, old_item, new_item, dif
     pair_layout.setSpacing(6)
     pair_layout.setContentsMargins(8, 6, 8, 6)
 
-    old_lbl = QLabel("← 卸下（旧）")
+    old_lbl = QLabel("\u2190 Take off (old)")
     old_lbl.setStyleSheet(
         themed_style("font-size:11px;font-weight:700;color:#f85149;border:none;background:transparent;padding:2px 4px")
     )
@@ -434,7 +434,7 @@ def _append_equipment_swap_frame(body_layout, role_name, old_item, new_item, dif
     )
     pair_layout.addWidget(arrow)
 
-    new_lbl = QLabel("→ 换上（新）")
+    new_lbl = QLabel("\u2192 Equip (new)")
     new_lbl.setStyleSheet(
         themed_style("font-size:11px;font-weight:700;color:#56d364;border:none;background:transparent;padding:2px 4px")
     )
@@ -470,7 +470,7 @@ def _build_plan_diff_dialog(self, role_name, diff):
     added = diff.get(DIFF_ADDED, []) or []
 
     if not removed and not added:
-        body_layout.addWidget(QLabel("本次配装与已保存方案没有装备变动。"))
+        body_layout.addWidget(QLabel("This loadout has no equipment changes vs. the saved plan."))
     else:
         removed_tape = [it for it in removed if it.get(EQUIP_TYPE) == "tape"]
         removed_drives = [it for it in removed if it.get(EQUIP_TYPE) != "tape"]

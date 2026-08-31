@@ -70,7 +70,7 @@ def _current_state(row: Mapping[str, Any]) -> str:
 def _equipment_uid(row: Mapping[str, Any]) -> dict[str, int]:
     slot, serial = row.get("uid_slot"), row.get("uid_serial")
     if any(isinstance(value, bool) or not isinstance(value, int) or value <= 0 for value in (slot, serial)):
-        raise WarehouseStateManagementError("稳定快照包含无效的装备 UID")
+        raise WarehouseStateManagementError("The stable snapshot has an invalid equipment UID.")
     return {"slot": slot, "serial": serial}
 
 
@@ -105,7 +105,7 @@ class WarehouseStateManagementService:
             started_event="warehouse.state_evaluate_started",
             succeeded_event="warehouse.state_evaluate_succeeded",
             failed_event="warehouse.state_evaluate_failed",
-            message="计算仓库状态管理目标",
+            message="Calculate the warehouse state-management target",
             selected_role_count=len(selected_roles or ()),
         ) as span:
             plan = self._evaluate(config, selected_roles)
@@ -124,7 +124,7 @@ class WarehouseStateManagementService:
         with self.dao_factory(self.database_path) as user_dao, self.static_dao_factory() as static_dao:
             snapshot_id = user_dao.current_inventory_snapshot_id()
             if snapshot_id is None:
-                raise WarehouseStateManagementError("尚无稳定背包快照，无法管理仓库")
+                raise WarehouseStateManagementError("No stable inventory snapshot yet; can't manage the warehouse.")
             projection = SqliteAllocationInventory(user_dao, static_dao).build(snapshot_id)
             snapshot_id = projection.snapshot_id
             source_rows = user_dao.list_inventory_items(snapshot_id)
@@ -135,7 +135,7 @@ class WarehouseStateManagementService:
         for index, payload in enumerate(projection.items, 1):
             source = source_by_uid.get(payload["uid"])
             if source is None:
-                raise WarehouseStateManagementError("稳定快照投影与原始装备 UID 不一致")
+                raise WarehouseStateManagementError("The stable snapshot projection doesn't match the original equipment UID.")
             item = Drive(**payload) if payload["item_type"] == "drive" else Tape(**payload)
             inventory.append(item)
             parsed_items.append((index, item, _current_state(source)))
@@ -150,7 +150,7 @@ class WarehouseStateManagementService:
         for change in evaluation.state_changes:
             source = source_by_uid.get(str(change.get("uid") or ""))
             if source is None:
-                raise WarehouseStateManagementError("状态管理目标不在固定稳定快照中")
+                raise WarehouseStateManagementError("The state-management target isn't in the fixed stable snapshot.")
             enriched = dict(change)
             enriched["equipment"] = _equipment_uid(source)
             changes.append(enriched)
@@ -178,7 +178,7 @@ class WarehouseStateManagementService:
             started_event="warehouse.manual_plan_started",
             succeeded_event="warehouse.manual_plan_succeeded",
             failed_event="warehouse.manual_plan_failed",
-            message="生成仓库手工状态计划",
+            message="Generate a warehouse manual-state plan",
             target_count=len(targets),
         ) as span:
             plan = self._plan_manual_changes(snapshot_id, targets)
@@ -191,10 +191,10 @@ class WarehouseStateManagementService:
         targets: Mapping[str, str],
     ) -> WarehouseStateManagementPlan:
         if not isinstance(snapshot_id, int) or snapshot_id <= 0:
-            raise WarehouseStateManagementError("没有可保存的稳定背包快照")
+            raise WarehouseStateManagementError("No stable inventory snapshot available to save.")
         with self.dao_factory(self.database_path) as user_dao:
             if user_dao.current_inventory_snapshot_id() != snapshot_id:
-                raise WarehouseStateManagementError("游戏背包已更新，请等待仓库自动刷新后重新编辑")
+                raise WarehouseStateManagementError("The game inventory is updated; wait for the warehouse to refresh, then edit again.")
             rows = user_dao.list_inventory_items(snapshot_id)
         by_uid = {_compat_uid(row): row for row in rows}
         changes: list[dict[str, Any]] = []
@@ -203,7 +203,7 @@ class WarehouseStateManagementService:
                 raise WarehouseStateManagementError(f"仓库中包含未知目标状态：{target_state}")
             row = by_uid.get(str(uid))
             if row is None:
-                raise WarehouseStateManagementError("已编辑的装备不在当前稳定背包快照中")
+                raise WarehouseStateManagementError("The edited equipment isn't in the current stable inventory snapshot.")
             if _current_state(row) != target_state:
                 changes.append(
                     {
@@ -269,7 +269,7 @@ class WarehouseStateManagementService:
         with self.dao_factory(self.database_path) as user_dao:
             current_snapshot_id = user_dao.current_inventory_snapshot_id()
             if current_snapshot_id != plan.snapshot_id:
-                raise WarehouseStateManagementError("背包快照已更新，请刷新仓库并重新确认管理目标")
+                raise WarehouseStateManagementError("The inventory snapshot is updated; refresh the warehouse and reconfirm the management target.")
             current_rows = {
                 (row["uid_slot"], row["uid_serial"]): row
                 for row in user_dao.list_inventory_items(plan.snapshot_id)
@@ -305,7 +305,7 @@ class WarehouseStateManagementService:
                     equipment = dict(change["equipment"])
                     row = current_rows.get((equipment["slot"], equipment["serial"]))
                     if row is None:
-                        raise WarehouseStateManagementError("目标装备已不在当前稳定快照中")
+                        raise WarehouseStateManagementError("The target equipment is no longer in the current stable snapshot.")
                     self._report_progress(
                         progress_callback,
                         f"正在向游戏提交第 {index}/{total_changes} 件装备状态…",
@@ -353,7 +353,7 @@ class WarehouseStateManagementService:
         if not plan.changes:
             self._report_progress(
                 progress_callback,
-                "当前状态无需修改。",
+                "No changes needed for the current state.",
             )
             return WarehouseStateManagementResult(
                 before_snapshot_id=plan.snapshot_id,
@@ -365,7 +365,7 @@ class WarehouseStateManagementService:
         try:
             self._report_progress(
                 progress_callback,
-                "修改指令已全部提交，正在等待游戏产生新的完整背包快照…",
+                "All edit commands were sent; waiting for the game to produce a fresh complete inventory snapshot\u2026",
             )
             after_snapshot_id, verified, verification_error = (
                 self._wait_for_confirmation(

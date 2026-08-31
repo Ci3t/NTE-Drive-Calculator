@@ -29,7 +29,7 @@ def parse_identify_items(
 ):
     img = imread_unicode(image_path)
     if img is None:
-        raise ValueError("图像损坏或无法读取")
+        raise ValueError("Image is corrupted or unreadable")
     img = crop_window_border_from_image(img)
 
     items = []
@@ -97,7 +97,7 @@ def parse_identify_items(
 def is_valid_identify_item(item) -> bool:
     if item is None or len(getattr(item, "sub_stats", {}) or {}) < 4:
         return False
-    bad_keywords = ("附近", "最多", "持续", "每层", "每有", "受到", "造成", "装备者", "角色位于")
+    bad_keywords = ("Nearby", "最多", "持续", "每层", "每有", "受到", "造成", "装备者", "角色位于")
     for name in item.sub_stats.keys():
         if any(keyword in str(name) for keyword in bad_keywords):
             return False
@@ -200,7 +200,7 @@ def _looks_like_single_reward_scene(lines: list[dict], image_shape: tuple[int, i
     height, width = image_shape
     for line in lines:
         text = str(line.get("text", "") or "").replace(" ", "")
-        if "倒带获得" in text:
+        if "Rewind gained" in text:
             return True
         if "卡带" not in text:
             continue
@@ -225,7 +225,7 @@ def process_identify_standard_forced(
     _, regions = region_profiles[0]
     if forced_type == "drive":
         if not forced_shape_id:
-            raise ValueError("未选择驱动形状")
+            raise ValueError("No drive shape selected")
         sub_box = regions["drive_sub_stats"]
         sub_crop = img[sub_box[1]:sub_box[3], sub_box[0]:sub_box[2]]
         raw_sub_texts = processor.ocr_engine.extract_text(sub_crop)
@@ -404,8 +404,8 @@ def synthesize_identify_cluster(
 
 def identify_stat_texts(lines: list[dict], forced_type: str | None = None) -> list[str]:
     bad_keywords = (
-        "史诗", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
-        "装备者", "角色位于", "依旧生效", "推荐", "装配一个", "每装配",
+        "Epic", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
+        "Wearer", "角色位于", "依旧生效", "推荐", "装配一个", "每装配",
     )
     good_keywords = ("增加", "提升", "增强", "%")
     stat_keywords = ("暴击率", "暴击伤害", "伤害", "攻击力", "防御力", "生命值", "环合强度", "倾陷强度")
@@ -432,8 +432,8 @@ def is_identify_stat_candidate(text: str) -> bool:
     if not any(ch.isdigit() for ch in text):
         return False
     bad_keywords = (
-        "史诗", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
-        "装备者", "角色位于", "依旧生效", "推荐", "装配一个", "每装配", "UID",
+        "Epic", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
+        "Wearer", "角色位于", "依旧生效", "推荐", "装配一个", "每装配", "UID",
     )
     if any(keyword in text for keyword in bad_keywords):
         return False

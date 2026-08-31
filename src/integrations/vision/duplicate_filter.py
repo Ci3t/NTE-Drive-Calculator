@@ -115,8 +115,8 @@ def process_image_file(
     recognized_count = recognized_sub_stat_count(item_data, valid_stats.keys())
     if recognized_count < 4:
         if recognized_count == 3:
-            raise RecoverableParseError("识别到 3 条有效副词条，等待用户补录 1 条", item_data, recognized_count)
-        raise ValueError("未识别到有效装备数据")
+            raise RecoverableParseError("Identified 3 valid sub-stats; waiting for the user to add the missing 1 stat", item_data, recognized_count)
+        raise ValueError("No valid equipment data identified")
     current_name = filename or os.path.basename(image_path)
     current_signature = processor._item_signature(item_data)
     current_fingerprint = image_fingerprint(image_path)

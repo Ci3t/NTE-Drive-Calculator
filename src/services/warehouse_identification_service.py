@@ -34,10 +34,10 @@ class WarehouseIdentificationService:
 
     def load_item(self, snapshot_id: int, uid: str) -> Drive | Tape:
         if not isinstance(snapshot_id, int) or snapshot_id <= 0:
-            raise WarehouseIdentificationError("没有可鉴定的稳定背包快照")
+            raise WarehouseIdentificationError("No stable inventory snapshot available to identify.")
         with self.dao_factory(self.database_path) as user_dao, self.static_dao_factory() as static_dao:
             projection = self.projection_factory(user_dao, static_dao).build(snapshot_id)
         payload = next((entry for entry in projection.items if entry["uid"] == uid), None)
         if payload is None:
-            raise WarehouseIdentificationError("该装备已不在当前稳定背包快照中")
+            raise WarehouseIdentificationError("The equipment is no longer in the current stable inventory snapshot.")
         return Drive(**payload) if payload["item_type"] == "drive" else Tape(**payload)

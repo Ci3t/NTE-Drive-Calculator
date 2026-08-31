@@ -49,7 +49,7 @@ def group_shape_ids_by_area(shape_areas: dict) -> dict[int, list[str]]:
 
 def choose_identify_image_options(self, path: Path, *, parent=None):
     dlg = QDialog(parent)
-    dlg.setWindowTitle("选择鉴定类型")
+    dlg.setWindowTitle("Choose an identification type")
     dlg.setMinimumSize(900, 720)
     dlg.setStyleSheet(current_style_sheet())
     layout = QVBoxLayout(dlg)
@@ -64,7 +64,7 @@ def choose_identify_image_options(self, path: Path, *, parent=None):
     layout.addWidget(image_label, 1)
 
     type_row = QHBoxLayout()
-    type_row.addWidget(QLabel("装备类型"))
+    type_row.addWidget(QLabel("Equipment type"))
     type_group = QButtonGroup(dlg)
     drive_rb = QRadioButton("驱动")
     tape_rb = QRadioButton("卡带")
@@ -132,7 +132,7 @@ def choose_identify_image_options(self, path: Path, *, parent=None):
     tape_row = QHBoxLayout()
     tape_row.addWidget(QLabel("卡带套装"))
     set_combo = SearchableComboBox()
-    set_combo.addItem("自动识别", AUTO_CHOICE)
+    set_combo.addItem("Auto identify", AUTO_CHOICE)
     for set_name in self.all_set_names:
         set_combo.addItem(set_name, set_name)
     self._make_combo_searchable(set_combo)
@@ -140,7 +140,7 @@ def choose_identify_image_options(self, path: Path, *, parent=None):
     tape_row.addWidget(QLabel("主词条"))
     main_combo = SearchableComboBox()
     main_pool = self._get_tape_main_stats_pool()
-    main_combo.addItem("自动识别", AUTO_CHOICE)
+    main_combo.addItem("Auto identify", AUTO_CHOICE)
     for stat_name in main_pool:
         main_combo.addItem(stat_name, stat_name)
     self._make_combo_searchable(main_combo)
@@ -194,12 +194,12 @@ def confirm_identify_tape_main_stats(self, items, *, parent=None):
 
     main_pool = self._get_tape_main_stats_pool()
     dlg = QDialog(parent)
-    dlg.setWindowTitle("确认卡带主词条")
+    dlg.setWindowTitle("Confirm tape main stat")
     dlg.setMinimumSize(720, 420)
     dlg.setStyleSheet(current_style_sheet())
     layout = QVBoxLayout(dlg)
     layout.setSpacing(10)
-    hint = QLabel("请为每个识别到的卡带分别确认主词条；可直接输入中文或拼音搜索。")
+    hint = QLabel("Confirm the main stat for each identified tape separately; you can type Chinese or pinyin to search.")
     hint.setStyleSheet(themed_style("color:#8b949e;border:none"))
     hint.setWordWrap(True)
     layout.addWidget(hint)

@@ -96,10 +96,10 @@ class WarehouseFilterDrawer(QFrame):
         outer.setContentsMargins(18, 14, 18, 14)
         outer.setSpacing(10)
         header = QHBoxLayout()
-        title = QLabel("筛选")
+        title = QLabel("Filter")
         title.setStyleSheet(themed_style("font-size:20px;font-weight:700;color:#f0f6fc"))
         header.addWidget(title)
-        self.summary = QLabel("0 项条件")
+        self.summary = QLabel("0 conditions")
         self.summary.setObjectName("warehouseFilterSummary")
         self.summary.setStyleSheet(themed_style("color:#8b949e"))
         header.addWidget(self.summary)
@@ -108,7 +108,7 @@ class WarehouseFilterDrawer(QFrame):
         close_button.setObjectName("warehouseFilterClose")
         close_button.setText("×")
         close_button.setFixedSize(32, 32)
-        close_button.setToolTip("关闭且不应用本次修改")
+        close_button.setToolTip("Close without applying this change")
         close_button.clicked.connect(self.close_panel)
         header.addWidget(close_button)
         outer.addLayout(header)
@@ -140,11 +140,11 @@ class WarehouseFilterDrawer(QFrame):
         outer.addWidget(self.scroll, 1)
 
         footer = QHBoxLayout()
-        reset_button = QPushButton("重置")
+        reset_button = QPushButton("Reset")
         reset_button.setObjectName("warehouseFilterReset")
         reset_button.clicked.connect(self._reset_draft)
         footer.addWidget(reset_button, 1)
-        apply_button = QPushButton("确认")
+        apply_button = QPushButton("Confirm")
         apply_button.setObjectName("warehouseFilterApply")
         apply_button.setStyleSheet(
             themed_style(
@@ -258,7 +258,7 @@ class WarehouseFilterDrawer(QFrame):
             )
         else:
             grouped_shape_ids: set[str] = set()
-            for size, title in ((2, "II型驱动"), (3, "III型驱动"), (4, "IV型驱动")):
+            for size, title in ((2, "Type II drive"), (3, "III型驱动"), (4, "IV型驱动")):
                 options = tuple(
                     option
                     for option in self._catalog.item_types
@@ -278,14 +278,14 @@ class WarehouseFilterDrawer(QFrame):
                 if option.value not in grouped_shape_ids
             )
             self._add_section(
-                "其他驱动形状",
+                "Other drive shapes",
                 remaining,
                 "item_type_ids",
                 self._draft.item_type_ids,
                 visual=True,
             )
-        self._add_section("状态", self._catalog.statuses, "statuses", self._draft.statuses)
-        self._add_section("品质", self._catalog.qualities, "qualities", self._draft.qualities)
+        self._add_section("Status", self._catalog.statuses, "statuses", self._draft.statuses)
+        self._add_section("Quality", self._catalog.qualities, "qualities", self._draft.qualities)
         if self._page_kind == "core":
             self._add_section(
                 "主属性",
@@ -294,7 +294,7 @@ class WarehouseFilterDrawer(QFrame):
                 self._draft.main_property_ids,
             )
         self._add_section(
-            "副属性",
+            "Sub-attribute",
             self._catalog.sub_properties,
             "sub_property_ids",
             self._draft.sub_property_ids,
@@ -303,7 +303,7 @@ class WarehouseFilterDrawer(QFrame):
             WarehouseFilterOption(str(value), str(value), 0) for value in range(5)
         )
         self._add_section(
-            "至少符合的副属性词条数量",
+            "The sub-attribute stat count must be met",
             count_options,
             "min_sub_stat_matches",
             (

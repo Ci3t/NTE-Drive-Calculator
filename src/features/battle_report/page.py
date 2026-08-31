@@ -123,38 +123,38 @@ class BattleReportPage(QWidget):
         root.setSpacing(16)
 
         control_card, control_layout = _section(
-            "战报采集",
-            "使用 nte-core 实时统计队伍与技能伤害。采集期间会暂停背包同步，结束后自动恢复。",
+            "Battle-report capture",
+            "Uses nte-core to tally team and skill damage in real time. Sync pauses during capture and resumes automatically afterward.",
         )
         status_row = QHBoxLayout()
         self.status_badge = QLabel()
         self.status_badge.setAlignment(Qt.AlignCenter)
-        set_status_badge(self.status_badge, "未开始", "neutral")
-        self.status_detail = QLabel("尚未开始战报采集。")
+        set_status_badge(self.status_badge, "Not started", "neutral")
+        self.status_detail = QLabel("Battle-report capture has not started.")
         self.status_detail.setWordWrap(True)
         self.status_detail.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         status_row.addWidget(self.status_badge)
         status_row.addWidget(self.status_detail, 1)
         control_layout.addLayout(status_row)
         action_row = QHBoxLayout()
-        self.start_button = QPushButton("开始采集")
+        self.start_button = QPushButton("Start capture")
         self.start_button.setObjectName("btnPrimary")
         self.start_button.clicked.connect(self.start_requested)
-        self.stop_button = QPushButton("结束并生成战报")
+        self.stop_button = QPushButton("End and generate report")
         self.stop_button.setObjectName("btnDanger")
         self.stop_button.setEnabled(False)
         self.stop_button.clicked.connect(self.stop_requested)
-        self.save_result_button = QPushButton("保存伤害结果")
+        self.save_result_button = QPushButton("Save damage results")
         self.save_result_button.setEnabled(False)
         self.save_result_button.clicked.connect(self.save_result_requested)
-        self.history_button = QPushButton("读取历史战报")
+        self.history_button = QPushButton("Read history battle report")
         self.history_button.clicked.connect(self.history_requested)
-        self.overlay_toggle = QCheckBox("显示实时悬浮窗")
+        self.overlay_toggle = QCheckBox("Show the live floating window")
         self.overlay_toggle.setChecked(True)
         self.overlay_toggle.toggled.connect(self.overlay_visibility_changed)
-        self.passthrough_toggle = QCheckBox("鼠标穿透")
+        self.passthrough_toggle = QCheckBox("Mouse passthrough")
         self.passthrough_toggle.setChecked(True)
-        self.passthrough_toggle.setToolTip("关闭后可以拖动悬浮窗，开启后鼠标操作会落到游戏窗口。")
+        self.passthrough_toggle.setToolTip("With it off you can drag the floating window; with it on, mouse input lands in the game window.")
         self.passthrough_toggle.toggled.connect(self.overlay_passthrough_changed)
         action_row.addWidget(self.start_button)
         action_row.addWidget(self.stop_button)
@@ -171,10 +171,10 @@ class BattleReportPage(QWidget):
         metrics.setHorizontalSpacing(12)
         metrics.setVerticalSpacing(12)
         definitions = (
-            ("dps", "队伍 DPS", "扣除停表时间"),
-            ("damage", "总伤害", "当前统计范围"),
-            ("duration", "战斗时长", "秒"),
-            ("taken", "承受伤害", "全队"),
+            ("dps", "Team DPS", "扣除停表时间"),
+            ("damage", "Total damage", "当前统计范围"),
+            ("duration", "Combat duration", "秒"),
+            ("taken", "Damage taken", "全队"),
         )
         self.metric_labels: dict[str, QLabel] = {}
         for column, (key, title, subtitle) in enumerate(definitions):
@@ -184,11 +184,11 @@ class BattleReportPage(QWidget):
         root.addLayout(metrics)
 
         character_card, character_layout = _section(
-            "角色伤害贡献",
-            "范围切换只影响角色贡献和技能伤害明细；顶部汇总始终显示整场统计。",
+            "Character damage contribution",
+            "Switching range affects only character contribution and skill-detail; the top summary always shows the whole-battle totals.",
         )
         scope_row = QHBoxLayout()
-        scope_title = QLabel("明细范围")
+        scope_title = QLabel("Detail range")
         scope_title.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         scope_row.addWidget(scope_title)
         self.scope_button_group = QButtonGroup(self)
@@ -200,8 +200,8 @@ class BattleReportPage(QWidget):
             "border-color:#1f6feb;font-weight:600;}"
         )
         for mode, label in (
-            ("current", "跟随当前"),
-            ("first", "上半"),
+            ("current", "Follow current"),
+            ("first", "First half"),
             ("second", "下半"),
         ):
             button = QPushButton(label)
@@ -220,7 +220,7 @@ class BattleReportPage(QWidget):
         self.scope_buttons["second"].setEnabled(False)
         scope_row.addStretch()
         character_layout.addLayout(scope_row)
-        self.scope_label = QLabel("当前范围：等待战斗数据")
+        self.scope_label = QLabel("Current range: waiting for combat data")
         self.scope_label.setStyleSheet(
             themed_style("color:#58a6ff;font-size:12px;font-weight:600")
         )
@@ -229,7 +229,7 @@ class BattleReportPage(QWidget):
             (0.30, 0.10, 0.16, 0.15, 0.13, 0.16)
         )
         self.character_table.setHorizontalHeaderLabels(
-            ("角色", "命中", "伤害", "DPS", "队伍占比", "承伤")
+            ("Characters", "命中", "伤害", "DPS", "队伍占比", "承伤")
         )
         self.character_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.character_table.setSelectionMode(QTableWidget.NoSelection)
@@ -243,14 +243,14 @@ class BattleReportPage(QWidget):
         root.addWidget(character_card)
 
         skill_card, skill_layout = _section(
-            "技能伤害明细",
-            "按当前统计范围的累计伤害排序；技能分类来自 nte-core。",
+            "Skill damage detail",
+            "Sorted by cumulative damage in the current range; skill categories come from nte-core.",
         )
         self.skill_table = ProportionalTableWidget(
             (0.16, 0.34, 0.16, 0.09, 0.15, 0.10)
         )
         self.skill_table.setHorizontalHeaderLabels(
-            ("角色", "技能", "分类", "命中", "伤害", "占比")
+            ("Characters", "技能", "分类", "命中", "伤害", "占比")
         )
         self.skill_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.skill_table.setSelectionMode(QTableWidget.NoSelection)
@@ -264,8 +264,8 @@ class BattleReportPage(QWidget):
         root.addWidget(skill_card)
 
         composition_card, composition_layout = _section(
-            "角色伤害构成",
-            "按所选半场统计直伤、特殊伤害、具体环合及其他伤害；每张卡固定显示五行。",
+            "Character damage breakdown",
+            "By the selected half-field: direct damage, special damage, specific collapse and other damage; each card always shows five rows.",
         )
         self.damage_composition_panel = BattleDamageCompositionPanel(
             game_ui_asset_root=self._asset_catalog.asset_root
@@ -273,7 +273,7 @@ class BattleReportPage(QWidget):
         composition_layout.addWidget(self.damage_composition_panel)
         root.addWidget(composition_card)
 
-        self.quality_label = QLabel("数据质量：等待采集")
+        self.quality_label = QLabel("Data quality: waiting for capture")
         self.quality_label.setWordWrap(True)
         self.quality_label.setStyleSheet(themed_style("color:#6e7681;font-size:11px"))
         root.addWidget(self.quality_label)
@@ -281,12 +281,12 @@ class BattleReportPage(QWidget):
 
     def update_state(self, state: BattleCaptureState) -> None:
         tones = {
-            "starting": ("启动中", "active"),
-            "running": ("采集中", "success"),
+            "starting": ("Starting", "active"),
+            "running": ("Capturing\u2026", "success"),
             "stopping": ("正在结束", "warning"),
-            "stopped": ("已结束", "neutral"),
-            "history": ("历史战报", "neutral"),
-            "error": ("采集异常", "error"),
+            "stopped": ("Finished", "neutral"),
+            "history": ("Battle report history", "neutral"),
+            "error": ("Capture anomaly", "error"),
         }
         label, tone = tones.get(state.phase, (state.phase, "neutral"))
         set_status_badge(self.status_badge, label, tone)
@@ -299,7 +299,7 @@ class BattleReportPage(QWidget):
         self.history_button.setEnabled(not state.running)
         is_manual = state.retention_kind == "manual"
         self.save_result_button.setText(
-            "已手动保存" if is_manual else "保存伤害结果"
+            "Manually saved" if is_manual else "保存伤害结果"
         )
         self.save_result_button.setEnabled(
             not state.running
@@ -337,9 +337,9 @@ class BattleReportPage(QWidget):
         self.scope_buttons["current"].setChecked(True)
         self.scope_buttons["first"].setEnabled(False)
         self.scope_buttons["second"].setEnabled(False)
-        self.scope_label.setText("当前范围：等待战斗数据")
+        self.scope_label.setText("Current range: waiting for combat data")
         self.damage_composition_panel.clear()
-        self.quality_label.setText("数据质量：等待采集")
+        self.quality_label.setText("Data quality: waiting for capture")
 
     def _render_summary(self, summary: BattleSummary) -> None:
         self._latest_summary = summary
@@ -380,7 +380,7 @@ class BattleReportPage(QWidget):
     def _render_damage_details(self, summary: BattleSummary) -> None:
         if self._detail_scope == "first" and summary.abyss.first_half is not None:
             half = summary.abyss.first_half
-            scope_name = "上半"
+            scope_name = "First half"
         elif self._detail_scope == "second" and summary.abyss.second_half is not None:
             half = summary.abyss.second_half
             scope_name = "下半"
@@ -412,10 +412,10 @@ class BattleReportPage(QWidget):
     def _current_scope_name(summary: BattleSummary) -> str:
         active = (summary.abyss.active_half or "").lower()
         if "ascending" in active or "first" in active or "上" in active:
-            return "跟随当前 · 上半"
+            return "Follow current \u00b7 first half"
         if "descending" in active or "second" in active or "下" in active:
-            return "跟随当前 · 下半"
-        return "跟随当前"
+            return "Follow current \u00b7 second half"
+        return "Follow current"
 
     def _render_characters(
         self, characters: tuple[BattleCharacterSummary, ...]

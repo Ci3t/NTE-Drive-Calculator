@@ -44,7 +44,7 @@ def _scene_label(entry: BattleReportHistoryEntry) -> str:
     if entry.combat_context_kind != "abyss":
         return "未知场景"
     if entry.abyss_floor is None:
-        return "深渊"
+        return "Abyss"
     return f"深渊 · 第 {entry.abyss_floor} 层"
 
 
@@ -61,7 +61,7 @@ class BattleReportHistoryDialog(QDialog):
     ) -> None:
         super().__init__(parent)
         self._asset_catalog = GameUiAssetCatalog(game_ui_asset_root)
-        self.setWindowTitle("历史战报")
+        self.setWindowTitle("Battle report history")
         self.resize(1120, 650)
         self.setMinimumSize(920, 480)
         self._build()
@@ -71,18 +71,17 @@ class BattleReportHistoryDialog(QDialog):
         layout.setContentsMargins(18, 16, 18, 16)
         layout.setSpacing(12)
 
-        title = QLabel("历史战报")
+        title = QLabel("Battle report history")
         title.setStyleSheet(themed_style("font-size:18px;font-weight:700;color:#f0f6fc"))
         layout.addWidget(title)
         description = QLabel(
-            "当前账号最多保留 100 条，第 101 条淘汰最旧自动记录；"
-            "手动保存最多 50 条，第 51 条淘汰最旧手动记录。"
+            "The current account keeps up to 100 reports; the 101st drops the oldest auto-record; manual saves keep up to 50, dropping the oldest at the 51st."
         )
         description.setWordWrap(True)
         description.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
         layout.addWidget(description)
 
-        self.empty_label = QLabel("当前账号还没有已保存的战报。")
+        self.empty_label = QLabel("The current account has no saved battle reports.")
         self.empty_label.setAlignment(Qt.AlignCenter)
         self.empty_label.setStyleSheet(
             themed_style("color:#8b949e;font-size:13px;padding:28px")
@@ -91,7 +90,7 @@ class BattleReportHistoryDialog(QDialog):
 
         self.table = QTableWidget(0, 6, self)
         self.table.setHorizontalHeaderLabels(
-            ("角色", "保存时间", "场景", "伤害摘要", "状态", "操作")
+            ("Characters", "保存时间", "场景", "伤害摘要", "状态", "操作")
         )
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
@@ -145,7 +144,7 @@ class BattleReportHistoryDialog(QDialog):
         layout.setContentsMargins(6, 3, 6, 3)
         layout.setSpacing(3)
         if not entry.character_ids:
-            empty = QLabel("无角色数据")
+            empty = QLabel("No character data")
             empty.setStyleSheet(themed_style("color:#8b949e;font-size:11px"))
             layout.addWidget(empty)
         for character_id in entry.character_ids[:8]:
@@ -180,7 +179,7 @@ class BattleReportHistoryDialog(QDialog):
         widget = QWidget()
         layout = QHBoxLayout(widget)
         layout.setContentsMargins(5, 8, 5, 8)
-        badge = QLabel("手动保存" if entry.retention_kind == "manual" else "自动保存")
+        badge = QLabel("Manual save" if entry.retention_kind == "manual" else "自动保存")
         badge.setAlignment(Qt.AlignCenter)
         badge.setStyleSheet(
             themed_style(
@@ -202,7 +201,7 @@ class BattleReportHistoryDialog(QDialog):
         layout.setContentsMargins(4, 5, 4, 5)
         layout.setSpacing(5)
 
-        view = QPushButton("查看")
+        view = QPushButton("View")
         view.setObjectName("btnPrimary")
         view.clicked.connect(
             lambda _checked=False, record_id=entry.battle_record_id: (
@@ -210,7 +209,7 @@ class BattleReportHistoryDialog(QDialog):
             )
         )
         toggle = QPushButton(
-            "取消保存" if entry.retention_kind == "manual" else "保存"
+            "Cancel save" if entry.retention_kind == "manual" else "保存"
         )
         toggle.clicked.connect(
             lambda _checked=False, record_id=entry.battle_record_id,
@@ -219,7 +218,7 @@ class BattleReportHistoryDialog(QDialog):
                 retention,
             )
         )
-        delete = QPushButton("删除")
+        delete = QPushButton("Delete")
         delete.setObjectName("btnDanger")
         delete.clicked.connect(
             lambda _checked=False, record_id=entry.battle_record_id: (

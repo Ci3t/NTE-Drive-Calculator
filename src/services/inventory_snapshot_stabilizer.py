@@ -67,7 +67,7 @@ def _snapshot_parts(snapshot: Mapping[str, Any]) -> tuple[dict[str, Any], dict[s
     if message.get("method") == "event.inventory.snapshot":
         params = message.get("params")
         if not isinstance(params, Mapping):
-            raise ValueError("背包事件 params 必须是对象")
+            raise ValueError("The inventory event params must be an object.")
         return message, dict(params)
     return message, message
 
@@ -265,7 +265,7 @@ class InventorySnapshotStabilizer:
             return SnapshotOfferResult(
                 "ignored",
                 item_count=item_count,
-                reason="忽略重复或乱序的 generation/sequence",
+                reason="Ignore repeated or out-of-order generation/sequence",
             )
         if generation is not None and sequence is not None:
             self._last_generation = generation

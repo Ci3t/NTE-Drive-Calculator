@@ -158,12 +158,12 @@ class SqliteAllocationInventory:
 
         if snapshot_id is None:
             raise AllocationInventoryProjectionError(
-                "配装库存投影必须显式指定稳定背包快照"
+                "The loadout inventory projection must explicitly set the stable snapshot."
             )
         pinned_snapshot_id = int(snapshot_id)
         if pinned_snapshot_id is None:
             raise AllocationInventoryProjectionError(
-                "尚无稳定背包快照，请先在首页启动背包同步并进入游戏"
+                "No stable inventory snapshot yet; start inventory sync from the home page and enter the game first."
             )
         try:
             _summary, snapshot_items = self.user_dao.export_inventory_snapshot(

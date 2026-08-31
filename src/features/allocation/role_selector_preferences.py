@@ -107,7 +107,7 @@ class RoleSelectorPreferencesMixin:
         role_data = self.all_roles.get(name, {})
         current_set = self.custom_sets.get(name) or role_data.get("default_set", self.all_sets[0] if self.all_sets else "")
         default_weapon = self._default_weapon_for_role(name)
-        set_box = QGroupBox("角色配置")
+        set_box = QGroupBox("Character configuration")
         set_layout = QVBoxLayout(set_box)
         set_layout.setContentsMargins(8, 8, 8, 8)
         set_layout.setSpacing(5)
@@ -149,7 +149,7 @@ class RoleSelectorPreferencesMixin:
             self.tape_main_stats,
             selected_main_stats,
             "、",
-            empty_text="未选择",
+            empty_text="Not selected",
         )
         template_layout.addWidget(main_box)
 
@@ -164,7 +164,7 @@ class RoleSelectorPreferencesMixin:
             self.drive_sub_stats,
             selected_stats,
             " > ",
-            empty_text="未选择",
+            empty_text="Not selected",
         )
         stat_layout = stat_box.layout()
         selected_blacklist = [
@@ -178,20 +178,20 @@ class RoleSelectorPreferencesMixin:
                 self.drive_sub_stats,
                 selected_blacklist,
                 "、",
-                empty_text="未选择",
+                empty_text="Not selected",
             )
         )
         help_btn = QPushButton("?")
         help_btn.setObjectName("btnHelp")
         help_btn.setFixedSize(24, 24)
-        help_btn.clicked.connect(lambda: self._show_help("词条自选说明", STAT_PRIORITY_HELP))
+        help_btn.clicked.connect(lambda: self._show_help("Stat self-selection notes", STAT_PRIORITY_HELP))
 
         stat_option_row = QHBoxLayout()
         stat_option_row.setContentsMargins(0, 4, 0, 0)
         stat_option_row.setSpacing(16)
         stat_equal = QCheckBox("副词条优先级一致")
         stat_equal.setChecked(bool(current_stat_cfg.get("equal_priority", False)))
-        blacklist_zero_weight = QCheckBox("黑名单为零权重")
+        blacklist_zero_weight = QCheckBox("Blacklist = zero weight")
         blacklist_zero_weight.setChecked(
             bool(current_stat_cfg.get("blacklist_zero_weight", False))
         )
@@ -247,14 +247,14 @@ class RoleSelectorPreferencesMixin:
         effect_combo = QComboBox()
         effect_combo.addItem("四件套", FOUR_PIECE)
         effect_combo.addItem("二件套", TWO_PIECE)
-        effect_combo.addItem("无效果", NO_EFFECT)
+        effect_combo.addItem("No effect", NO_EFFECT)
         current_effect = normalize_set_effect_mode(self.set_effect_modes.get(name))
         effect_index = effect_combo.findData(current_effect)
         effect_combo.setCurrentIndex(effect_index if effect_index >= 0 else 0)
         effect_row.addWidget(effect_combo, 1)
         effect_help_btn = QPushButton("?")
         effect_help_btn.setObjectName("btnHelp")
-        effect_help_btn.clicked.connect(lambda: self._show_help("套装效果说明", SET_EFFECT_HELP))
+        effect_help_btn.clicked.connect(lambda: self._show_help("Set-effect notes", SET_EFFECT_HELP))
         effect_row.addWidget(effect_help_btn)
         effect_layout.addLayout(effect_row)
         crit_row = QHBoxLayout()
@@ -273,7 +273,7 @@ class RoleSelectorPreferencesMixin:
             )
         if current_cap is not None:
             crit_cap_edit.setText(f"{float(current_cap):g}")
-        crit_cap_edit.setPlaceholderText("留空不限制")
+        crit_cap_edit.setPlaceholderText("Leave blank for no limit")
 
         def apply_weapon_cap(text):
             raw = str(text or "").strip()
@@ -472,7 +472,7 @@ class RoleSelectorPreferencesMixin:
     def save_priority_config(self, show_message: bool = True):
         self._write_priority_config(self._priority_config_path())
         if show_message:
-            QMessageBox.information(self, "保存成功", "当前角色优先级方案已保存，可随时读取该方案。")
+            QMessageBox.information(self, "Saved", "当前角色优先级方案已保存，可随时读取该方案。")
 
     def save_temporary_priority_config(self):
         self._write_priority_config(temporary_priority_config_path(self._priority_config_path()))
@@ -589,7 +589,7 @@ class RoleSelectorPreferencesMixin:
                     self.set_effect_modes[role] = normalized
             self._render_grid(self.search.text())
         except Exception as exc:
-            QMessageBox.warning(self, "恢复优先级", f"读取优先级配置失败：{exc}")
+            QMessageBox.warning(self, "Restore priority", f"读取优先级配置失败：{exc}")
 
     def _load_custom_set_overrides(self, data: dict) -> dict[str, str]:
         if isinstance(data.get("custom_set_overrides"), dict):

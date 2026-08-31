@@ -169,7 +169,7 @@ class RewindShapeRecommendationService:
         if strategy not in {"balanced", "focused"}:
             raise ValueError(f"unknown rewind strategy: {strategy}")
         if not target_character_ids:
-            raise ValueError("请先选择培养角色，再生成推荐。")
+            raise ValueError("Choose training roles first, then generate recommendations.")
         target_label = _target_label(target_grade, target_custom_percent)
         role_names: dict[int, str] = {}
         with self._static_dao_factory(self._static_database_path) as static_dao:
@@ -256,7 +256,7 @@ class RewindShapeRecommendationService:
                     if primary_character_id is not None:
                         selected_ids.add(int(primary_character_id))
                 if strategy == "focused" and not selected_ids:
-                    raise ValueError("请先选择冲分角色，再生成少角冲分推荐。")
+                    raise ValueError("Choose push-score roles first, then generate the recommendation.")
 
                 # A saved plan is immutable with respect to its source snapshot.
                 # The current inventory can have changed after the plan was saved,
@@ -388,7 +388,7 @@ class RewindShapeRecommendationService:
             )
         benefit = sum(row.priority_score * row.quantity for row in recommendations)
         cost = sum(pricing_rule.cost_for_quantity(row.quantity) for row in recommendations)
-        labels = {"balanced": "全面均衡", "focused": "少角冲分"}
+        labels = {"balanced": "Balanced", "focused": "少角冲分"}
         plans = (RewindPlan(strategy, labels[strategy], recommendations, benefit, cost),) if recommendations else ()
         return RewindShapeAnalysis(
             snapshot_id=snapshot_id,

@@ -34,11 +34,11 @@ class MainWindowDataMixin:
         if not self._log_enabled:
             return
         c = theme_color("#8b949e")
-        if any(k in msg for k in ("ERROR", "error", "失败", "崩溃")):
+        if any(k in msg for k in ("ERROR", "error", "Failed", "崩溃")):
             c = "#f85149"
-        elif any(k in msg for k in ("WARNING", "warning", "警告")):
+        elif any(k in msg for k in ("WARNING", "warning", "Warning")):
             c = "#d2991d"
-        elif any(k in msg for k in ("SUCCESS", "完成", "完毕")):
+        elif any(k in msg for k in ("SUCCESS", "Done", "完毕")):
             c = "#3fb950"
         self.log_view.moveCursor(QTextCursor.End)
         self.log_view.setTextColor(QColor(c))
@@ -83,7 +83,7 @@ class MainWindowDataMixin:
                     toggle.blockSignals(False)
                 self._ui_preferences["log_enabled"] = False
                 self._save_ui_preferences()
-                QMessageBox.warning(self, "运行日志", "无法创建运行日志文件，请检查日志目录是否可写")
+                QMessageBox.warning(self, "Run log", "无法创建运行日志文件，请检查日志目录是否可写")
                 self._refresh_log_session_status()
                 return
             self._log_enabled = True
@@ -185,7 +185,7 @@ class MainWindowDataMixin:
                     return
         except Exception as exc:
             logger.debug(f"读取 SQLite 背包状态失败: {exc}")
-        self.status_lbl.setText("库存为空")
+        self.status_lbl.setText("Inventory is empty")
         self.status_lbl.setStyleSheet("color:#d2991d;font-size:12px")
 
     def _card(self, title):
@@ -239,11 +239,11 @@ class MainWindowDataMixin:
             account.account_data_root,
         )
         if plan.total_count == 0:
-            QMessageBox.information(self, "清理", "没有需要清理的文件。")
+            QMessageBox.information(self, "Clean", "没有需要清理的文件。")
             return
         if (
             QMessageBox.question(
-                self, "确认清理", plan.confirmation_text(), QMessageBox.Yes | QMessageBox.No, QMessageBox.No
+                self, "Confirm cleanup", plan.confirmation_text(), QMessageBox.Yes | QMessageBox.No, QMessageBox.No
             )
             == QMessageBox.Yes
         ):
@@ -251,8 +251,8 @@ class MainWindowDataMixin:
             self._refresh_ss()
             logger.success(f"已清理 {result.deleted} 个截图")
             if result.failed_files:
-                QMessageBox.warning(self, "清理完成", f"有 {len(result.failed_files)} 个文件删除失败，可能正在被占用。")
+                QMessageBox.warning(self, "Cleanup done", f"有 {len(result.failed_files)} 个文件删除失败，可能正在被占用。")
             if plan.baseline_missing:
                 QMessageBox.warning(
-                    self, "清理完成", "注意：丢失用于对比的截图，请重新全量扫描，或不要使用全自动增量扫描。"
+                    self, "Cleanup done", "注意：丢失用于对比的截图，请重新全量扫描，或不要使用全自动增量扫描。"
                 )

@@ -294,7 +294,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         self.ident_path_edit.clear()
         self.ident_manual_text.clear()
         self._clear_identify_results()
-        self.ident_summary.setText("等待输入装备数据")
+        self.ident_summary.setText("Waiting for equipment data input")
         self._refresh_identify_previews()
 
     def _clear_identify_results(self):
@@ -362,12 +362,12 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         log_event(
             "INFO",
             "identification.capture_started",
-            "开始连续截图鉴定",
+            "Start continuous-screenshot identification",
             self._identify_capture_operation_context,
         )
         QMessageBox.information(
             self._dialog_parent,
-            "截图鉴定",
+            "Screenshot identification",
             f"点击 OK 后请切回游戏。\n\n按 {hotkeys.capture} 连续截图，按 {hotkeys.finish} 完成并返回鉴定页。",
         )
         self._identify_capture_dir = dependencies.account_data_root / "identify_captures"
@@ -407,7 +407,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
             log_event(
                 "ERROR",
                 "identification.capture_failed",
-                "鉴定截图失败",
+                "Identification screenshot failed",
                 getattr(
                     self,
                     "_identify_capture_operation_context",
@@ -429,7 +429,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         log_event(
             "INFO",
             "identification.capture_succeeded",
-            "连续截图鉴定采集完成",
+            "Continuous-screenshot identification capture complete",
             getattr(
                 self,
                 "_identify_capture_operation_context",
@@ -467,8 +467,8 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         if not text:
             QMessageBox.information(
                 self._dialog_parent,
-                "粘贴",
-                "剪贴板中没有图片、路径或文本数据。",
+                "Paste",
+                "No image, path or text data in the clipboard.",
             )
             return
         maybe_paths = [
@@ -486,15 +486,15 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         if not paths:
             QMessageBox.warning(
                 self._dialog_parent,
-                "鉴定",
-                "请先选择或粘贴图片路径。",
+                "Identify",
+                "Please choose or paste an image path first.",
             )
             return
         missing = [str(path) for path in paths if not path.exists()]
         if missing:
             QMessageBox.warning(
                 self._dialog_parent,
-                "鉴定",
+                "Identify",
                 f"图片不存在：{missing[0]}",
             )
             return
@@ -548,14 +548,14 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
                 self,
                 "INFO",
                 "identification.succeeded",
-                "图片解析完成但未识别到装备",
+                "Image parsed but no equipment identified",
                 item_count=0,
                 result="no_items",
             )
             QMessageBox.warning(
                 self._dialog_parent,
-                "鉴定",
-                "未从图片中识别到可鉴定的驱动或卡带。",
+                "Identify",
+                "No identifiable drive or tape found in the image.",
             )
             return
         if not self._confirm_identify_tape_main_stats(items):
@@ -563,10 +563,10 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
                 self,
                 "WARNING",
                 "identification.cancelled",
-                "用户取消卡带主词条确认",
+                "User cancelled the tape-main-stat confirmation",
                 item_count=len(items),
             )
-            self.ident_summary.setText("已取消鉴定")
+            self.ident_summary.setText("Identification cancelled")
             return
         self._load_identify_item_to_form(items[0])
         self._start_identify_items(items)
@@ -627,13 +627,13 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
                 self,
                 "ERROR",
                 "identification.failed",
-                "手工鉴定输入无效",
+                "Invalid manual-input identification",
                 stage="manual_parse",
                 error=e,
             )
             QMessageBox.critical(
                 self._dialog_parent,
-                "鉴定",
+                "Identify",
                 f"装备数据无效：\n{e}",
             )
             return
@@ -643,7 +643,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         self._start_identify_items([item])
 
     def _start_identify_items(self, items):
-        self._set_identify_busy(True, "正在匹配角色图纸并评分...")
+        self._set_identify_busy(True, "Matching character blueprints and scoring\u2026")
         worker = WorkerThread(
             target=lambda: self._run_identify_items(items),
             parent=self,
@@ -690,7 +690,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
             self,
             "INFO",
             "identification.succeeded",
-            "单件鉴定完成",
+            "Single-item identify complete",
             item_count=len(pages),
             matched_role_count=sum(len(page.get("rows") or []) for page in pages if isinstance(page, dict)),
         )
@@ -722,7 +722,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
             self,
             "ERROR",
             "identification.failed",
-            "单件鉴定失败",
+            "Single-item identify failed",
             stage="background_worker",
             error=err,
         )
@@ -730,6 +730,6 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         _cleanup_pending_identify_clipboard_files(self)
         QMessageBox.critical(
             self._dialog_parent,
-            "鉴定失败",
+            "Identify failed",
             str(err),
         )

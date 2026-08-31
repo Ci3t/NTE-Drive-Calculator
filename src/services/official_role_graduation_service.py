@@ -200,7 +200,7 @@ def graduation_tooltip(detail: dict) -> str:
         {},
     )
     main: dict[str, Any] = next(iter(core.get("main_stats") or ()), {})
-    main_text = _stat_text(detail, main) if main else "未记录"
+    main_text = _stat_text(detail, main) if main else "Not recorded"
     aggregated_substats: dict[tuple[str, bool], dict] = {}
     for item in equipment:
         for stat in item.get("sub_stats") or ():

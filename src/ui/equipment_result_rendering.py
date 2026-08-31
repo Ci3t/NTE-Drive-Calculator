@@ -63,14 +63,14 @@ def _representative_drive_pixmap(
     quality_text = str(quality or "").casefold()
     if any(
         token in quality_text
-        for token in ("gold", "golden", "orange", "金", "橙")
+        for token in ("gold", "golden", "orange", "Gold", "橙")
     ):
         quality_key = "gold"
-    elif "purple" in quality_text or "紫" in quality_text:
+    elif "purple" in quality_text or "Purple" in quality_text:
         quality_key = "purple"
-    elif "blue" in quality_text or "蓝" in quality_text:
+    elif "blue" in quality_text or "Blue" in quality_text:
         quality_key = "blue"
-    elif "green" in quality_text or "绿" in quality_text:
+    elif "green" in quality_text or "Green" in quality_text:
         quality_key = "green"
     else:
         quality_key = quality_text or "gold"
@@ -92,7 +92,7 @@ def _render_results(self, plan):
         it = self.result_content_layout.takeAt(0)
         if it.widget():
             it.widget().deleteLater()
-    mode_labels = {"role_priority": "角色优先", "global_optimal": "全局最优", "update_mode": "增量更新"}
+    mode_labels = {"role_priority": "Character priority", "global_optimal": "全局最优", "update_mode": "增量更新"}
     mode_name = mode_labels.get(getattr(self, "_pending_strat", ""), "")
     plan_diffs = getattr(self, "allocation_plan_diff", {}) or {}
     if locked_roles:
@@ -148,7 +148,7 @@ def _render_results(self, plan):
         )
         role_hdr.addWidget(rnl)
         if role_diff.get(DIFF_CHANGED):
-            diff_btn = QPushButton("变动")
+            diff_btn = QPushButton("Change")
             diff_btn.setFixedSize(76, header_height)
             diff_btn.setStyleSheet(
                 themed_style(
@@ -172,7 +172,7 @@ def _render_results(self, plan):
         slb.setContentsMargins(4, 0, 4, 0)
         sv = QLabel(f"{total_score:.1f}")
         sv.setStyleSheet(f"font-size:14px;font-weight:800;color:{gc};border:none")
-        slb.addWidget(QLabel("评分"))
+        slb.addWidget(QLabel("Score"))
         slb.addWidget(sv)
         role_hdr.addWidget(sf)
         # Grade badge (separate)
@@ -183,7 +183,7 @@ def _render_results(self, plan):
         glb.setContentsMargins(4, 0, 4, 0)
         gv = QLabel(total_grade)
         gv.setStyleSheet(f"font-size:14px;font-weight:800;color:{gc};border:none")
-        glb.addWidget(QLabel("评级"))
+        glb.addWidget(QLabel("Rating"))
         glb.addWidget(gv)
         role_hdr.addWidget(gf)
         gl.addLayout(role_hdr)
@@ -197,7 +197,7 @@ def _render_results(self, plan):
         tape = p.get(PLAN_ASSIGNED_TAPE)
         drives = plan_drives(p)
         if board:
-            gl.addWidget(self._section_label("拼图图纸:"))
+            gl.addWidget(self._section_label("Puzzle blueprint:"))
             bp_row = QHBoxLayout()
             bp_row.setSpacing(18)
             bp_row.setAlignment(Qt.AlignLeft | Qt.AlignTop)

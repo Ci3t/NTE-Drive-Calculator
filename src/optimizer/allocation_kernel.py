@@ -334,7 +334,7 @@ class AllocationKernel:
 
         blueprints = list(request.blueprints_db.get(role) or ())
         if not blueprints:
-            return "角色没有可用图纸"
+            return "This character has no usable blueprint."
         available_shapes = Counter(
             str(item.shape_id)
             for item in request.inventory
@@ -366,7 +366,7 @@ class AllocationKernel:
                 return "同级组竞争后无剩余候选：所需形状驱动已被同级角色占用"
         if request.strategy == "global_optimal":
             if full_global_candidates:
-                return "扩展至完整背包候选后仍无法形成完整全队方案（角色间形状需求冲突）"
+                return "Even after expanding to full inventory candidates, no complete team plan could be formed (shape conflicts between characters)."
             return "当前候选范围无法形成完整全队方案"
         return "候选驱动未能同时满足图纸形状约束"
 

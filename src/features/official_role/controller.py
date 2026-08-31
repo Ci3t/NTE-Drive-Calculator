@@ -44,7 +44,7 @@ class OfficialRoleController:
             started_event="role.index_load_started",
             succeeded_event="role.index_load_succeeded",
             failed_event="role.index_load_failed",
-            message="加载角色索引",
+            message="Load character index",
         ) as span:
             roles = load_official_role_index(
                 self.dependencies.user_database_path
@@ -58,7 +58,7 @@ class OfficialRoleController:
             started_event="role.detail_load_started",
             succeeded_event="role.detail_load_succeeded",
             failed_event="role.detail_load_failed",
-            message="加载角色详情",
+            message="Load character detail",
             character_id=int(character_id),
         ):
             return load_official_role_detail(
@@ -76,7 +76,7 @@ class OfficialRoleController:
             started_event="role.profile_save_started",
             succeeded_event="role.profile_save_succeeded",
             failed_event="role.profile_save_failed",
-            message="保存角色养成配置",
+            message="Save character-development config",
             character_count=len(updates),
         ) as span:
             saved_count = self._profile_service.save_profiles(updates)
@@ -89,7 +89,7 @@ class OfficialRoleController:
             started_event="role.profile_reset_started",
             succeeded_event="role.profile_reset_succeeded",
             failed_event="role.profile_reset_failed",
-            message="重置当前角色养成配置",
+            message="Reset current character-development config",
             character_id=int(character_id),
         ):
             self._profile_service.reset_profile(character_id)
@@ -100,7 +100,7 @@ class OfficialRoleController:
             started_event="role.profiles_reset_started",
             succeeded_event="role.profiles_reset_succeeded",
             failed_event="role.profiles_reset_failed",
-            message="重置全部角色养成配置",
+            message="Reset all character-development config",
         ) as span:
             reset_count = self._profile_service.reset_all_profiles()
             span.annotate(reset_count=reset_count)
@@ -114,7 +114,7 @@ class OfficialRoleController:
         log_event(
             "DEBUG",
             "role.tab_order_saved",
-            "角色页签顺序已保存",
+            "Character-tab order saved",
             self._operation(),
             character_count=len(result),
         )
@@ -137,7 +137,7 @@ class OfficialRoleController:
             started_event="role.replacement_save_started",
             succeeded_event="role.replacement_save_succeeded",
             failed_event="role.replacement_save_failed",
-            message="保存角色替换优化结果",
+            message="Save the character replace-optimization result",
             character_id=character_id,
         ):
             save_official_role_replacement(
@@ -155,7 +155,7 @@ class OfficialRoleController:
         log_event(
             "INFO",
             "role.dirty_exit_decided",
-            "处理角色页面未保存修改",
+            "Handling unsaved changes on the character page",
             self._operation(),
             action=action,
             dirty_character_count=int(dirty_count),

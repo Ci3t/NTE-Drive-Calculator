@@ -62,7 +62,7 @@ class WarehouseResultCard(QWidget):
         if replacement_callback is not None:
             self.setCursor(QCursor(Qt.PointingHandCursor))
         tooltip = (
-            "点击卡片替换装备" if replacement_callback is not None else ""
+            "Click a card to replace equipment" if replacement_callback is not None else ""
         )
         if owner_name:
             tooltip += (
@@ -172,7 +172,7 @@ class WarehouseResultCard(QWidget):
             if max_level:
                 level += f" / {max_level}"
         else:
-            level = "等级未知"
+            level = "Grade unknown"
         WarehouseCardDelegate._text(
             painter,
             QRect(left + 52, top + 23, width - 52 - header_reserved, 16),
@@ -190,7 +190,7 @@ class WarehouseResultCard(QWidget):
             WarehouseCardDelegate._text(
                 painter,
                 QRect(left, content_top + 7, width, 18),
-                "暂无词条数据",
+                "No stat data yet",
                 theme_color("#6e7681"),
                 10,
             )

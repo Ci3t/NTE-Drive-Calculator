@@ -75,7 +75,7 @@ class LoadoutPlanDaoMixin(LoadoutPlanWriteDaoMixin):
 
         raw_role_name = str(role_name).strip()
         if not raw_role_name:
-            raise UserDataValidationError("角色名称不能为空")
+            raise UserDataValidationError("The character name can't be empty.")
         return next(
             (
                 plan_row["plan"]
@@ -136,7 +136,7 @@ class LoadoutPlanDaoMixin(LoadoutPlanWriteDaoMixin):
         if plan is None:
             return False
         if plan.get("allocation_locked") and self.is_current_loadout_slot_plan(raw_plan_id):
-            raise UserDataValidationError("锁定方案不能删除；请先解除锁定")
+            raise UserDataValidationError("Locked plans can't be deleted; unlock them first.")
         connection = self._db()
         now = _utc_now()
         try:
@@ -157,7 +157,7 @@ class LoadoutPlanDaoMixin(LoadoutPlanWriteDaoMixin):
             return detached.rowcount > 0
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法删除配装方案") from exc
+            raise UserDataError("Can't delete the loadout plan.") from exc
 
     def summary(self) -> dict[str, Any]:
         snapshot_count = self._one(

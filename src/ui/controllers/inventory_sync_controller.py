@@ -76,16 +76,16 @@ def _save_sync_settings(self):
         if was_running:
             self._stop_inventory_sync()
             self._start_inventory_sync()
-        QMessageBox.information(self,"同步设置","同步设置已保存。")
+        QMessageBox.information(self,"Sync settings","同步设置已保存。")
         return settings
     except Exception as exc:
-        QMessageBox.warning(self,"同步设置",f"保存失败：{exc}")
+        QMessageBox.warning(self,"Sync settings",f"保存失败：{exc}")
         return None
 
 def _prune_inventory_snapshots(self):
     current_worker = getattr(self, "_snapshot_prune_worker", None)
     if current_worker is not None and current_worker.isRunning():
-        QMessageBox.information(self, "快照维护", "历史快照正在清理，请等待当前任务完成。")
+        QMessageBox.information(self, "Snapshot maintenance", "历史快照正在清理，请等待当前任务完成。")
         return
     retain_recent = self._snapshot_retention_spin.value()
     message = (
@@ -96,7 +96,7 @@ def _prune_inventory_snapshots(self):
     )
     if QMessageBox.question(
         self,
-        "确认清理历史快照",
+        "Clear old snapshots?",
         message,
         QMessageBox.Yes | QMessageBox.No,
         QMessageBox.No,
@@ -127,7 +127,7 @@ def _on_inventory_snapshots_pruned(self, result):
     self._refresh_home()
     QMessageBox.information(
         self,
-        "快照维护完成",
+        "Snapshot maintenance complete",
         "已清理 "
         f"{result['deleted_snapshot_count']} 份历史快照，"
         f"当前保留 {result['total_after']} 份。\n\n"
@@ -138,7 +138,7 @@ def _on_inventory_snapshots_pruned(self, result):
 def _on_inventory_snapshot_prune_error(self, error):
     if hasattr(self, "_prune_snapshots_button"):
         self._prune_snapshots_button.setEnabled(True)
-    QMessageBox.warning(self, "快照维护", f"清理失败：{error}")
+    QMessageBox.warning(self, "Snapshot maintenance", f"清理失败：{error}")
 
 def _maybe_auto_start_inventory_sync(self):
     try:
@@ -162,8 +162,8 @@ def _stop_inventory_sync(self):
     self._inventory_sync_service=None
     if hasattr(self,"home_sync_badge"):
         from src.ui.dashboard_widgets import set_status_badge
-        set_status_badge(self.home_sync_badge,"已停止","neutral")
-        self.home_sync_detail.setText("后台背包同步已停止，数据库中的稳定快照仍可用于计算。")
+        set_status_badge(self.home_sync_badge,"Stopped","neutral")
+        self.home_sync_detail.setText("Background inventory sync stopped; the stable snapshot in the database is still usable for calculations.")
         self.home_start_sync_button.setEnabled(True)
         self.home_stop_sync_button.setEnabled(False)
 
@@ -181,8 +181,8 @@ def _on_inventory_sync_state(self,state):
         "saving":"active","listening":"success","error":"error","stopped":"neutral",
     }.get(state.phase,"neutral")
     label={
-        "starting":"启动中","waiting":"等待进入游戏","collecting":"接收中",
-        "saving":"保存中","listening":"后台监听","error":"同步异常","stopped":"已停止",
+        "starting":"Starting","waiting":"等待进入游戏","collecting":"接收中",
+        "saving":"Saving\u2026","listening":"后台监听","error":"同步异常","stopped":"已停止",
     }.get(state.phase,state.phase)
     set_status_badge(self.home_sync_badge,label,tone)
     detail=state.message

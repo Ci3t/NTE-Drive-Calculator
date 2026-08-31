@@ -44,8 +44,8 @@ def prepare_incremental_parse(owner, parse_scope):
     if result.baseline_missing:
         QMessageBox.warning(
             owner.dialog_parent,
-            "需要重新全量扫描",
-            "由于版本更新解析逻辑变动，需要重新进行全量扫描",
+            "A full rescan is needed",
+            "The parse logic changed with the version update; a full rescan is needed",
         )
         return None
     owner._pending_delete_after_parse = list(result.delete_after_parse)

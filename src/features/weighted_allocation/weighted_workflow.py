@@ -112,7 +112,7 @@ def start_weighted_allocation(window) -> None:
     try:
         snapshot_id, profile_id, version = _current_snapshot_and_profile(window)
     except Exception as exc:
-        QMessageBox.warning(window, "无法开始计算", str(exc))
+        QMessageBox.warning(window, "Cannot start the calculation", str(exc))
         return
     request = WeightedAllocationRequest(
         dependencies.user_database_path,
@@ -132,7 +132,7 @@ def start_weighted_allocation(window) -> None:
     log_event(
         "INFO",
         "allocation.requested",
-        "用户开始词条配装计算",
+        "User started the stat-loadout computation",
         request.operation_context,
         snapshot_id=snapshot_id,
         profile_id=profile_id,
@@ -141,7 +141,7 @@ def start_weighted_allocation(window) -> None:
     window.weighted_run_button.setEnabled(False)
     window._weighted_allocation_saved_preview = None
     _set_weighted_equipment_actions_enabled(window, False)
-    window.weighted_status_label.setText("正在计算…")
+    window.weighted_status_label.setText("Computing\u2026")
     worker = WorkerThread(target=lambda: run_weighted_allocation(request), parent=window)
     token = object()
     window._weighted_calculation_token = token
@@ -168,7 +168,7 @@ def _on_done(
         log_event(
             "WARNING",
             "allocation.result_discarded",
-            "计算结果属于旧请求或旧账号，已丢弃",
+            "The calculation result belongs to an old request or account; it was discarded",
             operation,
             result="discarded",
         )
@@ -193,7 +193,7 @@ def _on_error(window, token: object, error: str) -> None:
     window._weighted_allocation_worker = None
     window.weighted_run_button.setEnabled(True)
     window.weighted_status_label.setText(f"计算失败：{error}")
-    QMessageBox.critical(window, "计算失败", error)
+    QMessageBox.critical(window, "Calculation failed", error)
 
 
 def _prompt_weighted_save_slots(
@@ -221,12 +221,12 @@ def _prompt_weighted_save_slots(
             else:
                 labels = [
                     f"{slot['slot_name']}（#{slot['slot_id']}）"
-                    + (" · 已锁定" if (slot.get("current_plan") or {}).get("allocation_locked") else "")
+                    + (" \u00b7 Locked" if (slot.get("current_plan") or {}).get("allocation_locked") else "")
                     for slot in slots
                 ]
                 selected, accepted = QInputDialog.getItem(
                     window,
-                    "选择保存目标",
+                    "Choose a save target",
                     f"[{role_name}] 的计算方案保存到：",
                     labels,
                     0,
@@ -237,7 +237,7 @@ def _prompt_weighted_save_slots(
                 target_id = int(slots[labels.index(selected)]["slot_id"])
             target = user_dao.get_loadout_slot(target_id) or {}
             if (target.get("current_plan") or {}).get("allocation_locked"):
-                QMessageBox.warning(window, "保存方案", f"[{role_name}] 选择的槽位已锁定，不能覆盖。")
+                QMessageBox.warning(window, "Save plan", f"[{role_name}] 选择的槽位已锁定，不能覆盖。")
                 return None
             targets[character_id] = target_id
     return targets
@@ -247,7 +247,7 @@ def start_weighted_allocation_save(
     window,
     after_save: Callable[[], None] | None = None,
 ) -> None:
-    preview = _validated_weighted_preview(window, action_name="保存")
+    preview = _validated_weighted_preview(window, action_name="Save")
     if preview is None:
         return
     slot_ids_by_character = _prompt_weighted_save_slots(window, preview)
@@ -289,7 +289,7 @@ def _on_weighted_save_done(
     window._weighted_allocation_saved_preview = preview
     window.weighted_save_button.setEnabled(True)
     _set_weighted_equipment_actions_enabled(window, True)
-    window.weighted_status_label.setText("方案已保存。")
+    window.weighted_status_label.setText("The plan is saved.")
     if after_save is not None:
         after_save()
 
@@ -308,7 +308,7 @@ def _on_weighted_save_error(
         window,
         isinstance(preview, WeightedAllocationPreview) and bool(preview.result.unified.selected),
     )
-    QMessageBox.critical(window, "保存失败", error)
+    QMessageBox.critical(window, "Save failed", error)
 
 
 def _set_weighted_equipment_actions_enabled(window, enabled: bool) -> None:
@@ -329,7 +329,7 @@ def _configured_equipment_apply_method(window) -> str:
         settings = weighted_allocation_dependencies(window).account_settings.load("sync")
     method = str(settings.get("equipment_apply_method") or "").strip()
     if method not in {"nte_core", "gamepad"}:
-        raise RuntimeError("装配执行方式无效，请先在设置中重新保存。")
+        raise RuntimeError("The assembly-execution method is invalid; save it again in settings.")
     return method
 
 
@@ -342,7 +342,7 @@ def _perform_weighted_equipment_action(
     try:
         method = "gamepad" if mode == "automatic" else _configured_equipment_apply_method(window)
     except Exception as exc:
-        QMessageBox.warning(window, "无法装配", str(exc))
+        QMessageBox.warning(window, "Cannot assemble", str(exc))
         return
     if role_name is None:
         preview = getattr(window, "_weighted_allocation_preview", None)
@@ -367,7 +367,7 @@ def _request_weighted_equipment(
     mode: str,
     role_name: str | None = None,
 ) -> None:
-    preview = _validated_weighted_preview(window, action_name="装配")
+    preview = _validated_weighted_preview(window, action_name="Assemble")
     if preview is None:
         return
     action = lambda: _perform_weighted_equipment_action(
@@ -379,7 +379,7 @@ def _request_weighted_equipment(
 
 
 def _request_weighted_replacement(window, role_name: str, assignment, role) -> None:
-    preview = _validated_weighted_preview(window, action_name="替换")
+    preview = _validated_weighted_preview(window, action_name="Replace")
     if preview is None:
         return
     role_option = next(
@@ -391,7 +391,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         None,
     )
     if role_option is None:
-        QMessageBox.warning(window, "无法替换", "当前角色结果已变化，请重新计算。")
+        QMessageBox.warning(window, "Cannot replace", "当前角色结果已变化，请重新计算。")
         return
 
     same_role_uids = {item.uid for item in role_option.assignments if item.uid != assignment.uid}
@@ -438,8 +438,8 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
     if not compatible:
         QMessageBox.information(
             window,
-            "替换优化",
-            "当前计算临时候选池中没有可替换的同套装、同形状装备。",
+            "Replace & optimize",
+            "No same-set, same-shape equipment can be replaced in the current calculation's temporary pool.",
         )
         return
 
@@ -480,7 +480,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         None,
     )
     if current_item is None:
-        QMessageBox.warning(window, "无法替换", "当前装备不在计算临时候选池中。")
+        QMessageBox.warning(window, "Cannot replace", "当前装备不在计算临时候选池中。")
         return
 
     context_key = "_weighted_replacement"
@@ -492,7 +492,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         shared_database_path=preview.shared_database_path,
     )
     context = {
-        "title": "词条配装临时结果",
+        "title": "Stat-loadout temporary result",
         "items": tuple(projected_current_items),
         "calculation_items": tuple(projected_current_items),
         "available": True,
@@ -625,9 +625,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         title=f"{role_name} · 替换优化",
         role_name=role_name,
         summary=(
-            "候选已先加载该角色完整面板，并按最终权重的隐藏装备评分降序排列；"
-            "直伤边际收益仅用于展示比较。候选与持有者只来自当前词条配装临时结果，不读取活动配装库；"
-            "借用其他角色装备后会在其原槽位生成可继续替换的金色占位装备。"
+            "Candidates first load the character's full panel and sort by hidden-equipment score under the final weight, descending; the direct-damage marginal gain is only for display comparison. Candidates and owners come only from the current stat-loadout temporary result, not the active-loadout database; after borrowing another character's equipment a gold placeholder that can keep being replaced is generated in the original slot."
         ),
         current=current_card,
         candidates=choices[:30],
@@ -652,7 +650,7 @@ def _validated_weighted_preview(
         QMessageBox.information(window, f"无法{action_name}", "请先完成一次有效的配装计算。")
         return None
     if preview.user_database_path != weighted_allocation_dependencies(window).user_database_path:
-        QMessageBox.warning(window, "账号已切换", f"请在当前账号重新计算后再{action_name}。")
+        QMessageBox.warning(window, "Account switched", f"请在当前账号重新计算后再{action_name}。")
         return None
     return preview
 
@@ -677,7 +675,7 @@ def _on_weighted_replacement_done(
     selected: dict[str, Any],
 ) -> None:
     if getattr(window, "_weighted_allocation_preview", None) is not preview:
-        raise RuntimeError("当前计算结果已变化，请重新打开替换窗口。")
+        raise RuntimeError("The current calculation result has changed; reopen the replace window.")
     new_uid = (int(selected["_uid_slot"]), int(selected["_uid_serial"]))
     updated_preview = replace_weighted_allocation_assignment(
         preview,
@@ -711,4 +709,4 @@ def _on_weighted_replacement_done(
         restore_viewport_offset=restore_viewport_offset,
     )
     _set_weighted_equipment_actions_enabled(window, True)
-    window.weighted_status_label.setText("替换已保存为新的 SQLite 配装方案；重新计算会重新生成推荐方案。")
+    window.weighted_status_label.setText("Replace is saved as the new SQLite loadout plan; recompute regenerates the recommendation plan.")

@@ -371,7 +371,7 @@ class BulkEquipmentApplyService:
     ) -> tuple[list[dict], list[dict], int | None, dict | None]:
         snapshot_id = user_dao.current_inventory_snapshot_id()
         if snapshot_id is None:
-            raise RuntimeError("用户数据库中还没有稳定背包快照")
+            raise RuntimeError("The user database has no stable inventory snapshot yet.")
         prepared: list[dict] = []
         identity_requests: list[dict] = []
         preflight_errors: list[dict] = []
@@ -491,7 +491,7 @@ class BulkEquipmentApplyService:
                 {
                     "applied": [],
                     "identity_requests": identity_requests,
-                    "preflight_errors": [{"role_name": "全角色方案", "error": str(exc)}],
+                    "preflight_errors": [{"role_name": "All-roles plan", "error": str(exc)}],
                 },
             )
         job_id = user_dao.create_equipment_apply_job(
@@ -531,7 +531,7 @@ class BulkEquipmentApplyService:
         if not targets:
             raise RuntimeError("当前主角实例与手动选择结果不匹配")
         if override is not None and int(override["character_id"]) != int(targets[0]["character_id"]):
-            raise RuntimeError("手动选择的角色实例与当前主角装配目标不匹配")
+            raise RuntimeError("The manually chosen character instance doesn't match the current main-character assembly target.")
         return targets
 
     @staticmethod
@@ -557,7 +557,7 @@ class BulkEquipmentApplyService:
                 stable_snapshot_id=snapshot_id,
             )
         except Exception as exc:
-            return [{"role_name": "全角色方案", "error": str(exc)}]
+            return [{"role_name": "All-roles plan", "error": str(exc)}]
         return []
 
     def _execute_prepared(
@@ -697,7 +697,7 @@ class BulkEquipmentApplyService:
                     exc,
                 )
         if result is None:
-            raise last_error or RuntimeError("主角装配未返回结果")
+            raise last_error or RuntimeError("Main-character assembly returned no result")
         return result, character_id
 
     def _postcheck_and_repair(

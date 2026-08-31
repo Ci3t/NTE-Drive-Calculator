@@ -98,7 +98,7 @@ def _replacement_assignments(plan, old_uid, replacement):
             replaced = True
         assignments.append(assignment)
     if not replaced:
-        raise ValueError("当前装备已变化，请刷新配装页面后重试。")
+        raise ValueError("The current equipment has changed; refresh the loadout page and try again.")
     return assignments
 
 
@@ -183,9 +183,9 @@ def _sqlite_replacement_candidates(
     with UserDataDao(database_path) as user_dao, StaticGameDataDao() as static_dao:
         plan = user_dao.get_loadout_plan(plan_id) if plan_id is not None else user_dao.get_active_loadout_plan_for_role(role_name)
         if plan is None:
-            raise ValueError("未找到该角色的已保存方案")
+            raise ValueError("No saved plan found for this character")
         if plan.get("allocation_locked"):
-            raise ValueError("锁定方案不能进行替换优化；请先解除锁定")
+            raise ValueError("Locked plans cannot be replaced & optimized; unlock it first")
         snapshot_id = int(plan["source_snapshot_id"])
         rows = user_dao.list_inventory_items(snapshot_id)
         suit_names = {
@@ -195,7 +195,7 @@ def _sqlite_replacement_candidates(
         items_by_key = {(int(item["_uid_serial"]), int(item["_uid_slot"])): item for item in displays}
         current = next((item for item in displays if str(item.get(EQUIP_UID)) == str(old_uid)), None)
         if current is None:
-            raise ValueError("当前装备不在该方案绑定的背包快照中")
+            raise ValueError("The current equipment is not in the snapshot bound to this plan")
         expected_kind = "module" if item_kind == "drive" else "core"
         assigned = {
             (int(assignment["uid_serial"]), int(assignment["uid_slot"]))
@@ -285,7 +285,7 @@ def _open_official_saved_plan_optimizer(
     if not isinstance(plan, dict):
         return False
     if plan.get("allocation_locked"):
-        QMessageBox.information(window, "替换优化", "当前方案已锁定，请先在配装页解除锁定。")
+        QMessageBox.information(window, "Replace & optimize", "当前方案已锁定，请先在配装页解除锁定。")
         return True
     character_id = plan.get("character_id")
     if character_id is None:
@@ -420,9 +420,9 @@ def _optimize_saved_equipment(
                 ):
                     return
             except Exception as exc:
-                QMessageBox.warning(self, "优化替换", f"无法读取官方角色详情：{exc}")
+                QMessageBox.warning(self, "Optimize replacement", f"无法读取官方角色详情：{exc}")
                 return
-            QMessageBox.warning(self, "优化替换", "当前方案无法在官方角色详情中定位，请重新计算并保存后重试。")
+            QMessageBox.warning(self, "Optimize replacement", "当前方案无法在官方角色详情中定位，请重新计算并保存后重试。")
             return
         # Custom roles intentionally have no official detail or damage model.
         # Their replacement flow ranks only by their current account weights.
@@ -433,7 +433,7 @@ def _optimize_saved_equipment(
             database_path, role_name, item_kind, uid, plan_id=plan_id
         )
     except Exception as exc:
-        QMessageBox.warning(self, "优化替换", str(exc))
+        QMessageBox.warning(self, "Optimize replacement", str(exc))
         return
     if exclude_used_by_others:
         candidates = [candidate for candidate in candidates if not candidate.get("_used_by")]
@@ -485,7 +485,7 @@ def _optimize_saved_equipment(
         reverse=True,
     )[:30]
     if not ranked:
-        QMessageBox.information(self, "优化替换", "当前快照中没有可替换的同类装备。")
+        QMessageBox.information(self, "Optimize replacement", "当前快照中没有可替换的同类装备。")
         return
 
     # Keep the same current-item / candidate-list layout used by the 角色功能 page.
@@ -507,7 +507,7 @@ def _optimize_saved_equipment(
     )
     layout.addWidget(role_header)
     summary_text = (
-        "自建角色仅按当前词条与卡带主属性权重评分排序"
+        "Custom characters are scored and sorted only by the current stat and tape-main-stat weights"
         if is_custom_role
         else (
         f"当前直伤收益：{current_margin:+.2f}%（候选按直伤收益排序）"
@@ -522,7 +522,7 @@ def _optimize_saved_equipment(
     summary.setWordWrap(True)
     summary.setStyleSheet(themed_style("color:#8b949e"))
     layout.addWidget(summary)
-    current_group = QGroupBox("当前驱动" if item_kind == "drive" else f"当前{core_term}")
+    current_group = QGroupBox("Current drive" if item_kind == "drive" else f"当前{core_term}")
     current_layout = QVBoxLayout(current_group)
     current_layout.addWidget(
         presentation.equipment_card(
@@ -624,14 +624,14 @@ def _optimize_saved_equipment(
                                 **save_kwargs,
                             )
             except Exception as exc:
-                QMessageBox.warning(dialog, "替换失败", str(exc))
+                QMessageBox.warning(dialog, "Replace failed", str(exc))
                 return
             dialog.accept()
             self._saved_equipment_cache_valid = False
             self._refresh_equip(restore_role_name=role_name)
             if callable(after_replace):
                 after_replace(selected, selected_score, current_score)
-            QMessageBox.information(self, "优化替换", "已保存为新的配装方案。")
+            QMessageBox.information(self, "Optimize replacement", "已保存为新的配装方案。")
 
         candidate_card = QWidget()
         candidate_layout = QVBoxLayout(candidate_card)
@@ -661,7 +661,7 @@ def _optimize_saved_equipment(
                 is_duplicate_drive=item_kind == "drive" and bool(candidate.get("is_duplicate_drive")),
                 main_weights=main_weights,
                 replacement_callback=apply_replacement,
-                replacement_text="替换",
+                replacement_text="Replace",
                 card_variant="inventory",
                 item_icon_path=_replacement_item_icon(asset_catalog, item_kind, candidate),
                 main_value=candidate.get("main_value"),
@@ -681,7 +681,7 @@ def _optimize_saved_equipment(
     scroll.setWidget(content)
     candidates_layout.addWidget(scroll)
     layout.addWidget(candidates_group, 1)
-    close = QPushButton("关闭")
+    close = QPushButton("Close")
     close.clicked.connect(dialog.accept)
     layout.addWidget(close)
     dialog.exec()

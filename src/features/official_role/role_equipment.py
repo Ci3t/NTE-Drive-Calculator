@@ -203,7 +203,7 @@ def _build_equipment_cards_group(
                 "、".join(
                     _attribute_name(detail, property_id)
                     for property_id in context.get("core_main_property_ids") or ()
-                ) or "未提供"
+                ) or "Not provided"
             )
         ))
 
@@ -242,10 +242,10 @@ def _build_equipment_cards_group(
                 Qt.AlignLeft | Qt.AlignTop,
             )
         if not theory_items:
-            grid.addWidget(QLabel("官方方案未提供卡带或驱动。"), 0, 0)
+            grid.addWidget(QLabel("The official plan provides no tape or drive."), 0, 0)
     else:
         if not items:
-            grid.addWidget(QLabel("暂无卡带或驱动。"), 0, 0)
+            grid.addWidget(QLabel("No tape or drive yet."), 0, 0)
         for index, item in enumerate(items):
             display_item = calculation_by_uid.get(
                 (int(item.get("uid_slot") or 0), int(item.get("uid_serial") or 0)),
@@ -282,7 +282,7 @@ def _build_equipment_cards_group(
 def _aggregate_equipment_stats(detail: dict, context_key: str) -> list[tuple[str, str]]:
     if context_key == "theory":
         return [
-            (_attribute_name(detail, property_id), "目标词条")
+            (_attribute_name(detail, property_id), "Target stat")
             for property_id in detail["equipment_contexts"]["theory"].get("property_ids") or ()
         ]
     property_percent = {
@@ -315,7 +315,7 @@ def _aggregate_equipment_stats(detail: dict, context_key: str) -> list[tuple[str
 
 
 def _build_drive_summary_group(window, detail: dict, editor: dict) -> QGroupBox:
-    group = QGroupBox("空幕加成")
+    group = QGroupBox("Hollow bonus")
     group.setObjectName("officialRoleDriveGroup")
     layout = QVBoxLayout(group)
     layout.setSpacing(8)
@@ -332,12 +332,12 @@ def _build_drive_summary_group(window, detail: dict, editor: dict) -> QGroupBox:
     context_combo.setCurrentIndex(context_index if context_index >= 0 else 0)
     # Eleven Chinese characters plus combo padding keeps it compact.
     context_combo.setFixedWidth(
-        context_combo.fontMetrics().horizontalAdvance("已保存配装方案选择器")
-        + context_combo.fontMetrics().horizontalAdvance("中")
+        context_combo.fontMetrics().horizontalAdvance("Saved-loadout-plan selector")
+        + context_combo.fontMetrics().horizontalAdvance("In")
         + 24
     )
     top.addWidget(context_combo)
-    margin_label = QLabel("直伤收益: --")
+    margin_label = QLabel("Direct-damage gain: --")
     margin_label.setStyleSheet("color:#ffaa00;font-weight:bold;font-size:13px;")
     top.addWidget(margin_label)
     layout.addLayout(top)
@@ -357,12 +357,12 @@ def _build_drive_summary_group(window, detail: dict, editor: dict) -> QGroupBox:
         if gain:
             margin_label.setText(f"直伤收益: {gain['gain_percent']:+.2f}%")
         else:
-            margin_label.setText("直伤收益: --")
+            margin_label.setText("Direct-damage gain: --")
         rows = _aggregate_equipment_stats(calculation_detail, context_key)
         if not rows:
-            summary_layout.addWidget(QLabel("（暂无驱动/空幕，请先同步背包或保存配装方案）"))
+            summary_layout.addWidget(QLabel("(no drive/hollow yet; sync the backpack or save a loadout plan first)"))
         else:
-            info_group = QGroupBox("汇总属性（实时计算）")
+            info_group = QGroupBox("Summary attributes (real-time computation)")
             info_group.setStyleSheet(themed_style("QGroupBox{border:1px solid #30363d;border-radius:5px;padding:8px}"))
             info_layout = QVBoxLayout(info_group)
             for name, value in rows:

@@ -97,9 +97,9 @@ class LoadoutSlotSelectionService:
 
         raw_slot_ids = tuple(int(slot_id) for slot_id in slot_ids)
         if not raw_slot_ids:
-            raise UserDataValidationError("至少选择一个配装槽位")
+            raise UserDataValidationError("Choose at least one loadout slot")
         if len(set(raw_slot_ids)) != len(raw_slot_ids):
-            raise UserDataValidationError("装配目标中包含重复的配装槽位")
+            raise UserDataValidationError("The assembly target contains a repeated loadout slot.")
 
         selections: list[ResolvedLoadoutSlotSelection] = []
         character_slots: dict[int, ResolvedLoadoutSlotSelection] = {}

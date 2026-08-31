@@ -142,7 +142,7 @@ class FullVisualScanParseWorkerThread(QThread):
         self._post_actions_ready_event.clear()
         self.post_actions_ready.emit()
         if not self._post_actions_ready_event.wait(timeout=5.0):
-            logger.warning("等待扫描后管理前台切换确认超时，将继续执行状态同步。")
+            logger.warning("Waited for the post-scan manager foreground switch to confirm; continuing with state sync.")
         time.sleep(2.0)
 
     def run(self):
@@ -210,7 +210,7 @@ class FullVisualScanParseWorkerThread(QThread):
                 self.processing_done.emit(stats)
                 return
             if int(stats.get("total_count", 0) or 0) != int(self.total_drives):
-                raise RuntimeError("全量扫描未完整结束，流水线解析结果未写入库存。")
+                raise RuntimeError("The full scan did not finish; the pipeline parse was not written to inventory.")
             stats["vision_items"] = [item.model_dump() for item in processor.inventory]
             stats["capture_driver"] = self.capture_driver
             if self.capture_driver == "mouse":

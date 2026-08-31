@@ -20,7 +20,7 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     def profile(self) -> dict[str, Any]:
         profile = self._one("SELECT * FROM database_profile WHERE singleton_id = 1")
         if profile is None:
-            raise UserDataError("用户数据库缺少账号信息")
+            raise UserDataError("The user database is missing account information.")
         profile.pop("singleton_id", None)
         return profile
 
@@ -118,7 +118,7 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
         if any(not item_key for item_key in normalized_keys):
             raise UserDataValidationError("item_key 不能为空")
         if len(set(normalized_keys)) != len(normalized_keys):
-            raise UserDataValidationError("界面项目顺序不能包含重复项")
+            raise UserDataValidationError("The UI item order can't contain duplicates.")
         connection = self._db()
         now = _utc_now()
         try:
@@ -147,7 +147,7 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     def get_sync_settings(self) -> dict[str, Any]:
         settings = self._one("SELECT * FROM sync_settings WHERE singleton_id = 1")
         if settings is None:
-            raise UserDataError("用户数据库缺少同步设置")
+            raise UserDataError("The user database is missing sync settings.")
         settings.pop("singleton_id", None)
         settings["raw_capture_enabled"] = bool(settings["raw_capture_enabled"])
         settings["auto_start_inventory_sync"] = bool(settings["auto_start_inventory_sync"])

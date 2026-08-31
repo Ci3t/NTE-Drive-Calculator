@@ -85,7 +85,7 @@ class VisionWorkerThread(QThread):
             image_files.sort()
             total = len(image_files)
             if total == 0:
-                self.error.emit("截图文件夹为空，没有需要处理的图片。")
+                self.error.emit("The screenshot folder is empty; nothing to process.")
                 return
 
             added_paths = []
@@ -163,7 +163,7 @@ class VisionWorkerThread(QThread):
                 avg_ms=(parse_ms / total) if total else 0.0,
             )
             if self._cancel_requested:
-                logger.info("VisionWorkerThread: 解析已取消")
+                logger.info("VisionWorkerThread: parse cancelled")
                 del processor
                 self.canceled.emit(processed_count)
                 return
@@ -181,7 +181,7 @@ class VisionWorkerThread(QThread):
                 failed=len(failed_paths),
                 pending=len(pending_manual_items),
             )
-            logger.info("VisionWorkerThread: 即将发射 processing_done 信号")
+            logger.info("VisionWorkerThread: about to fire the processing_done signal")
             self.processing_done.emit(
                 {
                     "added_paths": added_paths,

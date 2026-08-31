@@ -42,7 +42,7 @@ class AllocationFilterSettingsDialog(QDialog):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
-        self.setWindowTitle("分配设置")
+        self.setWindowTitle("Allocation Settings")
         self.resize(QSize(340, 205))
         self.setMinimumWidth(320)
         current = initial or AllocationFilterSettings()
@@ -50,7 +50,7 @@ class AllocationFilterSettingsDialog(QDialog):
         root = QVBoxLayout(self)
         root.setContentsMargins(12, 12, 12, 12)
         root.setSpacing(8)
-        module = QGroupBox("筛选设置")
+        module = QGroupBox("Filter settings")
         module.setObjectName("allocationFilterModule")
         module_layout = QVBoxLayout(module)
         module_layout.setContentsMargins(8, 8, 8, 8)
@@ -59,12 +59,12 @@ class AllocationFilterSettingsDialog(QDialog):
         module_help = QPushButton("?", module)
         module_help.setObjectName("allocationFilterHelp")
         module_help.setFixedSize(20, 20)
-        module_help.setToolTip("查看筛选设置说明")
+        module_help.setToolTip("View filter-settings help")
         module_help.clicked.connect(
             lambda _checked=False, parent=module_help: show_help(
                 parent,
-                "筛选设置说明",
-                "对已选类型：仅已选品质会进入角色管理筛选，其他品质会被过滤；未选类型按默认规则处理。",
+                "Filter settings",
+                "For the selected type: only the selected grades enter the character-management filter; other grades are filtered out; unselected types follow the default rule.",
             )
         )
         module_help.move(
@@ -75,13 +75,13 @@ class AllocationFilterSettingsDialog(QDialog):
 
         self.type_buttons = self._selection_row(
             module_layout,
-            "分配类型",
+            "Allocation type",
             (("卡带", "tape"), ("驱动", "drive")),
             current.item_types,
         )
         self.quality_buttons = self._selection_row(
             module_layout,
-            "分配品质",
+            "Allocation grade",
             (("蓝色", "Blue"), ("紫色", "Purple"), ("金色", "Gold")),
             current.qualities,
         )
@@ -137,6 +137,6 @@ class AllocationFilterSettingsDialog(QDialog):
         try:
             self.settings()
         except AllocationFilterValidationError as exc:
-            QMessageBox.warning(self, "分配设置无效", str(exc))
+            QMessageBox.warning(self, "Invalid allocation settings", str(exc))
             return
         self.accept()

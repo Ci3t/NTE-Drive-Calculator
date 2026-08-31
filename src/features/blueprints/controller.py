@@ -25,7 +25,7 @@ class BlueprintController:
             started_event="blueprint.generate_started",
             succeeded_event="blueprint.generate_succeeded",
             failed_event="blueprint.generate_failed",
-            message="生成角色图纸",
+            message="Generate character blueprint",
         ) as span:
             with (
                 StaticGameDataDao(self.dependencies.static_database_path) as static_dao,
@@ -51,7 +51,7 @@ class BlueprintController:
             log_event(
                 "WARNING",
                 "blueprint.stale_result_discarded",
-                "丢弃账号切换前的角色图纸结果",
+                "Discard the character blueprint results captured before the account switch.",
                 self.operation_context,
                 current_account_id=current.account_id,
                 current_context_generation=current.generation,

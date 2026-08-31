@@ -166,7 +166,7 @@ class BattleDamageComposition:
 
 EMPTY_BATTLE_CAPTURE_STATE = BattleCaptureState(
     phase="stopped",
-    message="尚未开始战报采集。",
+    message="Battle-report capture has not started.",
     running=False,
 )
 

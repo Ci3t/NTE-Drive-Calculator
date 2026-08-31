@@ -48,7 +48,7 @@ class RolePriorityGroupStrategyMixin:
                 valid_group.append(role)
                 role_blueprints.append(blueprints)
         if not valid_group:
-            return {role: {"valid": False, "reason": "角色没有可用图纸"} for role in group}
+            return {role: {"valid": False, "reason": "This character has no usable blueprint."} for role in group}
 
         best_allocation: AllocationResult = {}
         best_key: tuple = (-1, -1, float("-inf"), float("-inf"))
@@ -78,7 +78,7 @@ class RolePriorityGroupStrategyMixin:
 
         for role in group:
             best_allocation.setdefault(
-                role, {"valid": False, "reason": "角色没有可用图纸"},
+                role, {"valid": False, "reason": "This character has no usable blueprint."},
             )
         return best_allocation
 
@@ -357,7 +357,7 @@ class RolePriorityGroupStrategyMixin:
         for role, plan in result.items():
             if not plan.get("blueprint"):
                 plan["valid"] = False
-                plan["reason"] = "角色没有可用图纸"
+                plan["reason"] = "This character has no usable blueprint."
                 continue
             items = [
                 plan.get("assigned_tape"),
@@ -616,7 +616,7 @@ class RolePriorityGroupStrategyMixin:
                 crit_priority_modes: StatPriorityConfigMap = None,
                 priority_groups: list[list[str]] | None = None,
                 crit_rate_caps: Dict[str, float] | None = None) -> AllocationResult:
-        logger.info("启动分配模式: 角色优先")
+        logger.info("Starting allocation: role priority")
 
         drives_pool = list(candidate_pool.get("drives", []))
         tapes_pool = candidate_pool.get("tapes", {})
@@ -768,7 +768,7 @@ class RolePriorityGroupStrategyMixin:
                 drives_pool = [d for d in drives_pool if d.uid not in used_uids]
             else:
                 assigned_tapes[role_name] = None
-                reason = next(iter(dict.fromkeys(failure_reasons)), "没有可用图纸或无法凑齐图纸所需形状")
+                reason = next(iter(dict.fromkeys(failure_reasons)), "No blueprint available, or the blueprint's required shapes can't be assembled.")
                 final_allocation[role_name] = {"valid": False, "reason": reason}
 
         return final_allocation

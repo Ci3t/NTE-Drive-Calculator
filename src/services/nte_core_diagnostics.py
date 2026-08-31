@@ -137,7 +137,7 @@ def _format_capture_summary(detected: Mapping[str, Any]) -> list[str]:
         lines.extend(
             [
                 "核心枚举错误详情：协议未提供（核心仅返回零设备）。",
-                "逐网卡过滤原因：协议未提供。",
+                "Filtering by NIC: the protocol didn't provide it.",
             ]
         )
     return lines
@@ -172,10 +172,10 @@ def _format_next_step(detected: Mapping[str, Any], support: Mapping[str, Any]) -
         if detected.get("recommended_device") is None:
             return [
                 "",
-                "下一步",
+                "Next Step",
                 "未获得自动推荐；在“背包同步 > 抓取网卡”选择其中一项并保存后重试。",
             ]
-        return ["", "下一步", "抓包环境已满足枚举条件；若同步仍失败，请提交同步阶段错误。"]
+        return ["", "Next Step", "抓包环境已满足枚举条件；若同步仍失败，请提交同步阶段错误。"]
 
     installation = support.get("npcap_installation")
     service = support.get("driver_service")
@@ -193,13 +193,13 @@ def _format_next_step(detected: Mapping[str, Any], support: Mapping[str, Any]) -
             "Windows 已有 Npcap/网卡线索，但核心枚举为 0：检查 VPN、加速器、虚拟网卡和终端防护的网络过滤驱动；"
             "提交本报告及 NPFInstall.log。"
         )
-    return ["", "下一步", action]
+    return ["", "Next Step", action]
 
 
 def _format_core_error(result: Mapping[str, Any]) -> list[str]:
     lines = [
         "",
-        "核心调用失败",
+        "Core call failed.",
         f"错误类别：{result.get('error_type', '未知')}",
         f"错误码：{result.get('domain_code') or result.get('rpc_code') or '未提供'}",
         f"信息：{result.get('error', '未知')}",
@@ -222,7 +222,7 @@ def _service_text(service: Mapping[str, Any]) -> str:
         return "查询失败：" + str(service.get("error", "未提供原因"))
     details = service.get("details")
     if not isinstance(details, Mapping):
-        return "查询返回无效结果"
+        return "The query returned an invalid result."
     return f"{_service_state(service)}（启动方式 {details.get('StartMode', '未知')}）"
 
 
@@ -259,15 +259,15 @@ def _library_text(libraries: list[Any]) -> str:
 
 def _yes_no_unknown(value: object) -> str:
     if value is True:
-        return "已检测到"
+        return "Detected"
     if value is False:
-        return "未检测到"
-    return "核心未提供"
+        return "Not found"
+    return "The core wasn't provided."
 
 
 def _format_compact_value(value: object) -> str:
     if value is None:
-        return "无"
+        return "None"
     if isinstance(value, str):
         return value
     return json.dumps(value, ensure_ascii=False, separators=(",", ":"))

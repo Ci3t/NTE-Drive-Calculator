@@ -168,20 +168,20 @@ def _build_margin_group(
     detail: dict,
     editor: dict,
 ) -> QGroupBox:
-    group = QGroupBox("边际收益（按每单位收益排序）")
+    group = QGroupBox("Marginal gain (sorted by gain per unit)")
     group.setObjectName("officialRoleMarginalGroup")
     layout = QVBoxLayout(group)
     state = {"margins": None, "initialized": False}
     header = QHBoxLayout()
-    graduation_label = QLabel("直伤毕业率 : --")
+    graduation_label = QLabel("Direct-damage completion rate: --")
     graduation_label.setObjectName("officialRoleGraduationRate")
     graduation_label.setStyleSheet("font-weight:bold;color:#ffaa00;font-size:14px;")
     graduation_label.setToolTip(_graduation_tooltip(detail))
     header.addWidget(graduation_label)
-    damage_label = QLabel("直伤评分 : --")
+    damage_label = QLabel("Direct-damage score: --")
     damage_label.setObjectName("officialRoleDamageScore")
     damage_label.setStyleSheet("font-weight:bold;color:#ffaa00;font-size:14px;")
-    damage_label.setToolTip("使用当前官方角色指针和所选装备上下文计算。")
+    damage_label.setToolTip("Computed with the current official character pointer and the selected equipment context.")
     header.addWidget(damage_label)
     header.addStretch()
     layout.addLayout(header)
@@ -216,18 +216,18 @@ def _build_margin_group(
         damage = float((margins or {}).get("damage") or 0.0)
         graduation_label.setText(
             f"直伤毕业率 : {damage / graduation_benchmark * 100:.1f}%"
-            if damage > 0 and graduation_benchmark else "直伤毕业率 : --"
+            if damage > 0 and graduation_benchmark else "Direct-damage completion rate: --"
         )
         damage_label.setText(f"直伤评分 : {damage:.2f}" if margins else "直伤评分 : --")
         if not margins:
-            note = QLabel("当前角色状态尚无可计算的官方直伤技能或装备上下文。")
+            note = QLabel("The current character state has no computable official direct-damage skill or equipment context.")
             note.setWordWrap(True)
             table_layout.addWidget(note)
             state["initialized"] = True
             return
         table = QTableWidget(len(margins["rows"]), 4)
         table.setObjectName("officialRoleMarginalTable")
-        table.setHorizontalHeaderLabels(["参数", "当前值", "1单位", "每单位提升"])
+        table.setHorizontalHeaderLabels(["Parameters", "当前值", "1单位", "每单位提升"])
         table.setEditTriggers(QTableWidget.NoEditTriggers)
         table.setSelectionBehavior(QTableWidget.SelectRows)
         table.verticalHeader().setVisible(False)
@@ -274,13 +274,13 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     context_label.setWordWrap(True)
     layout.addWidget(context_label)
 
-    bonus_title = QLabel("已有加成项目")
+    bonus_title = QLabel("Existing bonus items")
     bonus_title.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(bonus_title)
     bonuses = list(breakdown["bonuses"])
     bonus_table = QTableWidget(len(bonuses), 3)
     bonus_table.setObjectName("officialRoleDamageBonusTable")
-    bonus_table.setHorizontalHeaderLabels(["来源", "项目", "数值"])
+    bonus_table.setHorizontalHeaderLabels(["Source", "项目", "数值"])
     bonus_table.setEditTriggers(QTableWidget.NoEditTriggers)
     bonus_table.setSelectionBehavior(QTableWidget.SelectRows)
     bonus_table.verticalHeader().setVisible(False)
@@ -301,7 +301,7 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     )
     layout.addWidget(bonus_table)
 
-    factor_title = QLabel("直伤乘区明细")
+    factor_title = QLabel("Direct-damage multiplier detail")
     factor_title.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(factor_title)
     factors = list(breakdown["factors"])
@@ -340,7 +340,7 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
 
 
 def _build_damage_formula_group(detail: dict, editor: dict) -> QGroupBox:
-    group = QGroupBox("直伤公式详情")
+    group = QGroupBox("Direct-damage formula detail")
     group.setObjectName("officialRoleDamageFormulaGroup")
     layout = QVBoxLayout(group)
     layout.setSpacing(8)

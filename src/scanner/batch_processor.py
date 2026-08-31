@@ -72,7 +72,7 @@ class BatchProcessor:
         os.makedirs(self.archive_dir, exist_ok=True)
 
         logger.info("=" * 60)
-        logger.info("离线批处理管线启动")
+        logger.info("Offline batch pipeline started")
         logger.info("=" * 60)
 
         self.shape_recognizer = ShapeRecognizer(
@@ -103,7 +103,7 @@ class BatchProcessor:
         total_files = len(image_files)
 
         if total_files == 0:
-            logger.info("收件箱为空，没有新的截图需要处理。")
+            logger.info("Inbox is empty; no new screenshots to process.")
             return
 
         logger.info(f"\n发现 {total_files} 张未处理截图，开始解析...\n")

@@ -48,5 +48,5 @@ def weighted_allocation_dependencies(
 
     context = getattr(window, "app_context", None)
     if not isinstance(context, AppContext):
-        raise RuntimeError("词条配装缺少 AppContext 依赖")
+        raise RuntimeError("Stat-loadout is missing the AppContext dependency")
     return WeightedAllocationDependencies.from_context(context)

@@ -352,7 +352,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
             raise UserDataValidationError(f"优化偏好档案已存在：{profile_name}") from exc
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法创建优化偏好档案") from exc
+            raise UserDataError("Can't create the optimization preference profile.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -380,7 +380,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
                 (raw_profile_id,),
             ).fetchone()
             if profile is None:
-                raise UserDataValidationError("优化偏好档案不存在或已停用")
+                raise UserDataValidationError("The optimization preference profile doesn't exist or is disabled.")
             profile_version_id = self._insert_optimization_profile_version(
                 connection, raw_profile_id, strategy, normalized_characters
             )
@@ -391,7 +391,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法保存优化偏好版本") from exc
+            raise UserDataError("Cannot save the optimization preference version.") from exc
         except BaseException:
             connection.rollback()
             raise

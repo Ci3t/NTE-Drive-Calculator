@@ -182,7 +182,7 @@ def _load_sqlite_equipment_display_states(
                 "_loadout_slot_id": int(slot["slot_id"]),
                 "_loadout_slot_key": str(slot["slot_key"]),
                 "_loadout_slot_name": str(slot["slot_name"]),
-                "_display_name": role_name if slot["slot_name"] == "主力" else str(slot["slot_name"]),
+                "_display_name": role_name if slot["slot_name"] == "Main" else str(slot["slot_name"]),
             }
         for state_key, (slot, plan) in plans.items():
             display = _sqlite_plan_display_state(
@@ -201,7 +201,7 @@ def _load_sqlite_equipment_display_states(
             display["_loadout_slot_id"] = int(slot["slot_id"])
             display["_loadout_slot_key"] = str(slot["slot_key"])
             display["_loadout_slot_name"] = str(slot["slot_name"])
-            display["_display_name"] = role_name if slot["slot_name"] == "主力" else str(slot["slot_name"])
+            display["_display_name"] = role_name if slot["slot_name"] == "Main" else str(slot["slot_name"])
             display["_sqlite_snapshot_source"] = snapshot_sources.get(
                 int(plan["source_snapshot_id"]),
                 "",
@@ -235,7 +235,7 @@ def _load_game_equipment_display_states(
                 static_database_path=static_database_path,
             )
         except Exception:
-            logger.warning("游戏配装加载计算配装对比数据失败，本次仅展示游戏配装")
+            logger.warning("Failed to load the loadout-comparison data for the in-game loadout; only the in-game loadout is shown this time")
             saved_states = {}
     else:
         saved_states = dict(saved_states)

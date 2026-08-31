@@ -66,10 +66,10 @@ class MainWindowThemeMixin:
 
     def _prompt_restart_for_theme_change(self):
         box = QMessageBox(self)
-        box.setWindowTitle("重启生效")
-        box.setText("切换主题需要重启应用，是否现在重启并应用？")
-        ok_button = box.addButton("好的", QMessageBox.AcceptRole)
-        box.addButton("取消", QMessageBox.RejectRole)
+        box.setWindowTitle("Restart applied")
+        box.setText("Switching the theme requires restarting the app. Restart and apply now?")
+        ok_button = box.addButton("OK", QMessageBox.AcceptRole)
+        box.addButton("Cancel", QMessageBox.RejectRole)
         box.setDefaultButton(ok_button)
         box.exec()
         return box.clickedButton() is ok_button
@@ -93,10 +93,10 @@ class MainWindowThemeMixin:
                 1,
             )
             if result <= 32:
-                QMessageBox.warning(self, "重启失败", "未能以管理员方式重启应用，主题设置已取消。")
+                QMessageBox.warning(self, "Restart failed", "未能以管理员方式重启应用，主题设置已取消。")
                 return False
             QApplication.quit()
             return True
-        QMessageBox.warning(self, "重启失败", "当前系统不支持自动管理员重启，主题设置已取消。")
+        QMessageBox.warning(self, "Restart failed", "当前系统不支持自动管理员重启，主题设置已取消。")
         return False
 

@@ -48,7 +48,7 @@ class CustomCharacterDaoMixin:
                 "SELECT 1 FROM custom_character WHERE character_id = ?",
                 (int(character_id),),
             ).fetchone() is None:
-                raise UserDataValidationError("自建角色不存在")
+                raise UserDataValidationError("The custom character doesn't exist.")
             now = _utc_now()
             connection.execute(
                 """INSERT INTO custom_character_calculation_setting(
@@ -66,7 +66,7 @@ class CustomCharacterDaoMixin:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("保存自建角色默认套装失败") from exc
+            raise UserDataError("Failed to save the custom role's default set.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -114,7 +114,7 @@ class CustomCharacterDaoMixin:
             if connection.execute(
                 "SELECT 1 FROM custom_character WHERE character_id = ?", (int(character_id),)
             ).fetchone() is None:
-                raise UserDataValidationError("自建角色不存在")
+                raise UserDataValidationError("The custom character doesn't exist.")
             now = _utc_now()
             connection.execute(
                 """INSERT INTO custom_character_shape_bonus(
@@ -134,7 +134,7 @@ class CustomCharacterDaoMixin:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("保存自建角色额外形状失败") from exc
+            raise UserDataError("Failed to save the custom role's extra shape.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -143,7 +143,7 @@ class CustomCharacterDaoMixin:
         enabled = [row for row in cells if bool(row.get("is_enabled"))]
         coordinates = {(int(row["row"]), int(row["column"])) for row in cells}
         if len(cells) != 25 or len(coordinates) != 25 or len(enabled) != 20:
-            raise UserDataValidationError("自定义底盘必须包含 25 个格位，其中恰好启用 20 格")
+            raise UserDataValidationError("The custom chassis must include 25 slots, with exactly 20 enabled.")
         connection = self._db()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -161,7 +161,7 @@ class CustomCharacterDaoMixin:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法保存自建角色底盘") from exc
+            raise UserDataError("Cannot save the custom role's chassis.") from exc
 
     def create_custom_character(
         self, name_zh: str, *, game_name: str | None = None,
@@ -169,7 +169,7 @@ class CustomCharacterDaoMixin:
         name = str(name_zh or "").strip()
         alias = str(game_name or name).strip()
         if not name or len(name) > 40 or not alias or len(alias) > 40:
-            raise UserDataValidationError("角色名称和游戏内名称须为 1 至 40 个字符")
+            raise UserDataValidationError("The character name and in-game name must be 1 to 40 characters.")
         connection = self._db()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -199,7 +199,7 @@ class CustomCharacterDaoMixin:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法创建自建角色") from exc
+            raise UserDataError("Can't create the custom character.") from exc
         except BaseException:
             connection.rollback()
             raise
@@ -220,7 +220,7 @@ class CustomCharacterDaoMixin:
                 "SELECT 1 FROM custom_character WHERE character_id = ?",
                 (raw_character_id,),
             ).fetchone() is None:
-                raise UserDataValidationError("自建角色不存在")
+                raise UserDataValidationError("The custom character doesn't exist.")
             job_reference = connection.execute(
                 """SELECT 1 FROM equipment_apply_job_item AS item
                    JOIN loadout_plan AS plan ON plan.plan_id = item.plan_id
@@ -260,7 +260,7 @@ class CustomCharacterDaoMixin:
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("删除自建角色失败") from exc
+            raise UserDataError("Failed to delete the custom character.") from exc
         except BaseException:
             connection.rollback()
             raise

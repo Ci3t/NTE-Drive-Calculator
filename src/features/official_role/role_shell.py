@@ -98,7 +98,7 @@ def _save_profiles(window, *, show_message: bool = True) -> bool:
     dirty_ids = list(getattr(window, "_official_role_dirty_ids", set()))
     if not dirty_ids:
         if show_message:
-            QMessageBox.information(window, "保存", "当前没有需要保存的角色修改。")
+            QMessageBox.information(window, "Save", "当前没有需要保存的角色修改。")
         return True
     try:
         updates = []
@@ -109,7 +109,7 @@ def _save_profiles(window, *, show_message: bool = True) -> bool:
             detail = editor["detail"]
             growth = _selected_growth(editor)
             if growth is None:
-                raise ValueError("角色等级不在官方成长数据范围内")
+                raise ValueError("The character level is outside the official growth-data range")
             fork_id = _selected_combo_data(editor["fork"])
             updates.append(
                 OfficialRoleProfileUpdate(
@@ -127,12 +127,12 @@ def _save_profiles(window, *, show_message: bool = True) -> bool:
             )
         _role_controller(window).save_profiles(updates)
     except Exception as exc:
-        QMessageBox.warning(window, "保存失败", str(exc))
+        QMessageBox.warning(window, "Save failed", str(exc))
         return False
     window._official_role_dirty_ids.clear()
     window._my_role_dirty = False
     if show_message:
-        QMessageBox.information(window, "保存", "角色养成指针已保存到当前账号数据库。")
+        QMessageBox.information(window, "Save", "角色养成指针已保存到当前账号数据库。")
     _refresh_my_role(window)
     return True
 
@@ -165,7 +165,7 @@ def _reset_current_role(window) -> None:
     character_id = int(tabs.tabBar().tabData(tabs.currentIndex()))
     answer = QMessageBox.question(
         window,
-        "重置当前角色",
+        "Reset current character",
         "将当前角色的等级、觉醒、技能和弧盘恢复为公共模板。\n额外形状与账号基础权重不会重置，是否继续？",
         QMessageBox.Yes | QMessageBox.Cancel,
         QMessageBox.Cancel,
@@ -175,16 +175,16 @@ def _reset_current_role(window) -> None:
     try:
         _role_controller(window).reset_profile(character_id)
     except Exception as exc:
-        QMessageBox.warning(window, "重置失败", str(exc))
+        QMessageBox.warning(window, "Reset failed", str(exc))
         return
     _reload_current_role_tab(window, character_id)
-    QMessageBox.information(window, "已重置", "当前角色与弧盘已恢复为公共模板。")
+    QMessageBox.information(window, "Reset", "当前角色与弧盘已恢复为公共模板。")
 
 
 def _reset_all_roles(window) -> None:
     answer = QMessageBox.question(
         window,
-        "重置全部角色",
+        "Reset all characters",
         "将当前账号所有角色的等级、觉醒、技能和弧盘恢复为公共模板。\n额外形状与账号基础权重不会重置，是否继续？",
         QMessageBox.Yes | QMessageBox.Cancel,
         QMessageBox.Cancel,
@@ -194,12 +194,12 @@ def _reset_all_roles(window) -> None:
     try:
         count = _role_controller(window).reset_all_profiles()
     except Exception as exc:
-        QMessageBox.warning(window, "重置失败", str(exc))
+        QMessageBox.warning(window, "Reset failed", str(exc))
         return
     window._official_role_dirty_ids.clear()
     window._my_role_dirty = False
     _refresh_my_role(window)
-    QMessageBox.information(window, "已重置", f"已将 {count} 个角色与弧盘恢复为公共模板。")
+    QMessageBox.information(window, "Reset", f"已将 {count} 个角色与弧盘恢复为公共模板。")
 
 
 def _page_my_role(window) -> QWidget:
@@ -221,25 +221,25 @@ def _page_my_role(window) -> QWidget:
     header = QHBoxLayout()
     search = QLineEdit()
     search.setObjectName("officialRoleSearch")
-    search.setPlaceholderText("搜索角色（支持拼音）...")
+    search.setPlaceholderText("Search characters (supports pinyin)\u2026")
     search.setClearButtonEnabled(True)
     header.addWidget(search, 1)
-    reset_current = QPushButton("重置当前")
+    reset_current = QPushButton("Reset current")
     reset_current.setObjectName("btnDanger")
-    reset_current.setToolTip("将当前角色和弧盘恢复为公共模板；保留额外形状与基础权重")
+    reset_current.setToolTip("Restore the current character and arc plate to the public template; keep the extra shape and base weight")
     reset_current.clicked.connect(lambda: _reset_current_role(window))
-    reset_all = QPushButton("重置所有")
+    reset_all = QPushButton("Reset all")
     reset_all.setObjectName("btnDanger")
-    reset_all.setToolTip("将本账号所有角色和弧盘恢复为公共模板；保留额外形状与基础权重")
+    reset_all.setToolTip("Restore all this account's characters and arc plates to the public template; keep the extra shape and base weight")
     reset_all.clicked.connect(lambda: _reset_all_roles(window))
-    save = QPushButton("保存")
+    save = QPushButton("Save")
     save.setObjectName("btnPrimary")
     save.clicked.connect(lambda: _save_profiles(window))
-    blueprint = QPushButton("角色图纸")
-    blueprint.setToolTip("查看角色套装形状与可用图纸方案")
+    blueprint = QPushButton("Character blueprint")
+    blueprint.setToolTip("View the character's set shape and available blueprint plans")
     blueprint.clicked.connect(lambda: window._go("blueprint"))
-    base_weights = QPushButton("基础权重")
-    base_weights.setToolTip("编辑当前账号角色基础权重，以及全部账号共享的额外形状覆盖")
+    base_weights = QPushButton("Base weight")
+    base_weights.setToolTip("Edit this account's character base weight, plus the extra-shape override shared by all accounts")
     base_weights.clicked.connect(lambda: window._go("config"))
     header.addWidget(blueprint)
     header.addWidget(base_weights)
@@ -275,7 +275,7 @@ def _refresh_my_role(window, *, restore_scroll_value: int | None = None) -> None
     window._official_role_editors = {}
     roles = _role_controller(window).load_index()
     if not roles:
-        layout.addWidget(QLabel("暂无官方角色数据。"))
+        layout.addWidget(QLabel("No official character data yet."))
         return
 
     search = getattr(window, "official_role_search", None)
@@ -301,7 +301,7 @@ def _refresh_my_role(window, *, restore_scroll_value: int | None = None) -> None
         ),
         on_error=lambda exc: QMessageBox.warning(
             window,
-            "保存角色顺序失败",
+            "Failed to save the character order",
             str(exc),
         ),
     )
@@ -351,8 +351,8 @@ def confirm_pending_my_role_changes(window) -> bool:
         return True
     answer = QMessageBox.question(
         window,
-        "未保存角色状态",
-        "角色养成指针有未保存修改，是否先保存？",
+        "Unsaved character state",
+        "The character-development pointer has unsaved changes; save them first?",
         QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel,
         QMessageBox.Save,
     )

@@ -132,9 +132,9 @@ def _load_weighted_persistence(window, database_path: Path) -> None:
         persistence = replace(persistence, restore_request=None)
     if persistence.restore_request is None:
         if weights_changed:
-            window.weighted_status_label.setText("账号词条权重已更新；已保留角色与卡带选择，请重新计算。")
+            window.weighted_status_label.setText("The account stat weights are updated; the character and tape selections are kept; recompute.")
         elif persistence.profile_version is None:
-            window.weighted_status_label.setText("请选择角色并设置优先级。")
+            window.weighted_status_label.setText("Select a character and set the priority.")
         else:
             window.weighted_status_label.setText(
                 f"已自动读取卡带偏好（v{persistence.profile_version}）；未找到与该版本完整对应的已保存方案。"
@@ -253,7 +253,7 @@ def _mark_weighted_preferences_dirty(window) -> None:
         window.weighted_save_button.setEnabled(False)
     _set_weighted_equipment_actions_enabled(window, False)
     if hasattr(window, "weighted_status_label"):
-        window.weighted_status_label.setText("配置已修改，请重新计算。")
+        window.weighted_status_label.setText("The config was modified; recompute.")
 
 
 def _effective_core_main_property_id(
@@ -357,10 +357,10 @@ def _build_single_select_row(selector: RoleSelector, title: str, choices: list[s
     combo = SearchableComboBox()
     selector._fill_search_combo(combo, choices)
     row.addWidget(combo, 1)
-    add_button = QPushButton("添加")
+    add_button = QPushButton("Add New")
     add_button.setObjectName("btnAction")
     add_button.setFixedWidth(60)
-    clear_button = QPushButton("清空")
+    clear_button = QPushButton("Clear")
     clear_button.setObjectName("btnDanger")
     clear_button.setFixedWidth(74)
     row.addWidget(add_button)
@@ -368,7 +368,7 @@ def _build_single_select_row(selector: RoleSelector, title: str, choices: list[s
     summary = selector._make_selected_summary_label()
 
     def refresh_summary() -> None:
-        text = selected[0] if selected else "未选择"
+        text = selected[0] if selected else "Not selected"
         summary.setText(text)
         summary.setToolTip(text)
 
@@ -465,7 +465,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
             list(substat_by_label),
             selected_substats,
             " > ",
-            empty_text="未选择",
+            empty_text="Not selected",
         )
     )
     stats_layout.addWidget(
@@ -474,7 +474,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
             list(substat_by_label),
             selected_blacklist,
             "、",
-            empty_text="未选择",
+            empty_text="Not selected",
         )
     )
     stat_options = QHBoxLayout()
@@ -482,7 +482,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     stat_options.setSpacing(12)
     equal_priority = QCheckBox("副词条优先级一致")
     equal_priority.setChecked(bool(current.get("equal_priority", False)))
-    blacklist_zero_weight = QCheckBox("黑名单为零权重")
+    blacklist_zero_weight = QCheckBox("Blacklist = zero weight")
     blacklist_zero_weight.setChecked(
         bool(current.get("blacklist_zero_weight", False))
     )
@@ -505,7 +505,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     stat_help.setObjectName("btnHelp")
     stat_help.setFixedSize(24, 24)
     stat_help.clicked.connect(
-        lambda: selector._show_help("词条筛选与优先级说明", WEIGHTED_STAT_FILTER_HELP)
+        lambda: selector._show_help("Stat-filter and priority notes", WEIGHTED_STAT_FILTER_HELP)
     )
     stat_options.addWidget(equal_priority)
     stat_options.addWidget(ignore_grade_limit)
@@ -521,10 +521,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     )
     stats_layout.addLayout(stat_options)
     priority_tip = QLabel(
-        "副词条黑名单默认最先从驱动候选池硬过滤，不淘汰卡带；开启“黑名单为零权重”后改为在驱动 Top-K 评分中按 0 分计算；"
-        "套装与卡带主词条随后硬过滤；"
-        "副词条自选先使用连续前缀的最深候选池，"
-        "组合无解时逐层放宽，最后回到完整候选池。"
+        "\u00b7 The drive sub-stat blacklist hard-filters first from the drive candidate pool without removing tapes; after enabling \u201cblacklist \u2192 zero weight\u201d it counts 0 in the drive Top-K score; sets and tapes' main stats hard-filter next; sub-stat self-selection uses the deepest matching-prefix pool first, then relaxes layer by layer back to the full pool."
     )
     priority_tip.setWordWrap(True)
     stats_layout.addWidget(priority_tip)
@@ -537,7 +534,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     effect_combo = QComboBox()
     effect_combo.addItem("四件套", FOUR_PIECE)
     effect_combo.addItem("二件套", TWO_PIECE)
-    effect_combo.addItem("无效果", NO_EFFECT)
+    effect_combo.addItem("No effect", NO_EFFECT)
     current_effect = normalize_set_effect_mode(
         str(current.get("suit_requirement_mode") or FOUR_PIECE)
     )
@@ -548,7 +545,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     effect_help.setObjectName("btnHelp")
     effect_help.setFixedSize(24, 24)
     effect_help.clicked.connect(
-        lambda: selector._show_help("套装效果说明", WEIGHTED_SET_EFFECT_HELP)
+        lambda: selector._show_help("Set-effect notes", WEIGHTED_SET_EFFECT_HELP)
     )
     effect_row.addWidget(effect_help)
     other_layout.addLayout(effect_row)
@@ -619,14 +616,14 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
 def _current_snapshot_and_profile(window) -> tuple[int, int, int]:
     rows = _selection_rows(window)
     if not rows:
-        raise ValueError("请先选择至少一个角色。")
+        raise ValueError("Please select at least one character first.")
     with UserDataDao(weighted_allocation_dependencies(window).user_database_path) as dao:
         snapshots = [row for row in dao.list_inventory_snapshots() if row.get("complete")]
         snapshot = next((row for row in snapshots if row.get("is_current")), None)
         if snapshot is None and snapshots:
             snapshot = max(snapshots, key=lambda row: int(row["snapshot_id"]))
         if snapshot is None:
-            raise ValueError("没有可用的完整背包快照，请先完成背包同步。")
+            raise ValueError("No usable complete backpack snapshot; complete the sync first.")
         profiles = dao.list_optimization_profiles()
         profile = next((row for row in profiles if row["name"] == _INTERNAL_PROFILE_NAME), None)
         if profile is None:
