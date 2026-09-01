@@ -116,8 +116,7 @@ class AllocationKernel:
             # 全局最优只接受完整整队方案。常规 Top-K 并集无解时，不能
             # 降级成局部补配；改用完整已评分背包重跑同一套全局匹配即可。
             logger.debug(
-                "全局最优在常规候选范围内未找到完整全队方案；"
-                "正在扩展至完整背包候选后整队重算。"
+                "Global optimum found no complete team plan in the regular candidate range; extending to the full inventory candidates and recomputing the whole team."
             )
             use_full_global_candidates = True
             initial = self._execute_once(
@@ -249,7 +248,7 @@ class AllocationKernel:
             ]
             if not set_cores:
                 plan["missing_core_reason"] = (
-                    f"固定快照中没有套装为 {target_set or '任意套装'} 的卡带"
+                    f"固定快照中没有套装为 {target_set or 'Any set'} 的卡带"
                 )
                 continue
             allowed_mains = tuple(request.core_main_filters.get(role) or ())
@@ -265,7 +264,7 @@ class AllocationKernel:
             ]
             if not main_cores:
                 plan["missing_core_reason"] = (
-                    f"固定快照中没有同时满足 {target_set or '任意套装'}"
+                    f"固定快照中没有同时满足 {target_set or 'Any set'}"
                     f"与 {'/'.join(allowed_mains)} 主词条的卡带"
                 )
                 continue
@@ -276,7 +275,7 @@ class AllocationKernel:
             ]
             if not screened:
                 plan["missing_core_reason"] = (
-                    "满足套装和主词条的卡带均被副词条或评分等级硬过滤"
+                    "The belts meeting the set and main stat were all hard-filtered by sub-stats or score grade"
                 )
                 continue
             available = [
@@ -288,11 +287,11 @@ class AllocationKernel:
                 )
             elif request.crit_rate_caps.get(role) is not None or request.property_limits.get(role):
                 plan["missing_core_reason"] = (
-                    "候选卡带未通过暴击或属性上下限约束"
+                    "The candidate belt did not pass the crit or attribute-limit constraints"
                 )
             else:
                 plan["missing_core_reason"] = (
-                    "候选卡带未通过当前角色的硬过滤或唯一分配约束"
+                    "The candidate belt did not pass the current character's hard filter or unique-assignment constraints"
                 )
 
     @staticmethod
@@ -325,12 +324,12 @@ class AllocationKernel:
         if blueprint and len(drives) != expected_modules:
             return f"图纸需要 {expected_modules} 个驱动，当前方案仅分配 {len(drives)} 个"
         if len({item.uid for item in plan_items}) != len(plan_items):
-            return "方案包含重复驱动 UID，无法安全分配"
+            return "The plan contains a repeated drive UID, so it cannot be allocated safely"
         if self._violates_limits(
             role, plan_items, request.roles_db.get(role, {}),
             request.property_limits.get(role, ()),
         ):
-            return "未满足角色属性上下限"
+            return "The character attribute limits were not met"
 
         blueprints = list(request.blueprints_db.get(role) or ())
         if not blueprints:
@@ -363,12 +362,12 @@ class AllocationKernel:
 
         for group in request.priority_groups or ():
             if role in group and len(group) > 1:
-                return "同级组竞争后无剩余候选：所需形状驱动已被同级角色占用"
+                return "No candidates remain after same-level group competition: the needed-shape drive is occupied by a same-level character"
         if request.strategy == "global_optimal":
             if full_global_candidates:
                 return "Even after expanding to full inventory candidates, no complete team plan could be formed (shape conflicts between characters)."
-            return "当前候选范围无法形成完整全队方案"
-        return "候选驱动未能同时满足图纸形状约束"
+            return "The current candidate range cannot form a complete team plan"
+        return "The candidate drive did not satisfy the blueprint shape constraints at the same time"
 
     def _apply_invalid_diagnostics(
         self,

@@ -43,7 +43,7 @@ def report_bulk_apply_progress(
             }
         )
     except Exception:
-        logger.debug("极速装配进度回调失败", exc_info=True)
+        logger.debug("Quick-assembly progress callback failed", exc_info=True)
 
 
 def _snapshot_timeout(user_dao: UserDataDao) -> float:
@@ -83,14 +83,14 @@ class BulkEquipmentApplyService:
         progress_callback: ProgressCallback = None,
     ) -> dict[str, Any]:
         if job_id is None and bool(role_names) == bool(slot_ids):
-            raise RuntimeError("极速装配必须指定角色或显式配装槽位（二者只能选其一）")
+            raise RuntimeError("Quick assembly must specify a character or an explicit loadout slot; choose only one.")
         requested_count = len(slot_ids or ()) if slot_ids else len(role_names or ())
         with operation_scope(
             self.operation_context,
             started_event="equipment_apply.bulk_started",
             succeeded_event="equipment_apply.bulk_succeeded",
             failed_event="equipment_apply.bulk_failed",
-            message="执行极速装配",
+            message="Executing quick assembly",
             requested_role_count=requested_count,
             resume_job_id=job_id,
         ) as span:
@@ -399,7 +399,7 @@ class BulkEquipmentApplyService:
                     "preflight_errors": [
                         {
                             "role_name": selection.role_name,
-                            "error": "自建角色没有游戏角色实例，极速装配不适用；请使用自动装配。",
+                            "error": "Custom characters have no game character instance, so quick assembly does not apply; please use auto assembly.",
                         }
                         for selection in custom_selections
                     ],
@@ -529,7 +529,7 @@ class BulkEquipmentApplyService:
                 }
             )
         if not targets:
-            raise RuntimeError("当前主角实例与手动选择结果不匹配")
+            raise RuntimeError("The current protagonist instance does not match the manual selection result")
         if override is not None and int(override["character_id"]) != int(targets[0]["character_id"]):
             raise RuntimeError("The manually chosen character instance doesn't match the current main-character assembly target.")
         return targets
@@ -575,7 +575,7 @@ class BulkEquipmentApplyService:
             progress_callback,
             current=0,
             total=len(prepared),
-            message="正在顺序下发全角色装配指令…",
+            message="Sending assembly instructions for all characters in order\u2026",
         )
         for index, role in enumerate(prepared, start=1):
             role_name = role["role_name"]
@@ -686,7 +686,7 @@ class BulkEquipmentApplyService:
                     stable_snapshot_id=snapshot_id,
                 )
                 if index:
-                    logger.warning("主角女主实例装配失败后，已改用男主实例下发成功")
+                    logger.warning("The protagonist/female-lead instance assembly failed, so it fell back to the male-lead instance and the dispatch succeeded.")
                 break
             except Exception as exc:
                 last_error = exc

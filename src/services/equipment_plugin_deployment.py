@@ -187,7 +187,7 @@ def mod_workspace_registry_snapshot() -> tuple[bool, str | None]:
     except FileNotFoundError:
         return False, None
     except OSError as exc:
-        raise EquipmentPluginDeploymentError("无法读取 nte-mods 工作区注册表") from exc
+        raise EquipmentPluginDeploymentError("Cannot read the nte-mods workspace registry") from exc
     if value_type != winreg.REG_SZ or not isinstance(value, str):
         return False, None
     return True, value
@@ -195,7 +195,7 @@ def mod_workspace_registry_snapshot() -> tuple[bool, str | None]:
 
 def _register_mod_workspace(workspace: Path) -> tuple[bool, str | None]:
     if os.name != "nt":
-        raise EquipmentPluginDeploymentError("nte-mods 工作区注册仅支持 Windows")
+        raise EquipmentPluginDeploymentError("nte-mods workspace registration only supports Windows")
     import winreg
 
     previous_exists, previous_value = mod_workspace_registry_snapshot()
@@ -213,7 +213,7 @@ def _register_mod_workspace(workspace: Path) -> tuple[bool, str | None]:
                 str(workspace),
             )
     except OSError as exc:
-        raise EquipmentPluginDeploymentError("无法注册 nte-mods 工作区") from exc
+        raise EquipmentPluginDeploymentError("Cannot register the nte-mods workspace") from exc
     return previous_exists, previous_value
 
 
@@ -274,7 +274,7 @@ def restore_mod_workspace(
                 except FileNotFoundError:
                     pass
     except OSError as exc:
-        raise EquipmentPluginDeploymentError("无法还原 nte-mods 工作区注册表") from exc
+        raise EquipmentPluginDeploymentError("Cannot restore the nte-mods workspace registry") from exc
     return True
 
 
@@ -394,7 +394,7 @@ def deploy_plugin(
     )
     target = executable.parent / PLUGIN_FILENAME
     if source == target:
-        raise EquipmentPluginDeploymentError("所选插件已经位于目标游戏目录，无需重复部署")
+        raise EquipmentPluginDeploymentError("The selected plugin is already in the target game folder; no re-deployment is needed.")
 
     source_hash = _file_sha256(source)
     target_existed_before = target.exists()
@@ -425,7 +425,7 @@ def deploy_plugin(
                 f"请保持游戏关闭并手动检查 {target}"
             ) from rollback_exc
         raise EquipmentPluginDeploymentError(
-            "MOD 工作区注册失败，游戏目录 DLL 已回滚："
+            "MOD workspace registration failed; game-folder DLL rolled back:"
             + str(exc)
         ) from exc
     return PluginDeployment(
@@ -452,10 +452,10 @@ def restore_plugin(
     executable = game_executable(game_executable_path)
     target = executable.parent / PLUGIN_FILENAME
     if not target.is_file():
-        raise EquipmentPluginDeploymentError("游戏目录中没有可还原的 dwmapi.dll")
+        raise EquipmentPluginDeploymentError("There is no dwmapi.dll to restore in the game folder.")
     if _file_sha256(target) != str(deployed_sha256).strip().lower():
         raise EquipmentPluginDeploymentError(
-            "目标 dwmapi.dll 已被其他程序修改；为避免覆盖他人文件，已拒绝还原"
+            "The target dwmapi.dll has been modified by another program; to avoid overwriting someone else's file, restoration was rejected."
         )
     try:
         restored_backup = False
@@ -467,7 +467,7 @@ def restore_plugin(
         if not restored_backup:
             target.unlink()
     except OSError as exc:
-        raise EquipmentPluginDeploymentError("无法还原游戏目录中的 dwmapi.dll，请确认游戏已关闭") from exc
+        raise EquipmentPluginDeploymentError("Cannot restore dwmapi.dll in the game folder; confirm the game is closed.") from exc
     return restore_mod_workspace(
         workspace_path=mod_workspace_path,
         previous_value=workspace_registry_value_before,

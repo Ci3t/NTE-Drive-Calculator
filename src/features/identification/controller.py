@@ -443,7 +443,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         dependencies = _current_identification_dependencies(self)
         paths, _ = QFileDialog.getOpenFileNames(
             self._dialog_parent,
-            "选择装备截图",
+            "Select equipment screenshot",
             str(dependencies.screenshot_dir),
             "Images (*.png *.jpg *.jpeg *.bmp)",
         )
@@ -507,7 +507,7 @@ class IdentificationController(IdentificationManualParsingMixin, QObject):
         self._pending_identify_clipboard_cleanup = [
             path for path, _options in image_jobs if is_identify_clipboard_file(path, dependencies.account_data_root)
         ]
-        self._set_identify_busy(True, "正在解析图片...")
+        self._set_identify_busy(True, "Parsing image\u2026")
         worker = WorkerThread(
             target=lambda: self._parse_identify_images(image_jobs),
             parent=self,

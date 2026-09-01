@@ -141,7 +141,7 @@ class SharedDataDao:
             "SELECT MAX(version) AS version FROM schema_migration"
         ).fetchone()
         if row is None or int(row["version"] or 0) != SCHEMA_VERSION:
-            raise SharedDataError("公共覆盖数据库结构版本不完整")
+            raise SharedDataError("The public-override database structure version is incomplete")
         profile = connection.execute(
             "SELECT database_kind FROM database_profile WHERE singleton_id = 1"
         ).fetchone()
@@ -189,11 +189,11 @@ class SharedDataDao:
     ) -> dict[str, Any]:
         key = str(logical_character_key or "").strip()
         if not key:
-            raise ValueError("logical_character_key 不能为空")
+            raise ValueError("logical_character_key cannot be empty")
         if int(representative_character_id) <= 0:
-            raise ValueError("representative_character_id 必须为正整数")
+            raise ValueError("representative_character_id must be a positive integer")
         if not str(shape_label or "").strip() or int(shape_grid_count) <= 0:
-            raise ValueError("额外形状标签和格数无效")
+            raise ValueError("The extra-shape label and cell count are invalid")
 
         normalized: list[tuple[str, float, int]] = []
         seen_properties: set[str] = set()
@@ -201,7 +201,7 @@ class SharedDataDao:
             property_id = str(raw.get("property_id") or "").strip()
             display_value = float(raw.get("display_value", 0.0))
             if not property_id or display_value < 0:
-                raise ValueError("额外形状覆盖包含无效属性或数值")
+                raise ValueError("The extra-shape override contains invalid attributes or values")
             if property_id in seen_properties:
                 raise ValueError(f"额外形状覆盖包含重复属性：{property_id}")
             seen_properties.add(property_id)

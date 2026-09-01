@@ -3,27 +3,15 @@
 
 
 WEIGHTED_STAT_FILTER_HELP = (
-    "· 驱动副词条黑名单默认属于硬过滤，命中任一黑名单词条的驱动不参与配装；开启“黑名单为零权重”后不再硬过滤，黑名单词条在驱动 Top-K 评分中按 0 分计算\n"
-    "· 卡带不受副词条黑名单影响\n"
-    "· 套装与卡带主词条属于硬过滤\n"
-    "· 卡带/驱动副词条是优先级，不是硬过滤\n"
-    "· 顺序模式先使用连续前缀的最深候选池；组合无解时逐层放宽，最后回到完整候选池\n"
-    "· 优先级一致时，优先使用命中所选副词条数量更多的装备\n"
-    "· 最低生效等级只控制哪些装备使用副词条优先级\n"
-    "· 不限制评分等级不会取消套装、卡带主词条，且不改变黑名单当前选择的过滤或零权重语义"
+    "\u00b7 Blacklist default: a drive with any blacklist affix is excluded from loadouts; once \u201cblacklist = zero weight\u201d is on, they are no longer hard-filtered and their blacklist affix counts as 0 in the drive Top-K score\n\u00b7 Tapes are not affected by the blacklist\n\u00b7 Set and tape main entries are hard filters\n\u00b7 Tape/drive sub-affixes are priorities, not hard filters\n\u00b7 Sequence mode uses the deepest candidate pool with the longest matching prefix first; if there is no solution, it relaxes layer by layer and finally returns to the full candidate pool\n\u00b7 When priorities match, it prefers equipment that hits more of the selected sub-affixes\n\u00b7 Minimum effective grade only controls which equipment uses sub-affix priority\n\u00b7 \u201cNo grade limit for scoring\u201d does not cancel set/tape main entries, and does not change the current blacklist filter or zero-weight choices"
 )
 
 
 WEIGHTED_CRIT_THRESHOLD_HELP = (
-    "· 统计：5% 基础 + 空幕词条 + 额外驱动加成\n"
-    "· 不含弧盘、角色成长、武器和其他 Buff\n"
-    "· 留空不限制；未达标时优先补暴击，最终仍未达标则方案无效"
+    "\u00b7 Stats counted: 5% base + screen affixes + extra drive bonuses\n\u00b7 Does not include arc disk, character growth, weapons, or other buffs\n\u00b7 Leave blank to not limit; if the target isn't met, boost crit first; if still not met, the plan is invalid"
 )
 
 
 WEIGHTED_SET_EFFECT_HELP = (
-    "· 四件套：凑齐目标套装的 4 个驱动形状\n"
-    "· 二件套：凑齐其中 2 个，其余位置优先使用额外形状\n"
-    "· 无效果：不强求套装，优先使用额外形状\n"
-    "· 未设置时默认使用四件套"
+    "\u00b7 4-piece set: complete the drive shapes of all 4 in the target set\n\u00b7 2-piece set: complete 2 of them, and use extra shapes first for the rest\n\u00b7 No effect: don't require a set; use extra shapes first\n\u00b7 When unset, default to the 4-piece set"
 )

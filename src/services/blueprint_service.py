@@ -286,7 +286,7 @@ def solve_blueprints_from_static(
         results[role_name] = {
             "character_id": character_id,
             "role_name": role_name,
-            "core_name": "未配置卡带",
+            "core_name": "Belt not configured",
             "core_level": 0,
             "suit_name": str(suit.get("name_zh") or suit["suit_id"]),
             "preferred_extra_label": "No specific preference",

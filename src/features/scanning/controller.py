@@ -280,7 +280,7 @@ class ScanningController(QObject):
         label = getattr(self, "allocation_filter_summary", None)
         if label is None:
             return
-        quality_names = {"Blue": "蓝色", "Purple": "紫色", "Gold": "金色"}
+        quality_names = {"Blue": "Blue", "Purple": "Purple", "Gold": "Gold"}
         type_names = {"tape": "卡带", "drive": "驱动"}
         qualities = "、".join(
             quality_names[value]

@@ -68,7 +68,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
         cls, properties: Any,
     ) -> list[dict[str, Any]]:
         if not isinstance(properties, Sequence) or isinstance(properties, (str, bytes)):
-            raise UserDataValidationError("角色词条权重必须是列表")
+            raise UserDataValidationError("The character affix weights must be a list")
         normalized = []
         seen_ids: set[str] = set()
         for ordinal, source in enumerate(properties):
@@ -77,14 +77,14 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
                 row.get("property_id"), "property_id", required=True
             )
             if property_id in seen_ids:
-                raise UserDataValidationError("角色词条权重不能包含重复 property_id")
+                raise UserDataValidationError("The character affix weights cannot contain duplicate property_id")
             seen_ids.add(property_id)
             weight = cls._preference_number(row.get("weight", 0), f"{property_id} weight")
             main_weight = cls._preference_number(
                 row.get("main_weight", 0), f"{property_id} main_weight"
             )
             if weight < 0 or main_weight < 0:
-                raise UserDataValidationError("角色词条权重不能小于 0")
+                raise UserDataValidationError("The character affix weights cannot be less than 0")
             normalized.append({
                 "property_id": property_id,
                 "weight": weight,
@@ -196,7 +196,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
                 "SELECT 1 FROM character_weight_preference_seed WHERE character_id = ?",
                 (raw_character_id,),
             ).fetchone() is None:
-                raise UserDataValidationError("角色词条权重尚未从静态库初始化")
+                raise UserDataValidationError("The character affix weights have not been initialized from the static library")
             connection.execute(
                 "DELETE FROM character_weight_preference_property WHERE character_id = ?",
                 (raw_character_id,),
@@ -390,20 +390,20 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
         raw_character_id = _integer(character_id, "character_id", minimum=1)
         label = str(shape_label or "").strip()
         if len(label) > 100:
-            raise UserDataValidationError("额外形状标签不能超过 100 个字符")
+            raise UserDataValidationError("The extra-shape label cannot exceed 100 characters")
         if not isinstance(property_values, Mapping):
-            raise UserDataValidationError("额外形状加成必须是对象")
+            raise UserDataValidationError("The extra-shape bonus must be an object")
         rows = []
         for ordinal, (raw_property_id, raw_value) in enumerate(property_values.items()):
             property_id = str(raw_property_id or "").strip()
             if not property_id:
-                raise UserDataValidationError("额外形状加成 property_id 不能为空")
-            value = self._preference_number(raw_value, "额外形状加成数值")
+                raise UserDataValidationError("The extra-shape bonus property_id cannot be empty")
+            value = self._preference_number(raw_value, "Extra-shape bonus value")
             if value < 0:
-                raise UserDataValidationError("额外形状加成数值不能小于 0")
+                raise UserDataValidationError("The extra-shape bonus value cannot be less than 0")
             rows.append((raw_character_id, property_id, value, ordinal))
         if len({row[1] for row in rows}) != len(rows):
-            raise UserDataValidationError("额外形状加成不能包含重复属性")
+            raise UserDataValidationError("The extra-shape bonus cannot contain duplicate attributes")
         connection = self._db()
         try:
             connection.execute("BEGIN IMMEDIATE")
@@ -511,7 +511,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法重置全部角色养成指针") from exc
+            raise UserDataError("Cannot reset all characters' growth pointers") from exc
         return int(cursor.rowcount)
 
     def save_character_profile(
@@ -534,13 +534,13 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
         raw_character_id = _integer(character_id, "character_id", minimum=1)
         raw_level = _integer(character_level, "character_level", minimum=1)
         if raw_level > 80:
-            raise UserDataValidationError("character_level 不能大于 80")
+            raise UserDataValidationError("character_level cannot be greater than 80")
         raw_breakthrough = _integer(breakthrough_stage, "breakthrough_stage", minimum=0)
         if raw_breakthrough > 6:
-            raise UserDataValidationError("breakthrough_stage 不能大于 6")
+            raise UserDataValidationError("breakthrough_stage cannot be greater than 6")
         raw_awakening = _integer(awakening_level, "awakening_level", minimum=0)
         if raw_awakening > 6:
-            raise UserDataValidationError("awakening_level 不能大于 6")
+            raise UserDataValidationError("awakening_level cannot be greater than 6")
         raw_ordinal = _integer(ordinal, "ordinal", minimum=0)
         raw_fork_id = self._preference_text(fork_id, "fork_id")
         if raw_fork_id is None:
@@ -549,12 +549,12 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
         else:
             raw_fork_level = _integer(fork_level, "fork_level", minimum=1)
             if raw_fork_level > 80:
-                raise UserDataValidationError("fork_level 不能大于 80")
+                raise UserDataValidationError("fork_level cannot be greater than 80")
             raw_refinement = _integer(
                 fork_refinement_level, "fork_refinement_level", minimum=1
             )
             if raw_refinement > 5:
-                raise UserDataValidationError("fork_refinement_level 不能大于 5")
+                raise UserDataValidationError("fork_refinement_level cannot be greater than 5")
         raw_selected_skill = self._preference_text(selected_skill_id, "selected_skill_id")
         normalized_skills: dict[str, int] = {}
         for skill_id, skill_level in dict(skill_levels or {}).items():
@@ -563,7 +563,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
                 skill_level, f"{raw_skill_id} skill_level", minimum=1
             )
         if raw_selected_skill and raw_selected_skill not in normalized_skills:
-            raise UserDataValidationError("selected_skill_id 必须存在于 skill_levels")
+            raise UserDataValidationError("selected_skill_id must exist in skill_levels")
 
         connection = self._db()
         now = _utc_now()
@@ -610,7 +610,7 @@ class CharacterProfileDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.IntegrityError as exc:
             connection.rollback()
-            raise UserDataValidationError("角色页顺序或养成指针无效") from exc
+            raise UserDataValidationError("The character page order or growth pointer is invalid") from exc
         except sqlite3.Error as exc:
             connection.rollback()
             raise UserDataError("Cannot save the character growth pointer.") from exc

@@ -57,7 +57,7 @@ def run_inventory_sync(service: Any) -> None:
             log_event(
                 "INFO",
                 "inventory_sync.core_connected",
-                "背包同步已连接 nte-core",
+                "Inventory sync is connected to nte-core",
                 service._operation_context,
                 protocol_version=service._protocol_version(client),
                 capabilities=list((client.hello_result or {}).get("capabilities") or ()),
@@ -74,7 +74,7 @@ def run_inventory_sync(service: Any) -> None:
                 log_event(
                     "DEBUG",
                     "inventory_sync.raw_capture_enabled",
-                    "已启用 nte-core 原始抓包诊断",
+                    "Enabled nte-core raw capture diagnostics",
                     service._operation_context,
                     directory=service._raw_capture_directory,
                 )
@@ -206,9 +206,7 @@ def run_inventory_sync(service: Any) -> None:
                         service._publish(
                             "listening",
                             (
-                                "收到与旧版快照相同的背包内容；其中未包含独立角色实例，"
-                                "极速装配仍不可用。请确认本次运行的是新 nte-core，"
-                                "并等待其输出带 characters 的完整快照"
+                                "Received inventory content identical to the old snapshot; it does not include independent character instances, so quick assembly remains unavailable. Confirm this run uses the new nte-core, and wait for it to output a complete snapshot with characters."
                                 if not current_has_character_instances
                                 else "Inventory change reverted; watching for changes in the background."
                             ),
@@ -289,7 +287,7 @@ def run_inventory_sync(service: Any) -> None:
                         log_event(
                             "WARNING",
                             "inventory_sync.template_refresh_failed",
-                            "公共角色与弧盘模板刷新失败，将在下次同步重试",
+                            "Public character and Arc Disk template refresh failed; will retry on the next sync.",
                             committed_context,
                             error=exc,
                         )
@@ -309,7 +307,7 @@ def run_inventory_sync(service: Any) -> None:
                     log_event(
                         "WARNING",
                         "inventory_sync.retention_failed",
-                        "历史背包快照清理失败，将在下次同步或手动维护时重试",
+                        "History inventory-snapshot cleanup failed; will retry on the next sync or manual maintenance.",
                         committed_context,
                         error=exc,
                     )

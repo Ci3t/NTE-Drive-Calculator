@@ -106,7 +106,7 @@ class MouseEquipmentStateSync:
         try:
             initial_last_slot = pages[-1][-1]
             if self.scanner._wait_for_selected_panel(initial_last_slot, 0) is None:
-                raise RuntimeError("状态管理启动时游戏未保持在扫描结束的最后一件驱动")
+                raise RuntimeError("When state management started, the game was not holding the last drive from the end of the scan")
             for change in changes:
                 self._check_stopped()
                 slot = by_index[int(change["index"])]
@@ -229,12 +229,12 @@ class MouseEquipmentStateSync:
                 self.sleep_fn(self.LOCK_TO_DISCARD_POPUP_SECONDS)
                 frame = self.scanner._capture_frame()
                 if not self.popup_detector(frame.image):
-                    raise RuntimeError("锁定切换弃置后未检测到确认弹窗")
+                    raise RuntimeError("No confirmation dialog was detected after the lock/discard switch")
                 frame = self._click_ratio(frame, CONFIRM_BUTTON_CENTER)
                 self.sleep_fn(self.LOCK_TO_DISCARD_DISMISS_SECONDS)
                 frame = self.scanner._capture_frame()
                 if self.popup_detector(frame.image):
-                    raise RuntimeError("锁定切换弃置后确认弹窗未消失")
+                    raise RuntimeError("The confirmation dialog did not close after the lock/discard switch")
                 return frame
             else:
                 self.sleep_fn(self.ACTION_SETTLE_SECONDS)

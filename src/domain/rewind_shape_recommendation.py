@@ -190,9 +190,9 @@ def recommend_rewind_plans(
 
     distributions = tuple(_shape_distributions(len(ordered_shapes), selection_limit))
     variants = (
-        ("score", "冲分方案", 0.02),
+        ("score", "Score-focused plan", 0.02),
         ("balanced", "Combined plan", 0.14),
-        ("economy", "省币方案", 0.55),
+        ("economy", "Coin-saving plan", 0.55),
     )
     plans: list[RewindPlan] = []
     for key, label, cost_weight in variants:
@@ -311,13 +311,13 @@ def target_percentage_score(percent: float, area: int) -> float:
     """Return a per-drive rewind threshold from a user-selected score percentage."""
 
     if isinstance(percent, bool):
-        raise ValueError("自选评分百分比必须介于 1.0% 与 100.0% 之间。")
+        raise ValueError("The custom score percentage must be between 1.0% and 100.0%.")
     try:
         normalized_percent = float(percent)
     except (TypeError, ValueError) as exc:
-        raise ValueError("自选评分百分比必须介于 1.0% 与 100.0% 之间。") from exc
+        raise ValueError("The custom score percentage must be between 1.0% and 100.0%.") from exc
     if not 1.0 <= normalized_percent <= 100.0:
-        raise ValueError("自选评分百分比必须介于 1.0% 与 100.0% 之间。")
+        raise ValueError("The custom score percentage must be between 1.0% and 100.0%.")
     return normalized_percent / 100.0 * max(1, area) * 10.0
 
 

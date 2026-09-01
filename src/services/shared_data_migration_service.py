@@ -151,7 +151,7 @@ def _matching_baseline(
     ]
     if len(compatible) != 1:
         raise RuntimeError(
-            "没有与旧版静态库数据集和结构版本匹配的额外形状迁移基线"
+            "There is no extra-shape migration baseline matching the old static-library dataset and structure version."
         )
     return compatible[0]
 
@@ -172,7 +172,7 @@ def migrate_legacy_static_shape_bonuses(
         started_event="database.shape_bonus_migration_started",
         succeeded_event="database.shape_bonus_migration_succeeded",
         failed_event="database.shape_bonus_migration_failed",
-        message="迁移旧版公共额外形状覆盖",
+        message="Migrate the old public extra-shape overrides",
     ) as span:
         result = _migrate_legacy_static_shape_bonuses(
             legacy_database_path=legacy_database_path,

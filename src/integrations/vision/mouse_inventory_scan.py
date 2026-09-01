@@ -445,7 +445,7 @@ class MouseInventoryScanner:
                     )
                     occupied_slots = occupancy.contiguous_count
                     if occupancy.has_gap:
-                        raise MouseInventoryScanError("当前页驱动格位不连续，停止扫描以避免漏件")
+                        raise MouseInventoryScanError("The drives on this page are not contiguous; stop the scan to avoid missing items.")
                     expected_visible = len(slots)
                     if is_final_page and occupied_slots != expected_visible:
                         raise MouseInventoryScanError(
@@ -697,7 +697,7 @@ class MouseInventoryScanner:
     def _capture_frame(self, *, freeze: bool = False) -> MouseCapturedFrame:
         frame = self._frame_provider.capture()
         if frame.image.shape[0] != frame.rect.height or frame.image.shape[1] != frame.rect.width:
-            raise MouseInventoryScanError("截图尺寸与冻结客户区不一致")
+            raise MouseInventoryScanError("Screenshot size does not match the frozen client area")
         if freeze or self._target_rect is None:
             self._target_hwnd = int(frame.hwnd)
             self._target_rect = frame.rect

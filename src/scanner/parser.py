@@ -51,14 +51,14 @@ class DriveDataParser:
             logger.info(f"Parser 成功加载 {len(loaded_sets)} 个官方套装配置。")
             return loaded_sets
         except Exception:
-            logger.warning("无法读取官方套装定义，使用兜底套装。")
+            logger.warning("Cannot read the official set definition; using the fallback set.")
             return ["森林萤火之心", "迪亚波罗斯", "音速蓝刺猬", "守卫王国", "失落光芒"]
 
     def _load_stat_catalog(self) -> StatCatalog:
         try:
             catalog = StatCatalog.from_config_dir(self.config_dir)
             if not catalog.gold_base_values:
-                raise ConfigMissingError("stats.json 缺少 gold_base_values")
+                raise ConfigMissingError("stats.json is missing gold_base_values")
             logger.info(f"Parser 成功加载数值引擎。")
             return catalog
         except Exception as e:
@@ -97,7 +97,7 @@ class DriveDataParser:
 
     def _fuzzy_match_set_name(self, raw_text: str) -> str:
         if not raw_text:
-            return "未知套装"
+            return "Unknown set"
         clean_text = re.sub(r'[^\u4e00-\u9fa5]', '', raw_text)
         for skip_word in ["型", "驱动", "卡带", "Ⅰ", "Ⅱ", "Ⅲ", "Ⅳ"]:
             clean_text = clean_text.replace(skip_word, "")
@@ -106,7 +106,7 @@ class DriveDataParser:
         if resolved:
             return resolved
         matches = difflib.get_close_matches(clean_text, self.REAL_SETS_WHITE_LIST, n=1, cutoff=0.2)
-        return matches[0] if matches else "未知套装"
+        return matches[0] if matches else "Unknown set"
 
     def _fuzzy_match_tape_main(self, raw_text: str) -> str:
         clean_text = re.sub(r'[^\u4e00-\u9fa5]', '', raw_text)

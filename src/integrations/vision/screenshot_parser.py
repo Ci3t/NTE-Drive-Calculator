@@ -152,18 +152,18 @@ def _synthesize_reward_drive(processor, img, lines: list[dict]):
         raise ValueError(f"奖励驱动形状识别失败: {shape}")
     sub_texts = _reward_sub_stat_texts(processor, lines)
     if len(sub_texts) < 4:
-        raise ValueError("奖励驱动副词条不足 4 条")
+        raise ValueError("Reward drive has fewer than 4 sub-stats")
     return processor.parser.synthesize_drive(shape["shape_id"], sub_texts[:4])
 
 
 def _synthesize_reward_tape(processor, lines: list[dict]):
     set_name, main_stat = detect_tape_identity_from_lines(processor, lines)
     if not set_name:
-        set_name = "未知套装"
+        set_name = "Unknown set"
     main_texts = [main_stat] if main_stat else [""]
     sub_texts = _reward_sub_stat_texts(processor, lines)
     if len(sub_texts) < 4:
-        raise ValueError("奖励卡带副词条不足 4 条")
+        raise ValueError("Reward belt has fewer than 4 sub-stats")
     item = processor.parser.synthesize_tape(set_name, main_texts, sub_texts[:4])
     if main_stat:
         item.main_stats = main_stat

@@ -120,12 +120,12 @@ def select_warehouse_compare_item(
     first_item = first["item"]
     if str(first_item.get("uid")) == str(item.get("uid")):
         QMessageBox.information(
-            owner, "Equipment comparison", "请再选择另一件同类别装备进行对比。"
+            owner, "Equipment comparison", "Choose another same-category equipment to compare."
         )
         return
     if first["category"] != category:
         QMessageBox.warning(
-            owner, "Equipment comparison", "驱动和卡带不能互相对比；请选择同类别装备。"
+            owner, "Equipment comparison", "Drives and tapes cannot be compared with each other; choose same-category equipment."
         )
         return
     active_worker = getattr(owner, "_warehouse_identification_worker", None)

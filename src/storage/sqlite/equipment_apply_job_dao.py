@@ -28,7 +28,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
         self, character_id: int, character_uid: Mapping[str, Any], *, source: str = "manual"
     ) -> dict[str, Any]:
         if source not in {"snapshot", "manual"}:
-            raise UserDataValidationError("角色实例映射 source 必须是 snapshot 或 manual")
+            raise UserDataValidationError("The character-instance mapping source must be snapshot or manual")
         raw_character_id = _integer(character_id, "character_id", minimum=1)
         uid = self._character_uid(character_uid)
         now = _utc_now()
@@ -105,7 +105,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
                 (raw_snapshot_id, now),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建装配任务后未返回 job_id")
+                raise UserDataError("After creating the assembly task, job_id was not returned")
             job_id = int(cursor.lastrowid)
             for ordinal, raw_role in enumerate(prepared_roles):
                 role = _plain_object(raw_role, f"prepared_roles[{ordinal}]")
@@ -180,7 +180,7 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
         else:
             connection.execute("UPDATE equipment_apply_job_item SET status = 'failed', completed_at_utc = ?, last_error = ? WHERE job_item_id = ?", (now, str(error or "Unknown error"), raw_item_id))
             connection.execute("UPDATE equipment_apply_job SET status = 'failed', last_error = ? WHERE job_id = ?", (str(error or "Unknown error"), item["job_id"]))
-            message, level = f"角色 [{item['role_name']}] 失败：{error or '未知错误'}", "error"
+            message, level = f"角色 [{item['role_name']}] 失败：{error or 'Unknown error'}", "error"
         connection.execute("INSERT INTO equipment_apply_job_log(job_id, job_item_id, created_at_utc, level, message) VALUES (?, ?, ?, ?, ?)", (item["job_id"], raw_item_id, now, level, message))
         connection.commit()
 
@@ -191,6 +191,6 @@ class EquipmentApplyJobDaoMixin(UserDataDaoMixinHost):
             return False
         now = _utc_now()
         self._db().execute("UPDATE equipment_apply_job SET status = 'completed', completed_at_utc = ?, last_error = NULL WHERE job_id = ?", (now, raw_job_id))
-        self._db().execute("INSERT INTO equipment_apply_job_log(job_id, created_at_utc, level, message) VALUES (?, ?, 'info', ?)", (raw_job_id, now, "全部角色装配任务已完成"))
+        self._db().execute("INSERT INTO equipment_apply_job_log(job_id, created_at_utc, level, message) VALUES (?, ?, 'info', ?)", (raw_job_id, now, "All character assembly tasks are complete"))
         self._db().commit()
         return True

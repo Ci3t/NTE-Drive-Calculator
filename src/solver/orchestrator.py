@@ -281,9 +281,9 @@ class NTEPipelineOrchestrator:
             allow_missing_core=True,
         )
         if tape_main_filters:
-            logger.info("  已按角色优先级配置提前过滤卡带主词条。")
+            logger.info("  The belt main stat was pre-filtered according to the character priority config.")
 
-        logger.success("  筛选输入已准备完成。")
+        logger.success("  The filter input is ready.")
         logger.info(f"     - 卡带分桶: 各角色每套装 Top {tape_screen_limit} 已锁定")
         logger.info(f"[计时] 评分筛选阶段: {time.perf_counter() - stage_t0:.2f}s")
 
@@ -326,10 +326,10 @@ class NTEPipelineOrchestrator:
                                           f"       主词条: {assigned_tape.main_stats}\n"
                                           f"       副词条: {assigned_tape.sub_stats}\n")
             else:
-                logger.warning("     - 未为此角色分配合法卡带。")
+                logger.warning("     - No valid belt was allocated for this character.")
 
             for category, key in [("\n  [套装效果驱动]\n", 'assigned_set_drives'),
-                                  ("  [额外散件]\n", 'assigned_extra_drives')]:
+                                  ("  [Extra bonus items]\n", 'assigned_extra_drives')]:
                 logger.opt(raw=True).info(f"{category}")
                 for d in plan.get(key, []):
                     score = d.role_scores.get(role, 0.0)

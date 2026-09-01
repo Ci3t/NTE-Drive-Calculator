@@ -30,7 +30,7 @@ class OperationContext:
     ) -> "OperationContext":
         normalized_feature = str(feature).strip()
         if not normalized_feature:
-            raise ValueError("日志 feature 不能为空")
+            raise ValueError("The logging feature cannot be empty")
         return cls(
             feature=normalized_feature,
             operation_id=uuid4().hex,

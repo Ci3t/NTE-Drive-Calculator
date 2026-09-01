@@ -63,7 +63,7 @@ def _representative_drive_pixmap(
     quality_text = str(quality or "").casefold()
     if any(
         token in quality_text
-        for token in ("gold", "golden", "orange", "Gold", "橙")
+        for token in ("gold", "golden", "orange", "Gold", "Orange")
     ):
         quality_key = "gold"
     elif "purple" in quality_text or "Purple" in quality_text:
@@ -92,14 +92,14 @@ def _render_results(self, plan):
         it = self.result_content_layout.takeAt(0)
         if it.widget():
             it.widget().deleteLater()
-    mode_labels = {"role_priority": "Character priority", "global_optimal": "全局最优", "update_mode": "增量更新"}
+    mode_labels = {"role_priority": "Character priority", "global_optimal": "Global optimum", "update_mode": "Incremental update"}
     mode_name = mode_labels.get(getattr(self, "_pending_strat", ""), "")
     plan_diffs = getattr(self, "allocation_plan_diff", {}) or {}
     if locked_roles:
         locked_label = QLabel(
-            "已保留锁定方案："
+            "Locked plans kept:"
             + "、".join(locked_roles)
-            + "。其真实装备已在评分、词条筛选和求解前排除，本次不会覆盖这些角色。"
+            + "These characters' real equipment was already excluded before scoring, affix filtering and solving, so this run will not overwrite them."
         )
         locked_label.setWordWrap(True)
         locked_label.setStyleSheet(
@@ -113,7 +113,7 @@ def _render_results(self, plan):
         return
     for role, p in plan.items():
         if not p or not p.get(PLAN_VALID):
-            reason = str((p or {}).get("reason") or "无法凑齐图纸所需的卡带或驱动")
+            reason = str((p or {}).get("reason") or "Cannot gather the belt or drive required by the blueprint")
             failure = QLabel(f"❌ {role}: 无有效配装方案\n原因：{reason}")
             failure.setWordWrap(True)
             failure.setStyleSheet(themed_style("color:#f85149;padding:8px 2px"))
@@ -222,7 +222,7 @@ def _render_results(self, plan):
             t_grade = self._calc_grade(t_score, 15)
             tape_uid = str(_diff_value(tape, "uid", "") or "")
             tape_changed = bool(_diff_value(tape, "is_changed", False) or tape_uid in changed_uids)
-            gl.addWidget(self._section_label("卡带:"))
+            gl.addWidget(self._section_label("Belt:"))
             gl.addWidget(
                 self._equip_card(
                     tape.set_name,
@@ -246,12 +246,12 @@ def _render_results(self, plan):
             )
         else:
             missing_core = QLabel(
-                "卡带缺失："
+                "Belt missing:"
                 + str(
                     p.get("missing_core_reason")
-                    or "当前固定快照没有满足角色约束且可唯一分配的卡带"
+                    or "The current fixed snapshot has no belt that meets the character constraints and can be uniquely allocated"
                 )
-                + "（驱动方案仍可保存）"
+                + "(drive plan can still be saved)"
             )
             missing_core.setWordWrap(True)
             missing_core.setStyleSheet(

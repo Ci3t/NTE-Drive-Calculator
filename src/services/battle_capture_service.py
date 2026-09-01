@@ -128,7 +128,7 @@ class BattleCaptureService:
         if self.is_running:
             return
         self._stop_event.clear()
-        self._publish("starting", "正在启动 nte-core 战斗采集……", running=True)
+        self._publish("starting", "Starting nte-core battle capture\u2026", running=True)
         self._thread = threading.Thread(
             target=self._run,
             name="battle-capture-service",
@@ -141,7 +141,7 @@ class BattleCaptureService:
             return
         self._publish(
             "stopping",
-            "正在停止采集并读取最终战报……",
+            "Stopping capture and reading the final battle report\u2026",
             running=True,
             summary=self._latest_summary,
         )
@@ -249,7 +249,7 @@ class BattleCaptureService:
                 "skipped_empty": "Battle report capture ended; no valid damage recorded.",
                 "discarded_stale": "The account context has changed; the old battle report wasn't saved.",
                 "final_summary_unavailable": (
-                    "战报采集已结束，但未取得最终摘要，未保存记录。"
+                    "The battle report capture has ended, but no final summary was obtained and no record was saved."
                 ),
             }.get(persistence_status, "Battle report capture ended.")
             self._publish(
@@ -309,7 +309,7 @@ class BattleCaptureService:
         self._publish(
             "stopping" if current_phase == "stopping" else "running",
             (
-                "正在停止采集并读取最终战报……"
+                "Stopping capture and reading the final battle report\u2026"
                 if current_phase == "stopping"
                 else "Capturing: real-time damage data received."
             ),

@@ -115,7 +115,7 @@ class BattleDamageCompositionPanel(QWidget):
     def _other_card(self, composition: BattleDamageComposition) -> QFrame:
         card, layout = self._card_shell()
         header = QHBoxLayout()
-        badge = QLabel("其他")
+        badge = QLabel("Other")
         badge.setAlignment(Qt.AlignCenter)
         badge.setFixedSize(44, 30)
         badge.setStyleSheet(

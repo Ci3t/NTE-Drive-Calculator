@@ -133,15 +133,15 @@ def _save_public_character_shape_bonus(
 ) -> dict[str, Any]:
     raw_character_id = int(character_id)
     if raw_character_id <= 0:
-        raise ValueError("character_id 必须为正整数")
+        raise ValueError("character_id must be a positive integer")
     if not isinstance(property_values, Mapping):
-        raise ValueError("额外形状加成必须是属性映射")
+        raise ValueError("The extra-shape bonus must be an attribute map")
     normalized_properties: list[tuple[str, float]] = []
     for property_id, raw_value in property_values.items():
         normalized_property_id = str(property_id or "").strip()
         value = float(raw_value)
         if not normalized_property_id or value < 0:
-            raise ValueError("额外形状加成包含无效属性或数值")
+            raise ValueError("The extra-shape bonus contains invalid attributes or values")
         normalized_properties.append((normalized_property_id, value))
 
     with StaticGameDataDao(database_path) as static_dao:

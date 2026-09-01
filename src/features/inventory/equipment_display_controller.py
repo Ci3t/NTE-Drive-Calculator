@@ -127,10 +127,10 @@ def _saved_plan_diff_text(self, role_name, diff):
         return "This save has no equipment change vs. the previous plan."
     lines = [f"{role_name} 配装变动："]
     if removed:
-        lines.append("\n卸下：")
+        lines.append("\nRemove:")
         lines.extend(f"- {item.get(EQUIP_DISPLAY_NAME) or item.get(EQUIP_UID)}" for item in removed)
     if added:
-        lines.append("\n换上：")
+        lines.append("\nEquip:")
         lines.extend(f"+ {item.get(EQUIP_DISPLAY_NAME) or item.get(EQUIP_UID)}" for item in added)
     return "\n".join(lines)
 
@@ -166,12 +166,12 @@ def _clear_all_equipment(self):
                 for role_name, plan in dao.list_active_loadout_plans_by_role().items()
             ]
     if not plans:
-        QMessageBox.information(self, "Clear loadout", "当前没有已保存的配装。")
+        QMessageBox.information(self, "Clear loadout", "No loadout is saved yet.")
         return
     ret = QMessageBox.question(
         self,
         "Clear loadout",
-        "确定要从当前配装页移除所有已保存方案吗？\n方案历史和任务记录会保留，但这些方案不再参与装配。",
+        "Remove all saved plans from the current loadout page?\nPlan history and task records are kept, but these plans will no longer take part in assembly.",
         QMessageBox.Yes | QMessageBox.No,
         QMessageBox.No,
     )
@@ -296,7 +296,7 @@ def _manage_loadout_slot(
     layout.setSpacing(12)
 
     selector_row = QHBoxLayout()
-    selector_row.addWidget(QLabel("管理槽位："))
+    selector_row.addWidget(QLabel("Manage slots:"))
     selector = QComboBox(dialog)
     selector.setMinimumWidth(260)
     selector_row.addWidget(selector, 1)
@@ -390,7 +390,7 @@ def _manage_loadout_slot(
 
     def create_slot() -> None:
         nonlocal changed
-        name, accepted = QInputDialog.getText(dialog, "Add loadout slot", "槽位名称：")
+        name, accepted = QInputDialog.getText(dialog, "Add loadout slot", "Slot name:")
         if not accepted:
             return
         try:
@@ -410,7 +410,7 @@ def _manage_loadout_slot(
         name, accepted = QInputDialog.getText(
             dialog,
             "Rename loadout slot",
-            "槽位名称：",
+            "Slot name:",
             text=slot_label(slot),
         )
         if not accepted:
@@ -480,7 +480,7 @@ def _toggle_role_allocation_lock(
         QMessageBox.warning(self, "Loadout lock", str(exc))
         return None
     logger.info(
-        f"配装锁定已{'开启' if locked else '解除'}: role={role_name}, plan_id={plan['plan_id']}"
+        f"配装锁定已{'Enable' if locked else 'Unlock'}: role={role_name}, plan_id={plan['plan_id']}"
     )
     invalidate_saved_equipment_cache(self)
     update_equipment_role_status(
@@ -511,7 +511,7 @@ def _game_loadout_scores(
 def _import_game_loadout(self: Any, role_name: str) -> None:
     state = (getattr(self, "_game_loadout_states", {}) or {}).get(role_name)
     if not isinstance(state, dict):
-        QMessageBox.warning(self, "Import in-game plans", "当前展示已失效，请刷新后重试。")
+        QMessageBox.warning(self, "Import in-game plans", "The current display has expired; refresh and try again.")
         return
     projection = state.get("_game_projection")
     if projection is None or not bool(state.get("_game_importable")):
@@ -533,7 +533,7 @@ def _import_game_loadout(self: Any, role_name: str) -> None:
                 )
                 slots = user_dao.list_loadout_slots(int(projection.character_id))
             labels = [
-                f"{role_name if slot['slot_name'] == 'Main' else slot['slot_name']}（槽位 #{slot['slot_id']}）" + ("（已锁定）" if (slot.get("current_plan") or {}).get("allocation_locked") else "")
+                f"{role_name if slot['slot_name'] == 'Main' else slot['slot_name']}（槽位 #{slot['slot_id']}）" + ("(locked)" if (slot.get("current_plan") or {}).get("allocation_locked") else "")
                 for slot in slots
             ]
         if len(slots) == 1:
@@ -551,7 +551,7 @@ def _import_game_loadout(self: Any, role_name: str) -> None:
                 return
             target_slot = slots[labels.index(label)]
         if (target_slot.get("current_plan") or {}).get("allocation_locked"):
-            QMessageBox.warning(self, "Import in-game plans", "目标配装槽位已锁定，请先解除锁定。")
+            QMessageBox.warning(self, "Import in-game plans", "The target loadout slot is locked; unlock it first.")
             return
     except Exception as exc:
         QMessageBox.warning(self, "Import in-game plans", str(exc))
@@ -603,7 +603,7 @@ def _import_all_game_loadouts(self: Any) -> None:
         for state in states.values()
     )
     if not eligible:
-        QMessageBox.information(self, "One-click import", "当前没有待导入的完整游戏内方案。")
+        QMessageBox.information(self, "One-click import", "There is no complete in-game plan ready to import.")
         return
     prompt = (
         f"将导入 {len(eligible)} 名角色的游戏内方案。"

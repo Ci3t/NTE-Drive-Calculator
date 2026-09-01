@@ -69,12 +69,12 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
             for ordinal, raw_stat in enumerate(stats):
                 stat = _plain_object(raw_stat, f"items[{item_index}].{source_field}[{ordinal}]")
                 if not isinstance(stat.get("property_id"), str) or not stat["property_id"]:
-                    raise UserDataValidationError("背包词条 property_id 不能为空")
+                    raise UserDataValidationError("The inventory affix property_id cannot be empty")
                 value = stat.get("value")
                 if isinstance(value, bool) or not isinstance(value, (int, float)):
-                    raise UserDataValidationError("背包词条 value 必须是数字")
+                    raise UserDataValidationError("The inventory affix value must be a number")
                 if not isinstance(stat.get("percent"), bool):
-                    raise UserDataValidationError("背包词条 percent 必须是布尔值")
+                    raise UserDataValidationError("The inventory affix percent must be a boolean")
                 validated.append((stat_group, ordinal, stat))
         return validated
 
@@ -89,10 +89,10 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
             raise UserDataValidationError(f"不支持的背包数据来源：{source}")
         original, payload = self._snapshot_payload(snapshot)
         if payload.get("complete") is not True:
-            raise UserDataValidationError("只有完整背包快照才能设为当前数据")
+            raise UserDataValidationError("Only a complete inventory snapshot can be set as the current data")
         items = payload.get("items")
         if not isinstance(items, list):
-            raise UserDataValidationError("快照 items 必须是数组")
+            raise UserDataValidationError("The snapshot items must be an array")
         declared_count = _integer(payload.get("item_count"), "snapshot item_count", minimum=0)
         if declared_count != len(items):
             raise UserDataValidationError(
@@ -128,7 +128,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
         # infer them from equipment ownership.
         raw_characters = payload.get("characters", [])
         if not isinstance(raw_characters, list):
-            raise UserDataValidationError("快照 characters 必须是数组")
+            raise UserDataValidationError("The snapshot characters must be an array")
         declared_character_count = payload.get("character_count")
         if declared_character_count is not None:
             if _integer(declared_character_count, "snapshot character_count", minimum=0) != len(raw_characters):
@@ -156,7 +156,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
                 minimum=1,
             )
             if character_id in seen_character_ids or (character_slot, character_serial) in seen_character_uids:
-                raise UserDataValidationError("快照包含重复角色实例")
+                raise UserDataValidationError("The snapshot contains repeated character instances")
             seen_character_ids.add(character_id)
             seen_character_uids.add((character_slot, character_serial))
             normalized_characters.append((character_id, character_slot, character_serial))
@@ -181,7 +181,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建背包快照后未返回 snapshot_id")
+                raise UserDataError("After creating the inventory snapshot, snapshot_id was not returned")
             snapshot_id = int(cursor.lastrowid)
             for item, serial, slot, stats in normalized_items:
                 connection.execute(
@@ -370,7 +370,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
             connection.commit()
         except sqlite3.Error as exc:
             connection.rollback()
-            raise UserDataError("无法清理历史背包快照") from exc
+            raise UserDataError("Cannot clean up history inventory snapshots") from exc
 
         return {
             "retain_recent": raw_retain_recent,
@@ -525,7 +525,7 @@ class InventorySnapshotDaoMixin(UserDataDaoMixinHost):
 
         raw_snapshot_id = _integer(snapshot_id, "snapshot_id", minimum=1)
         if kind not in (None, "module", "core"):
-            raise UserDataValidationError("kind 必须是 module、core 或 None")
+            raise UserDataValidationError("kind must be module, core or None")
         conditions: list[str] = ["snapshot_id = ?"]
         parameters: list[Any] = [raw_snapshot_id]
         if kind is not None:

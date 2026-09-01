@@ -97,7 +97,7 @@ def parse_identify_items(
 def is_valid_identify_item(item) -> bool:
     if item is None or len(getattr(item, "sub_stats", {}) or {}) < 4:
         return False
-    bad_keywords = ("Nearby", "最多", "持续", "每层", "每有", "受到", "造成", "装备者", "角色位于")
+    bad_keywords = ("Nearby", "At most", "Duration", "Per floor", "For each", "Receive", "Deal", "Wearer", "Character located at")
     for name in item.sub_stats.keys():
         if any(keyword in str(name) for keyword in bad_keywords):
             return False
@@ -152,7 +152,7 @@ def _find_set_name_from_lines(processor, lines: list[dict]) -> str | None:
 
 def _find_tape_main_from_lines(processor, lines: list[dict]) -> str | None:
     for index, line in enumerate(lines):
-        if "\u4e3b\u5c5e\u6027" not in _chinese_only(line.get("text", "")):
+        if "Main stat" not in _chinese_only(line.get("text", "")):
             continue
         for nearby in lines[index + 1:index + 8]:
             matched = _match_tape_main_line(processor, nearby.get("text", ""), allow_fuzzy=True)
@@ -247,7 +247,7 @@ def process_identify_standard_forced(
                 if set_name and "未知" not in str(set_name):
                     break
             if not set_name:
-                set_name = "未知套装"
+                set_name = "Unknown set"
         raw_main_texts = processor.ocr_engine.extract_text(main_crop)
         raw_sub_texts = processor.ocr_engine.extract_text(sub_crop)
         if not raw_main_texts:
@@ -404,11 +404,11 @@ def synthesize_identify_cluster(
 
 def identify_stat_texts(lines: list[dict], forced_type: str | None = None) -> list[str]:
     bad_keywords = (
-        "Epic", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
-        "Wearer", "角色位于", "依旧生效", "推荐", "装配一个", "每装配",
+        "Epic", "Legendary", "Nearby", "At most", "Duration", "Per floor", "For each", "Receive", "Deal",
+        "Wearer", "Character located at", "Still takes effect", "Recommended", "Assemble one", "Per assembly",
     )
     good_keywords = ("增加", "提升", "增强", "%")
-    stat_keywords = ("暴击率", "暴击伤害", "伤害", "攻击力", "防御力", "生命值", "环合强度", "倾陷强度")
+    stat_keywords = ("暴击率", "暴击伤害", "Damage", "攻击力", "防御力", "生命值", "环合强度", "倾陷强度")
     texts = []
     for line in sorted(lines, key=lambda item: (item["box"][1], item["box"][0])):
         text = (line.get("text") or "").strip()
@@ -432,12 +432,12 @@ def is_identify_stat_candidate(text: str) -> bool:
     if not any(ch.isdigit() for ch in text):
         return False
     bad_keywords = (
-        "Epic", "传说", "附近", "最多", "持续", "每层", "每有", "受到", "造成",
-        "Wearer", "角色位于", "依旧生效", "推荐", "装配一个", "每装配", "UID",
+        "Epic", "Legendary", "Nearby", "At most", "Duration", "Per floor", "For each", "Receive", "Deal",
+        "Wearer", "Character located at", "Still takes effect", "Recommended", "Assemble one", "Per assembly", "UID",
     )
     if any(keyword in text for keyword in bad_keywords):
         return False
-    stat_keywords = ("暴击率", "暴击伤害", "伤害", "攻击力", "防御力", "生命值", "环合强度", "倾陷强度")
+    stat_keywords = ("暴击率", "暴击伤害", "Damage", "攻击力", "防御力", "生命值", "环合强度", "倾陷强度")
     return any(keyword in text for keyword in ("增加", "提升", "增强", "%")) or any(
         keyword in text for keyword in stat_keywords
     )

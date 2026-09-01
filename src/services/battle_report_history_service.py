@@ -91,7 +91,7 @@ class BattleReportHistoryService:
         if not self._context_is_current(dependencies):
             raise StaleBattleReportContextError("The battle report's account context has changed.")
         if not dependencies.user_database_path.is_file():
-            raise UserDataError("冻结账号的用户数据库不存在")
+            raise UserDataError("The frozen account's user database does not exist")
         user_dao = UserDataDao(
             dependencies.user_database_path,
             account_id=dependencies.account_id,

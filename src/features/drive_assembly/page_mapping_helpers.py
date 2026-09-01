@@ -257,7 +257,7 @@ DEFAULT_TAPE_SET_OPTIONS = {
     "静谧山庄": (1225.0, 960.0),
 }
 TAPE_SET_NAME_ALIASES = {
-    "缇娜的夜间酒馆": "缇娅的夜间酒馆",
+    "缇娜的夜间酒馆": "Tia's Night Tavern",
 }
 
 
@@ -293,7 +293,7 @@ DEFAULT_PAGE_CALIBRATION = PageCalibration()
 def _quality_control_name(quality: str) -> str:
     normalized = str(quality).strip().lower()
     if normalized not in TAPE_FILTER_QUALITY_ALIASES:
-        available = "、".join(["Blue/蓝色", "Purple/紫色", "Gold/Orange/橙色"])
+        available = "、".join(["Blue", "Purple", "Gold/Orange"])
         raise ValueError(f"未知品质: {quality}。可用品质: {available}")
     return TAPE_FILTER_QUALITY_ALIASES[normalized]
 

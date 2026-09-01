@@ -81,7 +81,7 @@ def _do_exec(self):
     sm = str(self.scan_group.checkedId())
     parse_only = not sel and sm in ("1", "2", "3")
     if not sel and not parse_only:
-        QMessageBox.warning(self.dialog_parent, "Tip", "请先选择目标角色！")
+        QMessageBox.warning(self.dialog_parent, "Tip", "Please select a target character first!")
         return
     total_drives = None
     capture_driver = "mouse"
@@ -123,7 +123,7 @@ def _do_exec(self):
             ret = QMessageBox.warning(
                 self.dialog_parent,
                 "All-screenshot parse",
-                "全部截图解析会读取文件夹根目录下所有截图，可能导致旧截图重复写入库存。\n\n如若产生库存异常，请重新全量扫描。\n\n确定继续吗？",
+                "A full-scan parse reads every screenshot in the folder root, which may re-write old screenshots into inventory.\n\nIf inventory becomes abnormal, re-run a full scan.\n\nAre you sure you want to continue?",
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No,
             )
@@ -286,13 +286,13 @@ def _start_vision_processing(self, replace_output=False, parse_scope="all"):
         config_dir=str(dependencies.config_dir),
     )
     self._progress_dlg = QProgressDialog(
-        "正在解析截图...",
+        "Parsing screenshots\u2026",
         "Cancel",
         0,
         100,
         self.dialog_parent,
     )
-    self._progress_dlg.setWindowTitle("截图解析进度")
+    self._progress_dlg.setWindowTitle("Screenshot parsing progress")
     self._progress_dlg.setMinimumWidth(400)
     self._progress_dlg.setAutoClose(False)
     self._progress_dlg.setAutoReset(False)
@@ -472,7 +472,7 @@ def _on_vision_done(self, stats):
         QMessageBox.information(
             self.dialog_parent,
             "Inventory data generated",
-            summary + "\n\n本次未配置角色优先级，已仅生成/更新 SQLite 背包快照，未进行配装计算。",
+            summary + "\n\nNo character priority was configured, so only the SQLite inventory snapshot was generated/updated; no loadout calculation was done.",
         )
         self._pending_parse_only = False
         return
@@ -571,14 +571,12 @@ def _start_gamepad_scan(
     action_hint = ""
     if self._gamepad_post_actions_enabled:
         action_hint = (
-            "\n\n已启用扫描后管理：扫描解析后会继续计算并同步弃置/锁定状态。"
-            "\n扫描开始后不要切换排序、筛选、滚动或手动操作背包。"
+            "\n\nPost-scan management is on: after parsing, discard/lock states are still calculated and synced. Do not change sorting, filtering, scrolling, or manually manipulate the inventory after the scan starts."
         )
     ret = QMessageBox.question(
         self.dialog_parent,
         "Full-scan preparation",
-        "点击“确定”后程序会最小化并准备开始全量扫描。\n\n"
-        "请切换至游戏的驱动仓库页面。\n"
+        "After you click \u201cOK\u201d, the program will minimize and get ready to start a full scan.\n\nSwitch to the game's drive warehouse page.\n"
         + (
             "Scroll the list to the top; after the countdown the app clicks with random grid offsets and scrolls through the screenshots."
             if capture_driver == "mouse"
@@ -629,7 +627,7 @@ def _start_gamepad_scan(
     self._gamepad_worker.processing_done.connect(self._on_gamepad_pipeline_done)
     self._gamepad_worker.error.connect(self._on_gamepad_error)
     self._start_scan_hotkeys(capture_driver)
-    label = "Mouse" if capture_driver == "mouse" else "手柄"
+    label = "Mouse" if capture_driver == "mouse" else "Gamepad"
     self.btn_run.setText(f"⏳  {label}扫描/解析中... ({self._hotkey_manager.configuration.stop} 停止)")
     self._gamepad_worker.start()
 

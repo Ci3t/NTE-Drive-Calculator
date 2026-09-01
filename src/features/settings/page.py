@@ -98,7 +98,7 @@ def _build_sync_card(window):
     window._sync_settle_spin.setSingleStep(0.5)
     window._sync_settle_spin.setSuffix(" s")
     window._sync_settle_spin.setValue(float(settings["inventory_settle_seconds"]))
-    form.addRow("内容稳定等待:", window._sync_settle_spin)
+    form.addRow("Content stability wait:", window._sync_settle_spin)
 
     window._snapshot_retention_spin = NoWheelSpinBox()
     window._snapshot_retention_spin.setRange(1, 365)
@@ -109,12 +109,12 @@ def _build_sync_card(window):
     window._snapshot_retention_spin.setToolTip(
         "Always keep the current snapshot and any snapshot referenced by saved assembly plans."
     )
-    form.addRow("历史快照保留:", window._snapshot_retention_spin)
+    form.addRow("History snapshot retention:", window._snapshot_retention_spin)
 
     window._sync_capture_device_edit = QLineEdit()
     window._sync_capture_device_edit.setPlaceholderText("Only fill this in for special cases")
     window._sync_capture_device_edit.setText(settings.get("capture_device_id") or "")
-    form.addRow("抓取网卡:", window._sync_capture_device_edit)
+    form.addRow("Capture NIC:", window._sync_capture_device_edit)
 
     window._sync_auto_start_toggle = QCheckBox("After the software starts, it waits for the backpack in the background")
     window._sync_auto_start_toggle.setChecked(
@@ -141,7 +141,7 @@ def _build_sync_card(window):
         raw_capture_open_button.setEnabled(False)
     raw_capture_row.addWidget(raw_capture_open_button)
     raw_capture_row.addStretch()
-    form.addRow("诊断抓包:", raw_capture_row)
+    form.addRow("Packet capture diagnosis:", raw_capture_row)
     card.layout().addLayout(form)
 
     save_button = QPushButton("Save sync settings")
@@ -389,7 +389,7 @@ def build_settings_page(
     cap_row.setSpacing(8)
     window._hk_capture_edit = QKeySequenceEdit(QKeySequence(window._hk_capture))
     window._hk_capture_edit.setMaximumWidth(160)
-    cap_row.addWidget(QLabel("全局截图按键:"))
+    cap_row.addWidget(QLabel("Global screenshot key:"))
     cap_row.addWidget(window._hk_capture_edit)
     cap_row.addStretch()
     form.addRow(cap_row)
@@ -398,7 +398,7 @@ def build_settings_page(
     finish_row.setSpacing(8)
     window._hk_finish_edit = QKeySequenceEdit(QKeySequence(window._hk_finish))
     window._hk_finish_edit.setMaximumWidth(160)
-    finish_row.addWidget(QLabel("截图完成按键:"))
+    finish_row.addWidget(QLabel("Screenshot-done key:"))
     finish_row.addWidget(window._hk_finish_edit)
     finish_row.addStretch()
     form.addRow(finish_row)
@@ -479,7 +479,7 @@ def build_settings_page(
     about_card = window._card("About us")
     about_row = QHBoxLayout()
     about_row.setSpacing(10)
-    author_bilibili_btn = QPushButton("作者B站")
+    author_bilibili_btn = QPushButton("Author on Bilibili")
     author_bilibili_btn.clicked.connect(window._open_bilibili_homepage)
     project_btn = QPushButton("Project page")
     project_btn.clicked.connect(window._open_project_homepage)
@@ -504,7 +504,7 @@ def build_settings_page(
     count = len(screenshot_files)
     size_mb = sum(f.stat().st_size for f in screenshot_files) / (1024 * 1024) if screenshot_files else 0
 
-    screenshot_card = window._card("截图文件管理")
+    screenshot_card = window._card("Screenshot file management")
     window._ss_info = QLabel(f"当前截图: {count} 个 · {size_mb:.1f} MB")
     screenshot_card.layout().addWidget(window._ss_info)
     screenshot_row = QHBoxLayout()

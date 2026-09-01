@@ -216,7 +216,7 @@ def _make_bonus_mode_switch(self, default_mode, on_change):
         "QPushButton:checked{background:#1f6feb22;color:#58a6ff;border-color:#58a6ff}"
         "QPushButton:hover{border-color:#58a6ff;color:#c9d1d9}"
     )
-    mode_defs = [("equipment", "空幕属性汇总"), ("character", "角色属性汇总")]
+    mode_defs = [("equipment", "Screen stat summary"), ("character", "Character attribute summary")]
     for index, (mode, label) in enumerate(mode_defs):
         btn = QPushButton(label)
         btn.setCheckable(True)
@@ -258,8 +258,8 @@ def _bonus_stat_weight(self, role_name, stat, mode="equipment"):
         return 0.0
     panel_components = {
         "总攻击力": ("攻击力白值", "攻击力%", "攻击力"),
-        "总生命值": ("生命白值", "生命值%", "生命值"),
-        "总防御力": ("防御力白值", "防御力%", "防御力"),
+        "总生命值": ("Flat HP", "生命值%", "生命值"),
+        "总防御力": ("Flat DEF", "防御力%", "防御力"),
     }
     candidates = panel_components.get(stat, (stat,)) if mode == "character" else (stat,)
     return max((self._stat_w(candidate, weights) for candidate in candidates), default=0.0)
@@ -297,7 +297,7 @@ def _format_panel_value(self, stat, value):
 def _display_bonus_stat_label(stat):
     """Compact attribute-damage labels without changing their calculation keys."""
     label = str(stat or "")
-    if "属性" in label and "伤害" in label:
+    if "属性" in label and "Damage" in label:
         return f"{label.split('属性', 1)[0]}属性伤害"
     return label
 
@@ -487,9 +487,9 @@ def _bonus_comparison_widget(
     if compact:
         aligned = aligned[:4]
     colored_stats = {item.get("stat") for item in aligned[:4]} if mode == "character" else None
-    old_title = old_title or ("Old" if compact else "旧方案")
-    new_title = new_title or ("New" if compact else "新方案")
-    old_empty = "No saved loadouts" if not has_old else ("暂无属性变化" if compact else "暂无可汇总属性")
+    old_title = old_title or ("Old" if compact else "Old plan")
+    new_title = new_title or ("New" if compact else "New plan")
+    old_empty = "No saved loadouts" if not has_old else ("No attribute changes" if compact else "No attributes to summarize")
     old_column = self._bonus_comparison_column(
         old_title,
         aligned,
@@ -504,7 +504,7 @@ def _bonus_comparison_widget(
         new_title,
         aligned,
         "new",
-        "No attribute changes" if compact and not aligned else "暂无可汇总属性",
+        "No attribute changes" if compact and not aligned else "No attributes to summarize",
         priority_stats=priority_stats,
         role_name=role_name,
         mode=mode,

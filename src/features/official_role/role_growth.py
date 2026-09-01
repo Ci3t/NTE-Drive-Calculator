@@ -132,9 +132,9 @@ def _build_base_group(window, character_id: int, detail: dict, editor: dict) -> 
     stats_grid.setVerticalSpacing(8)
     stat_values = {}
     stat_specs = (
-        ("生命白值", "hp_base"),
+        ("Flat HP", "hp_base"),
         ("攻击力白值", "atk_base"),
-        ("防御力白值", "def_base"),
+        ("Flat DEF", "def_base"),
         ("暴击率%", "crit_rate"),
         ("暴击伤害%", "crit_damage"),
     )
@@ -296,7 +296,7 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
     fork_combo.addItem("No arc plate equipped", None)
     for fork in detail["forks"]:
         exclusive = str(character_id) in {str(value) for value in fork.get("exclusive_character_ids") or []}
-        suffix = "(exclusive)" if exclusive else "（常驻同类型）"
+        suffix = "(exclusive)" if exclusive else "(always-on same type)"
         fork_combo.addItem(f"{fork.get('name_zh') or fork['fork_id']} {suffix}", fork["fork_id"])
     fork_index = fork_combo.findData(profile.get("fork_id"))
     fork_combo.setCurrentIndex(fork_index if fork_index >= 0 else 0)
@@ -318,14 +318,14 @@ def _build_fork_group(window, character_id: int, detail: dict, editor: dict) -> 
     margin_label.setStyleSheet("color:#ffaa00;font-weight:bold;font-size:13px;")
     identity.addWidget(margin_label)
     layout.addLayout(identity)
-    base_label = QLabel("基础加成：")
+    base_label = QLabel("Base bonus:")
     base_label.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(base_label)
     stats_widget = QWidget()
     stats_layout = QVBoxLayout(stats_widget)
     stats_layout.setContentsMargins(0, 0, 0, 0)
     layout.addWidget(stats_widget)
-    effect_label = QLabel("技能描述：")
+    effect_label = QLabel("Skill description:")
     effect_label.setStyleSheet("font-weight:bold;color:#58a6ff;")
     layout.addWidget(effect_label)
     effect_text = QLabel()

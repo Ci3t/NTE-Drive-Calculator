@@ -384,7 +384,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
 
         self._strategy_group = QButtonGroup(self)
         self._strategy_buttons: dict[str, QPushButton] = {}
-        for label, value in (("Balanced", "balanced"), ("少角冲分", "focused")):
+        for label, value in (("Balanced", "balanced"), ("Few-character score push", "focused")):
             button = QPushButton(label)
             button.setObjectName("rewindStrategy")
             button.setCheckable(True)
@@ -408,7 +408,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
             self._grade_group.addButton(button)
             self._grade_buttons[grade] = button
             grade_row.addWidget(button)
-        self._custom_target_button = QPushButton("自选")
+        self._custom_target_button = QPushButton("Custom")
         self._custom_target_button.setObjectName("rewindStrategy")
         self._custom_target_button.setCheckable(True)
         self._custom_target_button.setChecked(self._target_threshold_mode == "custom")
@@ -484,7 +484,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
         summary.setWordWrap(False)
         summary.setStyleSheet(themed_style("color:#c9d1d9"))
         selection_row.addWidget(summary, 1)
-        button = QPushButton("Choose score-push characters" if main else "选择角色")
+        button = QPushButton("Choose score-push characters" if main else "Select characters")
         button.setObjectName("btnAction")
         button.setEnabled(False)
         button.clicked.connect(self._choose_main_roles if main else self._choose_target_roles)
@@ -647,8 +647,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
         QMessageBox.information(
             self,
             "Cultivation-strategy notes",
-            "· 全面均衡：优先补培养角色中没达到目标评分的驱动，并兼顾库存\n"
-            "· 少角冲分：只看冲分角色，优先补缺分更多的驱动",
+            "\u00b7 Balanced: top up the drives that did not reach the target score on the characters being trained, while also considering inventory\n\u00b7 Few-character score push: only look at the score-push characters, and top up the drives that add the most missing score",
         )
 
     def _show_grade_help(self) -> None:
@@ -656,15 +655,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
         message.setWindowTitle("Self-selected-grade notes")
         message.setIcon(QMessageBox.Icon.NoIcon)
         message.setText(
-            "D：0%\n"
-            "C：20%\n"
-            "B：30%\n"
-            "A：40%\n"
-            "S：50%\n"
-            "SS：60%\n"
-            "SSS：70%\n"
-            "ACE：80%\n"
-            "自选：以填写百分比为准",
+            "D: 0%\nC: 20%\nB: 30%\nA: 40%\nS: 50%\nSS: 60%\nSSS: 70%\nACE: 80%\nCustom: use the entered percentage",
         )
         message.exec()
 
@@ -722,7 +713,7 @@ class _RewindRecommendationDialog(RewindExecutionUiMixin, RewindSlotUiMixin, QDi
         self._render_message("No recommendation generated", message)
 
     def _render_loading(self) -> None:
-        self._render_message("Generating recommendation", "已打开倒带推荐，正在后台读取快照并匹配角色评分质量…")
+        self._render_message("Generating recommendation", "The rewind recommendation is open; the background is reading snapshots and matching character-score quality\u2026")
 
     def _render_message(self, title: str, detail: str) -> None:
         while self._result_tabs.count():

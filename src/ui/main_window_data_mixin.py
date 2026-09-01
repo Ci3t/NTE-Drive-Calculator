@@ -34,11 +34,11 @@ class MainWindowDataMixin:
         if not self._log_enabled:
             return
         c = theme_color("#8b949e")
-        if any(k in msg for k in ("ERROR", "error", "Failed", "崩溃")):
+        if any(k in msg for k in ("ERROR", "error", "Failed", "Crash")):
             c = "#f85149"
         elif any(k in msg for k in ("WARNING", "warning", "Warning")):
             c = "#d2991d"
-        elif any(k in msg for k in ("SUCCESS", "Done", "完毕")):
+        elif any(k in msg for k in ("SUCCESS", "Done", "Done")):
             c = "#3fb950"
         self.log_view.moveCursor(QTextCursor.End)
         self.log_view.setTextColor(QColor(c))
@@ -63,7 +63,7 @@ class MainWindowDataMixin:
             label.setText(f"详细日志：{path.name}")
             label.setToolTip(str(path))
             return
-        label.setText("详细日志：未启用")
+        label.setText("Detailed log: disabled")
         label.setToolTip("")
 
     def _toggle_log(self, enabled, *, reason="settings"):
@@ -83,7 +83,7 @@ class MainWindowDataMixin:
                     toggle.blockSignals(False)
                 self._ui_preferences["log_enabled"] = False
                 self._save_ui_preferences()
-                QMessageBox.warning(self, "Run log", "无法创建运行日志文件，请检查日志目录是否可写")
+                QMessageBox.warning(self, "Run log", "Can't create the run log; check that the log folder is writable.")
                 self._refresh_log_session_status()
                 return
             self._log_enabled = True
@@ -105,7 +105,7 @@ class MainWindowDataMixin:
         self._save_ui_preferences()
         self.log_frame.setVisible(False)
         self.log_view.clear()
-        self.log_view.insertPlainText("(日志已关闭)\n")
+        self.log_view.insertPlainText("(logs off)\n")
         self._refresh_log_session_status()
 
     # ── Data
@@ -239,7 +239,7 @@ class MainWindowDataMixin:
             account.account_data_root,
         )
         if plan.total_count == 0:
-            QMessageBox.information(self, "Clean", "没有需要清理的文件。")
+            QMessageBox.information(self, "Clean", "No files need cleaning up.")
             return
         if (
             QMessageBox.question(
@@ -254,5 +254,5 @@ class MainWindowDataMixin:
                 QMessageBox.warning(self, "Cleanup done", f"有 {len(result.failed_files)} 个文件删除失败，可能正在被占用。")
             if plan.baseline_missing:
                 QMessageBox.warning(
-                    self, "Cleanup done", "注意：丢失用于对比的截图，请重新全量扫描，或不要使用全自动增量扫描。"
+                    self, "Cleanup done", "Note: the reference screenshot is missing. Run a full scan again, or stop using auto incremental scanning."
                 )

@@ -224,7 +224,7 @@ class AppContext:
                 self._nte_core_lifecycle is not None
                 and self._nte_core_lifecycle is not lifecycle
             ):
-                raise ValueError("nte-core 生命周期服务已经注册")
+                raise ValueError("nte-core lifecycle service is already registered")
             self._nte_core_lifecycle = lifecycle
 
         def unregister() -> None:

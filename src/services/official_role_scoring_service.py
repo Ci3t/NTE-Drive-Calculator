@@ -110,7 +110,7 @@ def calculate_official_role_margins(detail: Mapping[str, Any], context_key: str)
         "damage": base_damage,
         "rows": rows,
         "context_key": context_key,
-        "warning": "精炼被保存为官方弧盘指针；其条件被动尚未规范化为静态数值。",
+        "warning": "Refinement was saved as the official Arc Disk pointer; its conditional passive has not yet been normalized to static values.",
     }
 
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 
 ABILITY_DAMAGE_STAT = "Attribute-damage%"
-LEGACY_ABILITY_DAMAGE_STAT = "Element" + "伤害%"
+LEGACY_ABILITY_DAMAGE_STAT = "Element" + "Damage%"
 
 
 def _as_float(value, default: float = 0.0) -> float:

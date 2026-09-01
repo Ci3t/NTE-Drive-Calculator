@@ -98,7 +98,7 @@ def _save_profiles(window, *, show_message: bool = True) -> bool:
     dirty_ids = list(getattr(window, "_official_role_dirty_ids", set()))
     if not dirty_ids:
         if show_message:
-            QMessageBox.information(window, "Save", "当前没有需要保存的角色修改。")
+            QMessageBox.information(window, "Save", "No character changes need saving.")
         return True
     try:
         updates = []
@@ -132,7 +132,7 @@ def _save_profiles(window, *, show_message: bool = True) -> bool:
     window._official_role_dirty_ids.clear()
     window._my_role_dirty = False
     if show_message:
-        QMessageBox.information(window, "Save", "角色养成指针已保存到当前账号数据库。")
+        QMessageBox.information(window, "Save", "The character-development pointer is saved to the account database.")
     _refresh_my_role(window)
     return True
 
@@ -166,7 +166,7 @@ def _reset_current_role(window) -> None:
     answer = QMessageBox.question(
         window,
         "Reset current character",
-        "将当前角色的等级、觉醒、技能和弧盘恢复为公共模板。\n额外形状与账号基础权重不会重置，是否继续？",
+        "Reset this character's level, awakening, skills and Arc Disk to the public template?\nExtra shapes and account base weights are not reset. Continue?",
         QMessageBox.Yes | QMessageBox.Cancel,
         QMessageBox.Cancel,
     )
@@ -178,14 +178,14 @@ def _reset_current_role(window) -> None:
         QMessageBox.warning(window, "Reset failed", str(exc))
         return
     _reload_current_role_tab(window, character_id)
-    QMessageBox.information(window, "Reset", "当前角色与弧盘已恢复为公共模板。")
+    QMessageBox.information(window, "Reset", "The current character and arc plate are restored to the public template.")
 
 
 def _reset_all_roles(window) -> None:
     answer = QMessageBox.question(
         window,
         "Reset all characters",
-        "将当前账号所有角色的等级、觉醒、技能和弧盘恢复为公共模板。\n额外形状与账号基础权重不会重置，是否继续？",
+        "Reset every character in this account to the public template's level, awakening, skills and Arc Disk?\nExtra shapes and account base weights are not reset. Continue?",
         QMessageBox.Yes | QMessageBox.Cancel,
         QMessageBox.Cancel,
     )

@@ -90,7 +90,7 @@ def _build_weight_group(
         )
         table = QTableWidget(len(ordered_ids), 4)
         table.setObjectName("officialRoleWeightTable")
-        table.setHorizontalHeaderLabels(["Stat", "基础权重", "直伤权重", "最终权重"])
+        table.setHorizontalHeaderLabels(["Stat", "Base weight", "Direct-damage weight", "Final weight"])
         table.setEditTriggers(QTableWidget.NoEditTriggers)
         table.setSelectionBehavior(QTableWidget.SelectRows)
         table.verticalHeader().setVisible(False)

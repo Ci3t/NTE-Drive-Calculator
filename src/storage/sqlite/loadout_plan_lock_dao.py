@@ -42,9 +42,9 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
     @staticmethod
     def _validate_lockable_plan(plan: Mapping[str, Any], *, is_current_slot_plan: bool) -> None:
         if not is_current_slot_plan:
-            raise UserDataValidationError("只能锁定配装槽位当前方案")
+            raise UserDataValidationError("Only the loadout slot's current plan can be locked")
         if not LoadoutPlanLockDaoMixin._is_role_loadout_plan(plan):
-            raise UserDataValidationError("只有活动角色配装方案可以锁定")
+            raise UserDataValidationError("Only active characters' loadout plans can be locked")
         assignments = tuple(plan.get("assignments") or ())
         if not assignments:
             raise UserDataValidationError("An empty plan can't be locked")
@@ -74,7 +74,7 @@ class LoadoutPlanLockDaoMixin(UserDataDaoMixinHost):
                 is_current_slot_plan=self.is_current_loadout_slot_plan(raw_plan_id),
             )
         elif not self.is_current_loadout_slot_plan(raw_plan_id):
-            raise UserDataValidationError("只能解除配装槽位当前方案的锁定")
+            raise UserDataValidationError("Only the loadout slot's current plan lock can be released")
         if bool(plan.get("allocation_locked")) == target:
             return False
         connection = self._db()

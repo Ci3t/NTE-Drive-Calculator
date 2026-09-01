@@ -49,7 +49,7 @@ class BaseEquipment(BaseModel):
 class Drive(BaseEquipment):
     item_type: Literal["drive"] = "drive"
     shape_id: str
-    set_name: str = "未知套装"
+    set_name: str = "Unknown set"
     main_stats: Dict[str, float] = Field(default_factory=dict)
 
     @model_validator(mode='after')

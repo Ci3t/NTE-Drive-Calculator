@@ -53,10 +53,10 @@ def _open_raw_capture_directory(self):
         directory.mkdir(parents=True, exist_ok=True)
         opened = QDesktopServices.openUrl(QUrl.fromLocalFile(str(directory)))
     except OSError as exc:
-        QMessageBox.warning(self, "诊断抓包", f"无法打开抓包目录：{exc}")
+        QMessageBox.warning(self, "Packet capture diagnosis", f"无法打开抓包目录：{exc}")
         return
     if not opened:
-        QMessageBox.information(self, "诊断抓包", f"抓包目录：\n{directory}")
+        QMessageBox.information(self, "Packet capture diagnosis", f"抓包目录：\n{directory}")
 
 def _save_sync_settings(self):
     try:
@@ -76,7 +76,7 @@ def _save_sync_settings(self):
         if was_running:
             self._stop_inventory_sync()
             self._start_inventory_sync()
-        QMessageBox.information(self,"Sync settings","同步设置已保存。")
+        QMessageBox.information(self,"Sync settings","Sync settings saved.")
         return settings
     except Exception as exc:
         QMessageBox.warning(self,"Sync settings",f"保存失败：{exc}")
@@ -85,7 +85,7 @@ def _save_sync_settings(self):
 def _prune_inventory_snapshots(self):
     current_worker = getattr(self, "_snapshot_prune_worker", None)
     if current_worker is not None and current_worker.isRunning():
-        QMessageBox.information(self, "Snapshot maintenance", "历史快照正在清理，请等待当前任务完成。")
+        QMessageBox.information(self, "Snapshot maintenance", "History snapshots are being cleaned up; wait for the current task to finish.")
         return
     retain_recent = self._snapshot_retention_spin.value()
     message = (
@@ -181,8 +181,8 @@ def _on_inventory_sync_state(self,state):
         "saving":"active","listening":"success","error":"error","stopped":"neutral",
     }.get(state.phase,"neutral")
     label={
-        "starting":"Starting","waiting":"等待进入游戏","collecting":"接收中",
-        "saving":"Saving\u2026","listening":"后台监听","error":"同步异常","stopped":"已停止",
+        "starting":"Starting","waiting":"Waiting to enter the game","collecting":"Receiving",
+        "saving":"Saving\u2026","listening":"Listening in background","error":"Sync error","stopped":"Stopped",
     }.get(state.phase,state.phase)
     set_status_badge(self.home_sync_badge,label,tone)
     detail=state.message

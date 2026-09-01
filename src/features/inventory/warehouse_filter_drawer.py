@@ -250,7 +250,7 @@ class WarehouseFilterDrawer(QFrame):
         self.drive_tab.setChecked(self._page_kind == "module")
         if self._page_kind == "core":
             self._add_section(
-                "套装",
+                "Set",
                 self._catalog.item_types,
                 "item_type_ids",
                 self._draft.item_type_ids,
@@ -258,7 +258,7 @@ class WarehouseFilterDrawer(QFrame):
             )
         else:
             grouped_shape_ids: set[str] = set()
-            for size, title in ((2, "Type II drive"), (3, "III型驱动"), (4, "IV型驱动")):
+            for size, title in ((2, "Type II drive"), (3, "Type III drive"), (4, "Type IV drive")):
                 options = tuple(
                     option
                     for option in self._catalog.item_types
@@ -288,7 +288,7 @@ class WarehouseFilterDrawer(QFrame):
         self._add_section("Quality", self._catalog.qualities, "qualities", self._draft.qualities)
         if self._page_kind == "core":
             self._add_section(
-                "主属性",
+                "Main stat",
                 self._catalog.main_properties,
                 "main_property_ids",
                 self._draft.main_property_ids,

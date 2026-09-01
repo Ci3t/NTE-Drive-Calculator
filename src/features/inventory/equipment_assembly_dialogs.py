@@ -36,9 +36,9 @@ def assembly_report_dialog(
             f"{expected_role_count - role_count} 个未完成。"
         )
     if missing:
-        lines.append("未找到角色：" + "、".join(str(role) for role in missing))
+        lines.append("Character not found:" + "、".join(str(role) for role in missing))
     if skipped:
-        lines.append("跳过角色：" + "、".join(str(role) for role in skipped))
+        lines.append("Characters skipped:" + "、".join(str(role) for role in skipped))
     if duplicates:
         lines.append(f"重复识别角色槽位：{len(duplicates)} 个。")
     if unrecognized:

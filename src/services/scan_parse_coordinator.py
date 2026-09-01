@@ -92,7 +92,7 @@ class ScanParseCoordinator:
         )
         self.capture_queue_maxsize = int(capture_queue_maxsize)
         if self.capture_queue_maxsize < 0:
-            raise ValueError("capture_queue_maxsize 不能小于 0")
+            raise ValueError("capture_queue_maxsize cannot be less than 0")
         self.state_detector = state_detector or (lambda _path: "normal")
         self.sleep_fn = sleep_fn
         self._scan_done_emitted = False
@@ -114,13 +114,13 @@ class ScanParseCoordinator:
 
         if self.parse_during_scan:
             if self.capture_queue_maxsize == UNBOUNDED_CAPTURE_QUEUE_MAXSIZE:
-                logger.info("全量扫描解析模式: 边扫边解析，快速鼠标路径允许截图路径积压。")
+                logger.info("Full-scan parse mode: scan and parse together; the fast mouse path allows screenshot-path backlog.")
             else:
-                logger.info("全量扫描解析模式: 边扫边解析。")
+                logger.info("Full-scan parse mode: scan and parse together.")
         elif self.low_load_mode:
-            logger.info("全量扫描解析模式: 异常兼容，扫描完成后以更低负载解析截图。")
+            logger.info("Full-scan parse mode: exception-compatible; parse screenshots at lower load after scanning finishes.")
         else:
-            logger.info("全量扫描解析模式: 低负载，扫描完成后再解析截图。")
+            logger.info("Full-scan parse mode: low-load; parse screenshots after scanning finishes.")
 
         def parse_worker() -> None:
             assert captured_queue is not None

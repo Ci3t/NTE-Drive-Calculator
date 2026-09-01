@@ -43,11 +43,11 @@ from src.storage.sqlite.user_data_dao import UserDataDao
 from src.ui.widgets import NoWheelComboBox
 
 
-ROLE_SCOPE_OPTIONS = (("All characters", "all"), ("所选角色", "selected"))
-QUALITY_SCOPE_OPTIONS = (("All", "all"), ("仅金品质", "gold"), ("仅金紫品质", "gold_purple"))
-TYPE_SCOPE_OPTIONS = (("All", "all"), ("仅驱动", "drive"), ("仅卡带", "tape"))
-STATE_ACTION_OPTIONS = (("Skip", "skip"), ("正常处理", "normal"))
-SUB_MATCH_OPTIONS = (("Any one", 1), ("任意两个", 2), ("任意三个", 3), ("任意四个", 4))
+ROLE_SCOPE_OPTIONS = (("All characters", "all"), ("Selected character", "selected"))
+QUALITY_SCOPE_OPTIONS = (("All", "all"), ("Gold grade only", "gold"), ("Gold and purple grades only", "gold_purple"))
+TYPE_SCOPE_OPTIONS = (("All", "all"), ("Drives only", "drive"), ("Tapes only", "tape"))
+STATE_ACTION_OPTIONS = (("Skip", "skip"), ("Normal handling", "normal"))
+SUB_MATCH_OPTIONS = (("Any one", 1), ("Any two", 2), ("Any three", 3), ("Any four", 4))
 
 
 def scan_post_action_config_path(user_config_dir: Path) -> Path:
@@ -172,13 +172,13 @@ def _preserve_rule_summary(rule: dict) -> str:
             mode = "Any four"
         else:
             try:
-                mode = {1: "Any one", 2: "任意两个", 3: "任意三个", 4: "任意四个"}.get(int(raw_mode), "任意一个")
+                mode = {1: "Any one", 2: "Any two", 3: "Any three", 4: "Any four"}.get(int(raw_mode), "Any one")
             except (TypeError, ValueError):
                 mode = "Any one"
         parts.append(f"副：{_rule_summary_values(rule['sub_stats'])}（{mode}）")
     if rule.get("required_sub_stats"):
         parts.append(f"必含：{_rule_summary_values(rule['required_sub_stats'])}")
-    return "｜".join(parts) or "未设置词条条件"
+    return "｜".join(parts) or "No stat condition set"
 
 
 from src.features.scanning.preserve_rule_editor import PreserveRuleEditor
@@ -220,7 +220,7 @@ class ScanPostActionDialog(QDialog):
         self._build_ui()
 
     def _style_toggle_button(self, button: QPushButton, checked: bool) -> None:
-        button.setText("Enabling" if checked else "关闭中")
+        button.setText("Enabling" if checked else "Disabling")
         if checked:
             button.setStyleSheet(
                 "QPushButton{background:#238636;color:#fff;border:1px solid #2ea043;"
@@ -271,8 +271,8 @@ class ScanPostActionDialog(QDialog):
         root.setSpacing(12)
         modules = QHBoxLayout()
         modules.setSpacing(14)
-        modules.addWidget(self._build_module_panel("discard", "Discard module", "最高评分低于等于"), 1)
-        modules.addWidget(self._build_module_panel("lock", "Lock module", "最高评分高于等于"), 1)
+        modules.addWidget(self._build_module_panel("discard", "Discard module", "Highest score below or equal to"), 1)
+        modules.addWidget(self._build_module_panel("lock", "Lock module", "Highest score above or equal to"), 1)
         root.addLayout(modules)
         root.addLayout(self._scoring_footer)
         root.addStretch()
@@ -345,7 +345,7 @@ class ScanPostActionDialog(QDialog):
         layout.addWidget(enabled)
         details = QVBoxLayout()
         details.setSpacing(3)
-        name = QLabel(str(rule.get("name") or "未命名规则"))
+        name = QLabel(str(rule.get("name") or "Unnamed rule"))
         name.setStyleSheet(themed_style("font-weight:700;color:#c9d1d9"))
         summary = QLabel(_preserve_rule_summary(rule))
         summary.setStyleSheet(themed_style("color:#8b949e"))
@@ -363,7 +363,7 @@ class ScanPostActionDialog(QDialog):
         type_badge.setStyleSheet(themed_style(
             "color:#58a6ff;border:1px solid #1f6feb;border-radius:6px;padding:1px 7px"
         ))
-        action_label = "Lock directly" if rule.get("action") == "lock" else "仅保留"
+        action_label = "Lock directly" if rule.get("action") == "lock" else "Keep only"
         action_badge = QLabel(action_label)
         action_badge.setFixedHeight(compact_height)
         action_badge.setStyleSheet(themed_style(
@@ -422,23 +422,23 @@ class ScanPostActionDialog(QDialog):
         if not 0 <= index < len(self._preserve_rules):
             return
         duplicate = copy.deepcopy(self._preserve_rules[index])
-        duplicate["name"] = f"{duplicate.get('name') or '未命名规则'} 副本"
+        duplicate["name"] = f"{duplicate.get('name') or 'Unnamed rule'} 副本"
         self._preserve_rules.insert(index + 1, duplicate)
         self._render_preserve_rules()
 
     def _delete_preserve_rule(self, index: int) -> None:
         if not 0 <= index < len(self._preserve_rules):
             return
-        if QMessageBox.question(self, "Delete rule", "确定删除这条预留规则？") != QMessageBox.Yes:
+        if QMessageBox.question(self, "Delete rule", "Confirm deleting this placeholder rule?") != QMessageBox.Yes:
             return
         del self._preserve_rules[index]
         self._render_preserve_rules()
 
     def _module_help_text(self, key: str) -> str:
         if key == "discard":
-            action = "· 评分不高于设定等级时弃置\n· 不满足规则时取消弃置"
+            action = "\u00b7 Discard when the score is at or below the set grade\n\u00b7 Cancel discard when the rules are not met"
         else:
-            action = "· 评分达到设定等级时锁定\n· 不满足规则时解除锁定"
+            action = "\u00b7 Lock when the score reaches the set grade\n\u00b7 Unlock when the rules are not met"
         return (
             f"{action}\n"
             "· 角色范围：决定按哪些角色评分\n"

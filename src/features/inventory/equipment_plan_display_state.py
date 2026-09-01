@@ -177,7 +177,7 @@ def _sqlite_plan_display_state(
                 main_value = snapshot_main_value
             tape = {
                 EQUIP_UID: uid,
-                EQUIP_SET_NAME: suit_names.get(str(item.get("suit_id") or ""), str(item.get("suit_id") or "未知套装")),
+                EQUIP_SET_NAME: suit_names.get(str(item.get("suit_id") or ""), str(item.get("suit_id") or "Unknown set")),
                 EQUIP_MAIN_STATS: main_stat,
                 # Keep the exact snapshot value.  The card and both attribute
                 # summaries must not replace an imported core stat with a
@@ -271,7 +271,7 @@ def _sqlite_inventory_item_display(row, suit_names):
                 if row.get("virtual")
                 else suit_names.get(
                     str(row.get("suit_id") or ""),
-                    str(row.get("suit_id") or "未知套装"),
+                    str(row.get("suit_id") or "Unknown set"),
                 )
             ),
             EQUIP_MAIN_STATS: main_stat,

@@ -77,7 +77,7 @@ class RewindExecutionDialog(QDialog):
         customization_header.addWidget(QLabel("Drive customization"))
         customization_help = QPushButton("?")
         customization_help.setObjectName("rewindCustomizationHelp")
-        customization_help.setToolTip("查看三种驱动定制方式的区别")
+        customization_help.setToolTip("View the difference between the three drive customization methods")
         customization_help.setStyleSheet(themed_style(
             "QPushButton{background:transparent;border:1px solid #30363d;border-radius:10px;"
             "color:#8b949e;font-size:11px;font-weight:700;padding:2px 7px;"
@@ -162,10 +162,7 @@ class RewindExecutionDialog(QDialog):
         QMessageBox.information(
             self,
             "Drive-customization notes",
-            "· 否：使用随机驱动，十连固定消耗 600。\n"
-            "· 是且不做更改：沿用游戏内当前自定义候选。\n"
-            "· 是且应用方案：先把已保存的八槽推荐写入游戏，再按识别价格十连。\n\n"
-            "初级难度没有驱动定制，蓝色品质单选时只能选择“否”。",
+            "\u00b7 No: use a random drive, a 10-pull costs a fixed 600.\n\u00b7 Yes and make no changes: keep the current in-game custom candidate.\n\u00b7 Yes and apply the plan: first write the saved 8-slot recommendation to the game, then 10-pull by the recognized price.\n\nPrimary difficulty has no drive customization; when Blue grade is single-selected, you can only pick \u201cNo\u201d.",
         )
 
 

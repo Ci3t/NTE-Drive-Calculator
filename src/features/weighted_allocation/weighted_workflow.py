@@ -391,7 +391,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         None,
     )
     if role_option is None:
-        QMessageBox.warning(window, "Cannot replace", "当前角色结果已变化，请重新计算。")
+        QMessageBox.warning(window, "Cannot replace", "The current character result has changed; recompute.")
         return
 
     same_role_uids = {item.uid for item in role_option.assignments if item.uid != assignment.uid}
@@ -480,7 +480,7 @@ def _request_weighted_replacement(window, role_name: str, assignment, role) -> N
         None,
     )
     if current_item is None:
-        QMessageBox.warning(window, "Cannot replace", "当前装备不在计算临时候选池中。")
+        QMessageBox.warning(window, "Cannot replace", "The current equipment isn't in the temporary candidate pool.")
         return
 
     context_key = "_weighted_replacement"
@@ -647,7 +647,7 @@ def _validated_weighted_preview(
 
     preview = getattr(window, "_weighted_allocation_preview", None)
     if not isinstance(preview, WeightedAllocationPreview) or not preview.result.unified.selected:
-        QMessageBox.information(window, f"无法{action_name}", "请先完成一次有效的配装计算。")
+        QMessageBox.information(window, f"无法{action_name}", "Run a valid loadout calculation first.")
         return None
     if preview.user_database_path != weighted_allocation_dependencies(window).user_database_path:
         QMessageBox.warning(window, "Account switched", f"请在当前账号重新计算后再{action_name}。")

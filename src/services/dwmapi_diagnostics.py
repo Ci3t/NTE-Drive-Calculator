@@ -29,10 +29,10 @@ from src.services.equipment_plugin_deployment import (
 EQUIPMENT_PIPE_NAME = r"\\.\pipe\nte-mods-plugin-v7"
 
 _PIPE_ERROR_NAMES = {
-    2: "ERROR_FILE_NOT_FOUND（管道不存在）",
-    5: "ERROR_ACCESS_DENIED（访问被拒绝）",
-    121: "ERROR_SEM_TIMEOUT（管道等待超时）",
-    231: "ERROR_PIPE_BUSY（管道繁忙）",
+    2: "ERROR_FILE_NOT_FOUND (pipe does not exist)",
+    5: "ERROR_ACCESS_DENIED (access denied)",
+    121: "ERROR_SEM_TIMEOUT (pipe wait timed out)",
+    231: "ERROR_PIPE_BUSY (pipe busy)",
 }
 
 
@@ -66,7 +66,7 @@ def probe_equipment_pipe() -> dict[str, Any]:
 
     result: dict[str, Any] = {"name": EQUIPMENT_PIPE_NAME, "supported": os.name == "nt"}
     if os.name != "nt":
-        result.update({"state": "unsupported", "message": "仅支持 Windows 命名管道诊断"})
+        result.update({"state": "unsupported", "message": "Only Windows named-pipe diagnostics are supported"})
         return result
     try:
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
@@ -87,7 +87,7 @@ def probe_equipment_pipe() -> dict[str, Any]:
     error_name = _PIPE_ERROR_NAMES.get(error_code, f"Windows 错误 {error_code}")
     if error_code == 2:
         state = "missing"
-        message = "未发现装备插件命名管道：DLL 未被当前游戏进程加载、插件初始化失败，或 DLL 使用了其他 IPC 版本。"
+        message = "No equipment-plugin named pipe was found: the DLL is not loaded into the current game process, the plugin failed to initialize, or the DLL uses another IPC version."
     elif error_code in {121, 231}:
         state = "busy"
         message = "Found an equipment-plugin named pipe, but no idle connection; check the fast-apply log to see if this is a timing or timeout issue."
@@ -96,7 +96,7 @@ def probe_equipment_pipe() -> dict[str, Any]:
         message = "Named pipe access denied; check that the app and game run at the same permission level."
     else:
         state = "error"
-        message = "命名管道探测失败；请将错误码和完整诊断一并反馈。"
+        message = "Named-pipe probe failed; report the error code and the full diagnostics together."
     result.update({"state": state, "error_code": error_code, "error_name": error_name, "message": message})
     return result
 
@@ -182,27 +182,27 @@ def collect_dwmapi_diagnostics(
 def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
     """Format a copyable diagnostic report without leaking unrelated settings."""
 
-    lines = ["NTE Drive Calc · dwmapi 装备插件诊断"]
+    lines = ["NTE Drive Calc \u00b7 dwmapi equipment-plugin diagnostics"]
     if not result.get("ok"):
-        lines.extend(["", "Check failed", f"原因：{result.get('error', '未选择有效的 HTGame.exe')} "])
+        lines.extend(["", "Check failed", f"原因：{result.get('error', 'No valid HTGame.exe selected')} "])
     else:
         target = result.get("target_plugin") if isinstance(result.get("target_plugin"), Mapping) else {}
         bundled = result.get("bundled_plugin") if isinstance(result.get("bundled_plugin"), Mapping) else {}
         lines.extend([
             f"游戏主程序：{result.get('game_executable', '未知')}",
-            f"游戏目录 dwmapi.dll：{'存在' if target.get('exists') else '缺失'}",
-            f"游戏目录 SHA-256：{target.get('sha256', '无')}",
-            f"打包 DLL SHA-256：{bundled.get('sha256', '无')}",
-            f"游戏目录 DLL 与打包 DLL：{'一致' if result.get('target_matches_bundled') else '不一致或无法读取'}",
-            f"游戏目录 DLL 类型：{'新版 nte-mods-plugin' if result.get('target_plugin_is_mods') else '缺失、旧版或非本插件'}",
-            f"打包 Mod 工作区：{result.get('bundled_workspace', '无')}",
-            f"已注册 Mod 工作区：{result.get('registered_workspace') or '无'}",
-            f"已注册工作区完整性：{'就绪' if result.get('registered_workspace_ready') else '文件不完整或未注册'}",
+            f"游戏目录 dwmapi.dll：{'存在' if target.get('exists') else 'Missing'}",
+            f"游戏目录 SHA-256：{target.get('sha256', 'None')}",
+            f"打包 DLL SHA-256：{bundled.get('sha256', 'None')}",
+            f"游戏目录 DLL 与打包 DLL：{'Consistent' if result.get('target_matches_bundled') else 'Inconsistent or unreadable'}",
+            f"游戏目录 DLL 类型：{'新版 nte-mods-plugin' if result.get('target_plugin_is_mods') else 'Missing, old version, or not this plugin'}",
+            f"打包 Mod 工作区：{result.get('bundled_workspace', 'None')}",
+            f"已注册 Mod 工作区：{result.get('registered_workspace') or 'None'}",
+            f"已注册工作区完整性：{'Ready' if result.get('registered_workspace_ready') else 'File incomplete or unregistered'}",
         ])
         if result.get("recorded_workspace"):
             lines.append(
-                "已注册工作区与本程序部署记录："
-                + ("Consistent" if result.get("registered_workspace_matches_record") else "不一致")
+                "Registered workspace and this program's deployment record:"
+                + ("Consistent" if result.get("registered_workspace_matches_record") else "Inconsistent")
             )
         sdk_cache = (
             result.get("registered_workspace_sdk_cache")
@@ -214,14 +214,14 @@ def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
         sdk_binary_exists = isinstance(sdk_binary, Mapping) and bool(sdk_binary.get("exists"))
         sdk_checksum_exists = isinstance(sdk_checksum, Mapping) and bool(sdk_checksum.get("exists"))
         lines.extend([
-            "运行时 SDK 缓存：" + ("已生成" if sdk_binary_exists else "尚未生成"),
-            "SDK 校验记录：" + ("存在" if sdk_checksum_exists else "尚未生成"),
+            "Runtime SDK cache:" + ("Generated" if sdk_binary_exists else "Not generated yet"),
+            "SDK verification record:" + ("存在" if sdk_checksum_exists else "Not generated yet"),
         ])
         configured_hash = str(result.get("configured_deployed_sha256") or "")
         if configured_hash:
             lines.append(
-                "游戏目录 DLL 与本程序部署记录："
-                + ("Consistent" if result.get("target_matches_recorded_deployment") else "不一致")
+                "Game-folder DLL and this program's deployment record:"
+                + ("Consistent" if result.get("target_matches_recorded_deployment") else "Inconsistent")
             )
 
     pipe = result.get("pipe") if isinstance(result.get("pipe"), Mapping) else {}
@@ -230,12 +230,11 @@ def format_dwmapi_diagnostics(result: Mapping[str, Any]) -> str:
         "Named pipe detection",
         f"管道：{pipe.get('name', EQUIPMENT_PIPE_NAME)}",
         f"状态：{pipe.get('state', '未知')}",
-        f"说明：{pipe.get('message', '无')}",
+        f"说明：{pipe.get('message', 'None')}",
     ])
     if pipe.get("error_name"):
         lines.append(f"系统结果：{pipe['error_name']}")
     lines.append(
-        "\n说明：新版插件会为当前游戏映像自动生成 NTE_SDK.bin，并在校验记录匹配时复用；"
-        "本诊断不执行装备操作。管道“存在”仅表示游戏内插件已建立 IPC，不能代替实际装配结果。"
+        "\nNote: the new plugin auto-generates NTE_SDK.bin for the current game image and reuses it when the verification record matches; this diagnosis performs no equipment operation. The pipe \u201cpresent\u201d only means the in-game plugin has established IPC; it does not stand in for actual assembly results."
     )
     return "\n".join(lines)

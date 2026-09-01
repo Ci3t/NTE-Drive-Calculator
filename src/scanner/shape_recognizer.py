@@ -82,7 +82,7 @@ class ShapeRecognizer:
         if loaded_shape_ids:
             return
         raise RuntimeError(
-            "未加载到任何驱动形状模板。请恢复 config/templates 中的基础模板图片后重试。"
+            "No drive shape template was loaded. Restore the base template images in config/templates and retry."
         )
 
     def recognize(self, image_input: Union[str, np.ndarray]) -> dict:

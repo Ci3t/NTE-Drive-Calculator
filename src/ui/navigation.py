@@ -20,19 +20,19 @@ class NavItem:
 NAV_ITEMS = (
     NavItem("home", "Workbench", "btn_home", "_page_home", "_refresh_home"),
     NavItem("execute", "\u26a1 Calculate", "btn_exec", "_page_execute", "_refresh_execute"),
-    NavItem("equipment", "💎  配装", "btn_equip", "_page_equipment", "_refresh_equip"),
-    NavItem("my_role", "👤  角色", "btn_my_role", "_page_my_role", "_refresh_my_role"),
-    NavItem("warehouse", "📦  仓库", "btn_warehouse", "_page_warehouse", "_refresh_warehouse"),
+    NavItem("equipment", "\ud83d\udc8e  Loadout", "btn_equip", "_page_equipment", "_refresh_equip"),
+    NavItem("my_role", "\ud83d\udc64  Characters", "btn_my_role", "_page_my_role", "_refresh_my_role"),
+    NavItem("warehouse", "\ud83d\udce6  Warehouse", "btn_warehouse", "_page_warehouse", "_refresh_warehouse"),
     NavItem(
         "identify",
-        "🔍  鉴定",
+        "\ud83d\udd0d  Identification",
         "btn_identify",
         "_page_identify",
         "_refresh_identify_options",
     ),
     NavItem(
         "battle_report",
-        "📊  战报",
+        "\ud83d\udcca  Battle Reports",
         "btn_battle_report",
         "_page_battle_report",
     ),
@@ -54,8 +54,8 @@ NAV_ITEMS = (
         sidebar=False,
         parent_key="my_role",
     ),
-    NavItem("toolbox", "🧰  工具", "btn_toolbox", "_page_toolbox", "_refresh_toolbox"),
-    NavItem("settings", "🔧  设置", "btn_settings", "_page_settings"),
+    NavItem("toolbox", "\ud83e\uddf0  Toolbox", "btn_toolbox", "_page_toolbox", "_refresh_toolbox"),
+    NavItem("settings", "\ud83d\udd27  Settings", "btn_settings", "_page_settings"),
 )
 
 

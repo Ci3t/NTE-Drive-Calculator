@@ -97,8 +97,8 @@ def execute_action_sequence(
             if action.get("duplicate_status_filter"):
                 logger.info(
                     "重复装备状态筛选已执行 | "
-                    f"角色={role_name or '未指定'} | 块={action.get('block_id', '未指定')} | "
-                    f"分组={action.get('duplicate_group_id') or '未分组'} | 状态={action.get('name')}"
+                    f"角色={role_name or 'Not specified'} | 块={action.get('block_id', 'Not specified')} | "
+                    f"分组={action.get('duplicate_group_id') or 'Un grouped'} | 状态={action.get('name')}"
                 )
             action_pause_seconds = float(
                 action.get("post_action_pause_seconds", _default_action_pause_seconds(action, pause_seconds))
@@ -114,7 +114,7 @@ def execute_action_sequence(
             report.skipped_actions.append(dict(action))
             logger.warning(
                 "装配动作跳过 | "
-                f"角色={role_name or '未指定'} | {_action_diagnostic(action)} | "
+                f"角色={role_name or 'Not specified'} | {_action_diagnostic(action)} | "
                 "原因=动作不受支持或前置检测失败"
             )
     return report
@@ -145,7 +145,7 @@ def execute_role_assembly_plan(
     mouse = backend or PyAutoGuiMouseBackend()
     logger.info(
         "角色装配开始 | "
-        f"角色={role_name or '未指定'} | 卡带={plan.get('tape_count', 0)} | "
+        f"角色={role_name or 'Not specified'} | 卡带={plan.get('tape_count', 0)} | "
         f"驱动={plan.get('drive_count', 0)} | 顶层动作={[action.get('name') for action in plan.get('actions', [])]}"
     )
     if startup_delay_seconds > 0:
@@ -163,8 +163,8 @@ def execute_role_assembly_plan(
         role_verifier(role_name, plan)
     logger.info(
         "角色装配结束 | "
-        f"角色={role_name or '未指定'} | 已执行={report.executed_actions} | "
-        f"跳过={[action.get('name', '未命名') for action in report.skipped_actions]}"
+        f"角色={role_name or 'Not specified'} | 已执行={report.executed_actions} | "
+        f"跳过={[action.get('name', 'Unnamed') for action in report.skipped_actions]}"
     )
     return report
 
@@ -245,7 +245,7 @@ def execute_role_traversal_assembly_plan(
             if role_plan is None:
                 if role_name:
                     report.skipped_roles.append(role_name)
-                logger.warning(f"角色装配跳过 | 角色={role_name or '未指定'} | 原因=未找到对应装配计划")
+                logger.warning(f"角色装配跳过 | 角色={role_name or 'Not specified'} | 原因=未找到对应装配计划")
                 continue
             role_report = execute_role_assembly_plan(
                 role_plan,
@@ -304,7 +304,7 @@ def _is_role_blueprint_assembly_action(action: dict[str, Any]) -> bool:
 def _action_diagnostic(action: dict[str, Any]) -> str:
     """Return concise, useful context for an action that could not run."""
 
-    fields = [f"动作={action.get('name', '未命名')}"]
+    fields = [f"动作={action.get('name', 'Unnamed')}"]
     for key in ("block_id", "position", "from", "to", "target_position", "duration_ms", "gamepad_button", "gamepad_stick"):
         if key in action:
             fields.append(f"{key}={action[key]}")
@@ -544,7 +544,7 @@ def _capture_drive_target_baseline(
     if capture is None or not target:
         logger.warning(
             f"驱动块 {action.get('block_id')} 未采集基线 | "
-            f"原因={'后端不支持截图' if capture is None else '缺少目标坐标'} | target={target}"
+            f"原因={'Backend unsupported screenshots' if capture is None else 'Missing target coordinates'} | target={target}"
         )
         return False
     try:

@@ -16,9 +16,9 @@ from typing import Any
 StatTotals = dict[str, float]
 
 _PANEL_SYNTHESIS = (
-    ("攻击力白值", "攻击力%", "攻击力", "总攻击力"),
-    ("生命白值", "生命值%", "生命值", "总生命值"),
-    ("防御力白值", "防御力%", "防御力", "总防御力"),
+    ("攻击力白值", "攻击力%", "攻击力", "Total attack"),
+    ("Flat HP", "生命值%", "生命值", "Total HP"),
+    ("Flat DEF", "防御力%", "防御力", "Total defense"),
 )
 
 

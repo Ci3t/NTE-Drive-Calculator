@@ -36,7 +36,7 @@ def normalize_equipment_item(item: dict[str, Any]) -> dict[str, Any]:
         normalized["area"] = area
         normalized.setdefault("quality", "Gold")
         normalized.setdefault("shape_id", f"DRIVE_{area}")
-        normalized.setdefault("set_name", "未知套装")
+        normalized.setdefault("set_name", "Unknown set")
         main_stats = normalized.get("main_stats")
         if not isinstance(main_stats, dict) or len(main_stats) != 2:
             normalized["main_stats"] = calculate_drive_main_stats(area, normalized.get("quality", "Gold"))
@@ -46,7 +46,7 @@ def normalize_equipment_item(item: dict[str, Any]) -> dict[str, Any]:
         normalized["area"] = 15
         normalized["shape_id"] = "TAPE_15"
         normalized.setdefault("quality", "Gold")
-        normalized.setdefault("set_name", "未知套装")
+        normalized.setdefault("set_name", "Unknown set")
         normalized["main_stats"] = _first_key_or_unknown(normalized.get("main_stats"), "未知主词条")
         return normalized
 

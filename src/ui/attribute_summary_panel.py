@@ -56,7 +56,7 @@ def build_attribute_summary_mode_switch(
     on_change: Callable[[str], None],
     *,
     mode_defs: Sequence[tuple[str, str]] = (
-        ("equipment", "空幕属性汇总"),
+        ("equipment", "Screen stat summary"),
         ("character", "Character attribute summary"),
     ),
 ) -> QWidget:
@@ -115,7 +115,7 @@ class AttributeSummaryPanel(QFrame):
 
         normalized_character_id = int(character_id)
         if normalized_character_id <= 0:
-            raise ValueError("character_id 必须大于 0")
+            raise ValueError("character_id must be greater than 0")
         loadout = AttributeSummaryLoadout(
             character_id=normalized_character_id,
             core=core,
@@ -283,7 +283,7 @@ class AttributeSummaryPanel(QFrame):
         if not rows:
             return
         label = (
-            "Character attribute summary" if self._mode == "character" else "空幕属性汇总"
+            "Character attribute summary" if self._mode == "character" else "Screen stat summary"
         )
         dialog = QDialog(self)
         dialog.setWindowTitle(f"{self._role_name} {label}")

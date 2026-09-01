@@ -96,7 +96,7 @@ class InventorySyncService:
         if settle_seconds is not None and settle_seconds <= 0:
             raise ValueError("settle_seconds 必须大于 0")
         if poll_seconds <= 0:
-            raise ValueError("poll_seconds 必须大于 0")
+            raise ValueError("poll_seconds must be greater than 0")
         self.database_path = Path(database_path).expanduser().resolve()
         self.account_id = account_id
         self.account_name = account_name
@@ -176,7 +176,7 @@ class InventorySyncService:
         """
 
         if not item_uids:
-            raise ValueError("极速装配的冻结库存不包含可校验装备")
+            raise ValueError("The quick-assembly frozen inventory does not include verifiable equipment")
         token = object()
         with self._snapshot_guard_lock:
             if self._snapshot_guard_token is not None:
@@ -444,7 +444,7 @@ class InventorySyncService:
             self._latest_inventory_event = None
         self._publish(
             "starting",
-            "正在启动背包同步服务",
+            "Starting inventory-sync service",
             running=True,
             capturing=False,
             error=None,
@@ -507,7 +507,7 @@ class InventorySyncService:
                     )
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TimeoutError("等待角色装配局部快照超时")
+                    raise TimeoutError("Timed out waiting for a character-assembly local snapshot")
                 self._state_condition.wait(remaining)
 
     def wait_for_observed_equipment_snapshot(
@@ -544,7 +544,7 @@ class InventorySyncService:
                     )
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TimeoutError("等待角色装配局部快照超时")
+                    raise TimeoutError("Timed out waiting for a character-assembly local snapshot")
                 self._state_condition.wait(remaining)
 
     def wait_for_action_inventory_snapshot(
@@ -571,7 +571,7 @@ class InventorySyncService:
                         return dict(scoped.event_message)
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TimeoutError("等待覆盖全部目标的状态管理快照超时")
+                    raise TimeoutError("Timed out waiting for a state-management snapshot that covers all targets")
                 self._state_condition.wait(remaining)
 
     def _capture_scoped_equipment_snapshot(self, event: Mapping[str, Any]) -> None:
@@ -719,7 +719,7 @@ class InventorySyncService:
 
     def stop(self, timeout: float = 10.0) -> None:
         if timeout <= 0:
-            raise ValueError("timeout 必须大于 0")
+            raise ValueError("timeout must be greater than 0")
         thread = self._thread
         if thread is None:
             return
@@ -760,7 +760,7 @@ class InventorySyncService:
                     raise RuntimeError(self._state.error or self._state.message)
                 remaining = deadline - time.monotonic()
                 if remaining <= 0:
-                    raise TimeoutError("等待新的稳定背包快照超时")
+                    raise TimeoutError("Timed out waiting for a new stable inventory snapshot")
                 self._state_condition.wait(remaining)
 
     def __enter__(self) -> "InventorySyncService":

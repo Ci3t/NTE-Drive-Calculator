@@ -27,7 +27,7 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     def rename_account(self, account_name: str) -> None:
         name = str(account_name).strip()
         if not name:
-            raise UserDataValidationError("account_name 不能为空")
+            raise UserDataValidationError("account_name cannot be empty")
         self._db().execute(
             "UPDATE database_profile SET account_name = ?, updated_at_utc = ? WHERE singleton_id = 1",
             (name, _utc_now()),
@@ -52,9 +52,9 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     ) -> None:
         key = str(setting_key).strip()
         if not key:
-            raise UserDataValidationError("setting_key 不能为空")
+            raise UserDataValidationError("setting_key cannot be empty")
         if not isinstance(value, Mapping):
-            raise UserDataValidationError("账号设置副本必须是对象")
+            raise UserDataValidationError("The account-settings copy must be an object")
         self._db().execute(
             """
             INSERT INTO application_setting_copy(setting_key, value_json, updated_at_utc)
@@ -94,7 +94,7 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     def get_ui_item_order(self, scope: str) -> list[str]:
         normalized_scope = str(scope).strip()
         if not normalized_scope:
-            raise UserDataValidationError("scope 不能为空")
+            raise UserDataValidationError("scope cannot be empty")
         return [
             str(row["item_key"])
             for row in self._rows(
@@ -113,10 +113,10 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
     ) -> list[str]:
         normalized_scope = str(scope).strip()
         if not normalized_scope:
-            raise UserDataValidationError("scope 不能为空")
+            raise UserDataValidationError("scope cannot be empty")
         normalized_keys = [str(item_key).strip() for item_key in item_keys]
         if any(not item_key for item_key in normalized_keys):
-            raise UserDataValidationError("item_key 不能为空")
+            raise UserDataValidationError("item_key cannot be empty")
         if len(set(normalized_keys)) != len(normalized_keys):
             raise UserDataValidationError("The UI item order can't contain duplicates.")
         connection = self._db()
@@ -168,14 +168,14 @@ class AccountDataDaoMixin(UserDataDaoMixinHost):
         inventory_method = inventory_sync_method or current["inventory_sync_method"]
         apply_method = equipment_apply_method or current["equipment_apply_method"]
         if inventory_method not in SYNC_METHODS:
-            raise UserDataValidationError("inventory_sync_method 必须是 nte_core 或 gamepad")
+            raise UserDataValidationError("inventory_sync_method must be nte_core or gamepad")
         if apply_method not in SYNC_METHODS:
-            raise UserDataValidationError("equipment_apply_method 必须是 nte_core 或 gamepad")
+            raise UserDataValidationError("equipment_apply_method must be nte_core or gamepad")
         device_id = current["capture_device_id"] if capture_device_id is None else str(capture_device_id).strip() or None
         raw_enabled = current["raw_capture_enabled"] if raw_capture_enabled is None else bool(raw_capture_enabled)
         settle = current["inventory_settle_seconds"] if inventory_settle_seconds is None else float(inventory_settle_seconds)
         if settle <= 0:
-            raise UserDataValidationError("inventory_settle_seconds 必须大于 0")
+            raise UserDataValidationError("inventory_settle_seconds must be greater than 0")
         auto_start = (
             current["auto_start_inventory_sync"]
             if auto_start_inventory_sync is None

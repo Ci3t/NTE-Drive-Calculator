@@ -169,7 +169,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
                 (raw_character_id, key, slot_name, int(order_row[0]), now, now),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建配装槽位后未返回 slot_id")
+                raise UserDataError("No slot_id was returned after creating the loadout slot.")
             connection.commit()
             return int(cursor.lastrowid)
         except (sqlite3.Error, UserDataValidationError) as exc:
@@ -318,7 +318,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
         if target_slot is None or target_slot["is_archived"]:
             raise UserDataValidationError("The loadout slot doesn't exist or is archived.")
         if source_snapshot_id is None:
-            raise UserDataValidationError("替换优化必须保留来源背包快照")
+            raise UserDataValidationError("Replacement optimization must keep the source inventory snapshot")
         target_snapshot_id = _integer(
             source_snapshot_id, "source_snapshot_id", minimum=1
         )
@@ -377,7 +377,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
 
         connection = self._db()
         if connection.in_transaction:
-            raise UserDataError("替换优化保存不能嵌套事务")
+            raise UserDataError("Replacement-optimization save cannot nest transactions")
         try:
             connection.execute("BEGIN IMMEDIATE")
             target_plan_id = self.save_loadout_plan(
@@ -524,7 +524,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
             raise UserDataValidationError("A single save can't overwrite the same loadout slot twice.")
         connection = self._db()
         if connection.in_transaction:
-            raise UserDataError("配装槽位批量保存不能嵌套事务")
+            raise UserDataError("Loadout-slot batch save cannot nest transactions")
         try:
             connection.execute("BEGIN IMMEDIATE")
             plan_ids = tuple(
@@ -611,7 +611,7 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
             (raw_character_id, PRIMARY_LOADOUT_SLOT_KEY, now, now),
         )
         if cursor.lastrowid is None:
-            raise UserDataError("创建默认配装槽位后未返回 slot_id")
+            raise UserDataError("After creating the default loadout slot, slot_id was not returned")
         slot = {
             "slot_id": int(cursor.lastrowid),
             "slot_key": PRIMARY_LOADOUT_SLOT_KEY,
@@ -655,5 +655,5 @@ class LoadoutSlotDaoMixin(UserDataDaoMixinHost):
     def _normalize_slot_key(value: str) -> str:
         key = str(value).strip().casefold()
         if not key or len(key) > 40 or any(char not in "abcdefghijklmnopqrstuvwxyz0123456789-_" for char in key):
-            raise UserDataValidationError("配装槽位键只能使用小写字母、数字、连字符或下划线")
+            raise UserDataValidationError("Loadout-slot keys may use only lowercase letters, digits, hyphens or underscores")
         return key

@@ -112,9 +112,9 @@ def _option(role: AllocationRolePreference, run, *, rank: int) -> RoleAllocation
         item = run.candidates_by_legacy_uid[tape.uid]
         assignments.append(AllocationAssignment(item.uid, "core", item.item_id, item.suit_id, None, (), None,
             float(tape.role_scores.get(role_key, 0.0)), _contributions(item, role),
-            ("ScoringEngine 标准化核心评分", "用户核心主词条过滤"),
+            ("ScoringEngine standardizes core scoring", "User core main affix filter"),
             grid_count=item.grid_count))
-    for drives, slot_label in ((plan.get("assigned_set_drives", ()) or (), "套装必要形状"),
+    for drives, slot_label in ((plan.get("assigned_set_drives", ()) or (), "Required set shape"),
                                (plan.get("assigned_extra_drives", ()) or (), "Extra shape")):
         for drive in drives:
             item = run.candidates_by_legacy_uid[drive.uid]
@@ -128,7 +128,7 @@ def _option(role: AllocationRolePreference, run, *, rank: int) -> RoleAllocation
             assignments.append(AllocationAssignment(item.uid, "module", item.item_id, item.suit_id, item.geometry,
                 shape_groups.pop(0), None,
                 float(drive.role_scores.get(role_key, 0.0)), _contributions(item, role),
-                ("ScoringEngine 标准化驱动评分", "PuzzleCombinatorics + DFSPuzzleSolver", slot_label),
+                ("ScoringEngine standardizes drive scoring", "PuzzleCombinatorics + DFSPuzzleSolver", slot_label),
                 grid_count=item.grid_count))
     if any(groups for groups in groups_by_shape.values()):
         raise AllocationSolverError(f"角色 {role.character_id} 的图纸存在未绑定驱动格块")
@@ -202,11 +202,11 @@ def solve_allocation_context(context: AllocationContext, *, top_k: int = 5, incl
 
     del role_search_limit, global_search_limit
     if not isinstance(context, AllocationContext):
-        raise TypeError("求解器只接受不可变 AllocationContext")
+        raise TypeError("The solver only accepts an immutable AllocationContext")
     if not isinstance(top_k, int) or not 1 <= top_k <= 20:
-        raise ValueError("top_k 必须是 1 到 20 的整数")
+        raise ValueError("top_k must be an integer from 1 to 20")
     if not context.shapes or not context.suits or not context.attributes:
-        raise AllocationSolverError("AllocationContext 缺少既有求解器所需的形状、套装或属性映射")
+        raise AllocationSolverError("AllocationContext is missing the shape, set or attribute map required by the existing solver")
     from src.services.allocation_legacy_adapter import run_legacy_allocation
 
     role_top_k = (
@@ -223,6 +223,6 @@ def solve_allocation_context(context: AllocationContext, *, top_k: int = 5, incl
         context.solver_version, top_k, role_top_k,
         UnifiedAllocation(context.allocation_strategy, sum(option.score for option in selected), selected,
             tuple(role.character_id for role in context.roles if role.character_id not in selected_ids),
-            ("所有输入均来自同一不可变 AllocationContext",
-             "评分、图纸和三种策略直接复用既有 ScoringEngine / 求解器 / DispatcherEngine",
+            ("All inputs come from the same immutable AllocationContext",
+             "Scoring, blueprints and the three strategies reuse the existing ScoringEngine / solver / DispatcherEngine",
              "Official loadout presets weren't part of the optimization; native UIDs don't repeat across characters.")))

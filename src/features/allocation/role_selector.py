@@ -374,7 +374,7 @@ class RoleSelector(RoleSelectorPreferencesMixin, QWidget):
                         "background:#ffffff;border-radius:6px;font-weight:700}"
                         "QPushButton:hover{background:#f6f8fa;border-color:#0969da}"
                     )
-                link_btn.setToolTip(">：严格优先；>>：批次边界；=：同批次平级。点击循环切换。")
+                link_btn.setToolTip(">: strict priority; >>: batch boundary; =: same batch, equal rank. Click to cycle.")
                 link_btn.clicked.connect(lambda _checked=False, pos=index: self._cycle_priority_link(pos))
                 unit_layout.addWidget(link_btn)
             unit.setFixedSize(unit.sizeHint())

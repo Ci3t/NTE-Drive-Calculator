@@ -74,7 +74,7 @@ class SqliteLoadoutOptimizer:
         for raw_property_id, raw_weight in source.items():
             property_id = str(raw_property_id).strip()
             if not property_id:
-                raise ValueError("property_id 不能为空")
+                raise ValueError("property_id cannot be empty")
             weight = float(raw_weight)
             if weight < 0:
                 raise ValueError("Attribute weight can't be less than 0.")
@@ -134,7 +134,7 @@ class SqliteLoadoutOptimizer:
         )
         core_template = self.static_dao.get_equipment_item(blueprint["core_item_id"])
         if core_template is None or not core_template.get("suit_id"):
-            raise LoadoutOptimizationError("官方推荐核心缺少套装 ID")
+            raise LoadoutOptimizationError("The officially recommended core is missing the set ID")
         target_suit_id = str(core_template["suit_id"])
         suit = self.static_dao.get_suit(target_suit_id)
         if suit is None:

@@ -103,10 +103,10 @@ class CustomCharacterDaoMixin:
     ) -> None:
         label = str(shape_label or "").strip() or "Type-3"
         if len(label) > 40:
-            raise UserDataValidationError("额外形状标签长度须为 1 至 40 个字符")
+            raise UserDataValidationError("The extra-shape label length must be 1 to 40 characters")
         values = [(str(key).strip(), float(value)) for key, value in property_values.items()]
         if len(values) > 1 or any(not key or value < 0 for key, value in values):
-            raise UserDataValidationError("自建角色额外形状仅支持一项有效属性加成")
+            raise UserDataValidationError("Custom characters' extra shapes support only one valid attribute bonus")
         property_id, display_value = values[0] if values else (None, 0.0)
         connection = self._db()
         try:
@@ -228,7 +228,7 @@ class CustomCharacterDaoMixin:
                 (raw_character_id,),
             ).fetchone()
             if job_reference is not None:
-                raise UserDataValidationError("该角色已有极速装配任务记录，先保留其方案与任务历史")
+                raise UserDataValidationError("This character already has a quick-assembly task record; keep its plan and task history first")
             connection.execute(
                 "DELETE FROM optimization_preference_character WHERE character_id = ?",
                 (raw_character_id,),

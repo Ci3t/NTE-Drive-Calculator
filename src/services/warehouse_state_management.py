@@ -233,7 +233,7 @@ class WarehouseStateManagementService:
             started_event="warehouse.state_apply_started",
             succeeded_event="warehouse.state_apply_succeeded",
             failed_event="warehouse.state_apply_failed",
-            message="写回仓库装备状态",
+            message="Write back warehouse equipment status",
             change_count=len(plan.changes),
         ) as span:
             result = self._apply(
@@ -258,7 +258,7 @@ class WarehouseStateManagementService:
     ) -> WarehouseStateManagementResult:
         self._report_progress(
             progress_callback,
-            "正在检查背包同步状态和核心组件能力…",
+            "Checking inventory-sync status and core-component abilities\u2026",
         )
         try:
             self.state_writer.ensure_ready()
@@ -433,9 +433,7 @@ class WarehouseStateManagementService:
             if remaining <= 0:
                 if latest_snapshot_id is None:
                     message = (
-                        "未在限定时间内收到修改后的新背包快照；"
-                        "当前 nte-core 协议不能主动要求游戏刷新，"
-                        "需等待游戏后续产生完整背包数据"
+                        "Did not receive an updated new inventory snapshot within the time limit; the current nte-core protocol cannot actively request the game to refresh, so it must wait for the game to produce complete inventory data."
                     )
                 else:
                     message = (
@@ -451,9 +449,7 @@ class WarehouseStateManagementService:
             except TimeoutError:
                 if latest_snapshot_id is None:
                     message = (
-                        "未在限定时间内收到修改后的新背包快照；"
-                        "当前 nte-core 协议不能主动要求游戏刷新，"
-                        "需等待游戏后续产生完整背包数据"
+                        "Did not receive an updated new inventory snapshot within the time limit; the current nte-core protocol cannot actively request the game to refresh, so it must wait for the game to produce complete inventory data."
                     )
                 else:
                     message = (
@@ -476,7 +472,7 @@ class WarehouseStateManagementService:
                 return (
                     latest_snapshot_id,
                     False,
-                    "同步服务未返回递增的新背包快照编号",
+                    "The sync service did not return an incrementing new inventory-snapshot number",
                 )
             latest_snapshot_id = snapshot_id
             cursor = snapshot_id

@@ -66,13 +66,13 @@ class OnboardingGuide:
         if not images:
             QMessageBox.warning(
                 self._parent,
-                "使用教程",
+                "Tutorial",
                 "Tutorial image not found; check config/templates/guide.",
             )
             return
 
         dialog = QDialog(self._parent)
-        dialog.setWindowTitle("使用教程")
+        dialog.setWindowTitle("Tutorial")
         dialog.setMinimumSize(760, 660)
         dialog.setStyleSheet(current_style_sheet())
         layout = QVBoxLayout(dialog)

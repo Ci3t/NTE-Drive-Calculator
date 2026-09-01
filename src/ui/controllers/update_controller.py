@@ -99,7 +99,7 @@ def _check_updates(self, manual=True):
     update_worker = getattr(self, "_update_worker", None)
     if update_worker is not None and update_worker.isRunning():
         if manual:
-            self._update_status.setText("正在检查更新…")
+            self._update_status.setText("Checking for updates\u2026")
         return
     self._update_check_manual = manual
     self._update_operation_context = _new_update_operation(self)
@@ -113,7 +113,7 @@ def _check_updates(self, manual=True):
     )
     if manual:
         self._check_update_btn.setEnabled(False)
-        self._update_status.setText("正在通过 Mirror 酱检查更新…")
+        self._update_status.setText("Checking for updates through Mirror-chan\u2026")
     self._update_worker = WorkerThread(
         target=self._fetch_update_info, parent=self,
     )
@@ -207,12 +207,12 @@ def _start_mirror_download(self):
     log_event(
         "INFO",
         "update.download_request_started",
-        "开始请求 Mirror 下载",
+        "Start requesting Mirror download",
         self._mirror_download_operation_context,
         cdk_present=True,
     )
     self._mirror_download_btn.setEnabled(False)
-    self._update_status.setText("正在向 Mirror 酱请求下载地址…")
+    self._update_status.setText("Requesting the download address from Mirror-chan\u2026")
     self._mirror_download_worker = WorkerThread(
         target=lambda: self._fetch_update_info(cdk), parent=self,
     )
@@ -236,7 +236,7 @@ def _on_mirror_download_ready(self, info):
             log_event(
                 "WARNING",
                 "update.download_historical_version_blocked",
-                "Mirror 返回的版本低于当前版本",
+                "Mirror returned a version lower than the current version",
                 operation,
                 current_version=APP_VERSION,
                 latest_version=latest,
@@ -247,13 +247,13 @@ def _on_mirror_download_ready(self, info):
             QMessageBox.information(
                 self,
                 "Mirror Download",
-                "当前版本高于 Mirror 可下载版本，已是最新版本，无法下载历史旧版本。",
+                "The current version is higher than any Mirror-downloadable version; it is already the latest, so historical old versions cannot be downloaded.",
             )
             return
         log_event(
             "INFO",
             "update.download_url_received",
-            "已获取 Mirror 下载地址",
+            "Got the Mirror download address",
             operation,
             has_download_url=True,
         )
@@ -262,24 +262,23 @@ def _on_mirror_download_ready(self, info):
     log_event(
         "ERROR",
         "update.download_request_failed",
-        "未获取到 Mirror 下载地址",
+        "Could not get the Mirror download address",
         operation,
         error=info.get("message") or info.get("error"),
     )
     if hasattr(self, "_mirror_download_btn"):
         self._mirror_download_btn.setEnabled(True)
-    self._update_status.setText("未获取到 Mirror 下载地址，可前往项目页面尝试下载。")
+    self._update_status.setText("Could not get the Mirror download address; you can try downloading from the project page.")
     _show_mirror_project_download_dialog(
         self,
-        "未获取到 Mirror 下载地址。请确认 CDK 有效，且存在可下载的新版本；"
-        "若仍无法下载，可前往下方项目页面尝试下载。",
+        "Could not get the Mirror download address. Confirm the CDK is valid and a downloadable new version exists; if it still cannot be downloaded, you can try the project page below.",
     )
 
 
 def _start_mirror_installer_download(self, url):
     """Download and launch the installer without sending the user to a browser."""
-    self._update_status.setText("正在通过 Mirror 酱下载更新安装程序…")
-    progress = QProgressDialog("正在下载更新安装程序…", "取消", 0, 0, self)
+    self._update_status.setText("Downloading the update installer through Mirror-chan\u2026")
+    progress = QProgressDialog("Downloading the update installer\u2026", "Cancel", 0, 0, self)
     progress.setWindowTitle("Mirror Download")
     progress.setWindowModality(Qt.WindowModality.WindowModal)
     progress.setAutoClose(False)
@@ -333,7 +332,7 @@ def _on_mirror_installer_downloaded(self, result):
     log_event(
         "INFO",
         "update.download_succeeded",
-        "Mirror 安装程序下载完成",
+        "Mirror installer download complete",
         operation,
         installer_name=path.name,
     )
@@ -361,11 +360,11 @@ def _on_mirror_installer_download_error(self, error):
     log_event(
         "ERROR",
         "update.download_failed",
-        "Mirror 安装程序下载失败",
+        "Mirror installer download failed",
         operation,
         error=message,
     )
-    self._update_status.setText("Mirror 下载失败，可前往项目页面尝试下载。")
+    self._update_status.setText("Mirror download failed; you can try downloading from the project page.")
     _show_mirror_project_download_dialog(
         self,
         "Failed to download or launch the installer; try again later. If it still fails, you can download it from the project page below.",
@@ -391,7 +390,7 @@ def _launch_mirror_installer(self, path):
     log_event(
         "INFO",
         "update.installer_launched",
-        "Mirror 更新安装程序已启动",
+        "Mirror update installer started",
         operation,
         installer_name=installer.name,
     )
@@ -409,7 +408,7 @@ def _show_mirror_cdk_required_dialog(self):
     layout = QVBoxLayout(dialog)
     layout.setContentsMargins(18, 16, 18, 16)
     layout.setSpacing(10)
-    message = QLabel("请先填写 Mirror CDK 后再下载。<br><br>" + _mirror_project_link_text("获取 CDK"))
+    message = QLabel("Please fill in the Mirror CDK first, then download. <br><br>" + _mirror_project_link_text("Get a CDK"))
     message.setWordWrap(True)
     message.setTextFormat(Qt.TextFormat.RichText)
     message.setOpenExternalLinks(True)

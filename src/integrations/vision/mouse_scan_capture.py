@@ -46,7 +46,7 @@ class ForegroundWindowFrameProvider:
         screenshot = self._sct.grab(rect.to_mss_monitor())
         image = np.array(screenshot)
         if image.ndim != 3 or image.shape[2] < 3:
-            raise RuntimeError("前台窗口截图格式无效")
+            raise RuntimeError("The foreground-window screenshot format is invalid")
         return MouseCapturedFrame(
             image=image[:, :, :3].copy(),
             rect=rect,

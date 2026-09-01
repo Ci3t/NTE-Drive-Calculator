@@ -45,11 +45,11 @@ from src.storage.sqlite.static_game_data_dao import StaticGameDataDao
 from src.ui.widgets import NoWheelComboBox
 
 
-ROLE_SCOPE_OPTIONS = (("All characters", "all"), ("所选角色", "selected"))
-QUALITY_SCOPE_OPTIONS = (("All", "all"), ("仅金品质", "gold"), ("仅金紫品质", "gold_purple"))
-TYPE_SCOPE_OPTIONS = (("All", "all"), ("仅驱动", "drive"), ("仅卡带", "tape"))
-STATE_ACTION_OPTIONS = (("Skip", "skip"), ("正常处理", "normal"))
-SUB_MATCH_OPTIONS = (("Any one", 1), ("任意两个", 2), ("任意三个", 3), ("任意四个", 4))
+ROLE_SCOPE_OPTIONS = (("All characters", "all"), ("Selected character", "selected"))
+QUALITY_SCOPE_OPTIONS = (("All", "all"), ("Gold grade only", "gold"), ("Gold and purple grades only", "gold_purple"))
+TYPE_SCOPE_OPTIONS = (("All", "all"), ("Drives only", "drive"), ("Tapes only", "tape"))
+STATE_ACTION_OPTIONS = (("Skip", "skip"), ("Normal handling", "normal"))
+SUB_MATCH_OPTIONS = (("Any one", 1), ("Any two", 2), ("Any three", 3), ("Any four", 4))
 
 
 def scan_post_action_config_path(user_config_dir: Path) -> Path:
@@ -137,7 +137,7 @@ class TypeRangeDialog(QDialog):
         layout = QVBoxLayout(section)
         layout.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
-        header.addWidget(QLabel("驱动形状"))
+        header.addWidget(QLabel("Drive shape"))
         select_all = QPushButton("Select All")
         select_all.clicked.connect(lambda: self._set_all_shapes(True))
         header.addStretch()
@@ -180,7 +180,7 @@ class TypeRangeDialog(QDialog):
         outer = QVBoxLayout(section)
         outer.setContentsMargins(0, 0, 0, 0)
         header = QHBoxLayout()
-        header.addWidget(QLabel("卡带套装"))
+        header.addWidget(QLabel("Belt set"))
         select_all = QPushButton("Select All")
         select_all.clicked.connect(lambda: self._set_all_sets(True))
         header.addStretch()
@@ -233,13 +233,13 @@ def _preserve_rule_summary(rule: dict) -> str:
             mode = "Any four"
         else:
             try:
-                mode = {1: "Any one", 2: "任意两个", 3: "任意三个", 4: "任意四个"}.get(int(raw_mode), "任意一个")
+                mode = {1: "Any one", 2: "Any two", 3: "Any three", 4: "Any four"}.get(int(raw_mode), "Any one")
             except (TypeError, ValueError):
                 mode = "Any one"
         parts.append(f"副：{_rule_summary_values(rule['sub_stats'])}（{mode}）")
     if rule.get("required_sub_stats"):
         parts.append(f"必含：{_rule_summary_values(rule['required_sub_stats'])}")
-    return "｜".join(parts) or "未设置词条条件"
+    return "｜".join(parts) or "No stat condition set"
 
 
 class PreserveRuleEditor(QDialog):
@@ -423,7 +423,7 @@ class PreserveRuleEditor(QDialog):
         )
         form.addRow("Equipment target", type_widget)
         action_widget, self._action_buttons = self._build_segment(
-            (("Keep only", "keep"), ("直接锁定", "lock")), self._action, self._change_action
+            (("Keep only", "keep"), ("Lock directly", "lock")), self._action, self._change_action
         )
         form.addRow("On-match handling", action_widget)
         root.addLayout(form)
@@ -434,7 +434,7 @@ class PreserveRuleEditor(QDialog):
         main_layout.addWidget(self.main_stat_list)
         root.addWidget(self.main_group)
 
-        self.sub_group = QGroupBox("副词条")
+        self.sub_group = QGroupBox("Sub affix")
         sub_layout = QVBoxLayout(self.sub_group)
         sub_layout.setContentsMargins(9, 9, 9, 9)
         sub_layout.setSpacing(8)
@@ -603,7 +603,7 @@ class PreserveRuleEditor(QDialog):
 
     def _refresh_range_summary(self) -> None:
         shapes, sets = self._range_defaults()
-        label = "卡带套装" if self._item_type == "tape" else "驱动形状"
+        label = "Belt set" if self._item_type == "tape" else "Drive shape"
         count = len(sets) if self._item_type == "tape" else len(shapes)
         total = len(self.set_options) if self._item_type == "tape" else len(self.shape_options)
         self.range_summary.setText(f"{label} {count}/{total}")
@@ -625,13 +625,13 @@ class PreserveRuleEditor(QDialog):
         required_sub_stats = self._selected_stats(required_list)
         match_count = int(combo.currentData() or 1)
         if self._item_type == "drive" and not sub_stats:
-            QMessageBox.warning(self, "The rule is invalid.", "驱动规则至少选择一个副词条。")
+            QMessageBox.warning(self, "The rule is invalid.", "Drive rules must select at least one sub-stat.")
             return
         if self._item_type == "tape" and not (main_stats or sub_stats):
-            QMessageBox.warning(self, "The rule is invalid.", "卡带规则至少选择主词条或副词条。")
+            QMessageBox.warning(self, "The rule is invalid.", "Tape rules must select at least one main or sub stat.")
             return
         if not set(required_sub_stats).issubset(sub_stats):
-            QMessageBox.warning(self, "The rule is invalid.", "必须包含的副词条必须同时在副词条命中池中。")
+            QMessageBox.warning(self, "The rule is invalid.", "The required sub-stat must also be in the sub-stat hit pool.")
             return
         if (sub_stats or required_sub_stats) and len(sub_stats) < match_count:
             QMessageBox.warning(
@@ -641,9 +641,9 @@ class PreserveRuleEditor(QDialog):
             )
             return
         if len(required_sub_stats) >= match_count:
-            QMessageBox.warning(self, "The rule is invalid.", "必须包含的副词条数量必须少于命中数量。")
+            QMessageBox.warning(self, "The rule is invalid.", "The count of required sub-stats must be less than the hit count.")
             return
-        name = self.name_edit.text().strip() or ("Reserved tape" if self._item_type == "tape" else "预留驱动")
+        name = self.name_edit.text().strip() or ("Reserved tape" if self._item_type == "tape" else "Reserved drive")
         self._result_rule = {
             "enabled": bool(self.rule.get("enabled", True)),
             "name": name,

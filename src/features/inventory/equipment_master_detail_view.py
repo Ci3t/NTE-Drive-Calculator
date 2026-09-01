@@ -178,7 +178,7 @@ def _role_badges(state: dict[str, Any]) -> list[tuple[str, str, str, str]]:
         if state.get("_game_existing_plan_locked"):
             badges.append(("", "The corresponding calculation loadout is locked", "#30363d", "lock"))
         if state.get("_game_imported"):
-            badges.append(("✓", "当前游戏配装已导入", "#238636", "imported"))
+            badges.append(("✓", "The current in-game loadout is imported", "#238636", "imported"))
         elif not state.get("_game_importable"):
             badges.append(("!", str(state.get("_game_reason") or "In-game loadout incomplete"), "#9e6a03", "incomplete"))
         else:
@@ -190,7 +190,7 @@ def _role_badges(state: dict[str, Any]) -> list[tuple[str, str, str, str]]:
     if state.get("_allocation_locked"):
         badges.append(("", "Calculate loadout locked", "#30363d", "lock"))
     if (state.get(ROLE_LAST_DIFF) or {}).get(DIFF_CHANGED):
-        badges.append(("Δ", "与上一套计算配装存在变动", "#1f6feb", "changed"))
+        badges.append(("Δ", "Changes vs. the previous calculation loadout", "#1f6feb", "changed"))
     return badges
 
 
@@ -207,7 +207,7 @@ def _apply_role_button_status(
         badge.hide()
         badge.deleteLater()
     badges = _role_badges(state)
-    status_text = "、".join(badge[1] for badge in badges) or "暂无特殊状态"
+    status_text = "、".join(badge[1] for badge in badges) or "No special status"
     button.setToolTip(f"{role_name}\n状态：{status_text}")
     for index, badge_data in enumerate(badges):
         badge_text, badge_tip, badge_color, badge_kind = badge_data

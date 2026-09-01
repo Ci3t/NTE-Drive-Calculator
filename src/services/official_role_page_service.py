@@ -149,8 +149,8 @@ def calculate_official_role_damage_breakdown(
         if value - raw_equipment_stats.get(property_id, 0.0)
     }
     for source, source_stats in (
-        ("弧盘", fork_stats),
-        ("空幕/驱动", raw_equipment_stats),
+        ("Arc Disk", fork_stats),
+        ("Screen / Drive", raw_equipment_stats),
         ("Extra shape", shape_stats),
     ):
         for property_id, value in source_stats.items():
@@ -166,7 +166,7 @@ def calculate_official_role_damage_breakdown(
 
     factor_rows = [
         {
-            "name": "技能伤害倍率",
+            "name": "Skill damage multiplier",
             "value": values.skill_multiplier,
             "detail": "The character panel is calculated uniformly at 100%.",
         },
@@ -179,7 +179,7 @@ def calculate_official_role_damage_breakdown(
             ),
         },
         {
-            "name": "增伤区",
+            "name": "Damage-increase zone",
             "value": result.damage_increase_multiplier,
             "detail": "1 + " + (
                 " + ".join(
@@ -189,12 +189,12 @@ def calculate_official_role_damage_breakdown(
             ),
         },
         {
-            "name": "暴击区",
+            "name": "Crit zone",
             "value": result.critical_multiplier,
             "detail": f"1 + {values.crit_rate * 100:g}% × {values.crit_damage * 100:g}%",
         },
         {
-            "name": "防御区",
+            "name": "Defense zone",
             "value": result.defense_multiplier,
             "detail": (
                 f"敌防 {result.enemy_defense:g}；角色 {values.character_level:g} 级 / "
@@ -203,7 +203,7 @@ def calculate_official_role_damage_breakdown(
             ),
         },
         {
-            "name": "抗性区",
+            "name": "Resistance zone",
             "value": result.resistance_multiplier,
             "detail": (
                 f"基础抗性 {values.boss_resistance * 100:g}% - 减抗 "
@@ -213,7 +213,7 @@ def calculate_official_role_damage_breakdown(
             ),
         },
         {
-            "name": "易伤区",
+            "name": "Vulnerability zone",
             "value": result.vulnerability_multiplier,
             "detail": "1 + " + (
                 " + ".join(f"{value * 100:g}%" for value in values.vulnerability_increases)
@@ -221,11 +221,11 @@ def calculate_official_role_damage_breakdown(
             ),
         },
         {
-            "name": "独立乘区",
+            "name": "Independent multiplier zone",
             "value": result.independent_multiplier,
             "detail": " × ".join(
                 f"(1 + {value * 100:g}%)" for value in values.independent_damage_bonuses
-            ) or "暂无独立增伤，乘区为 1",
+            ) or "No independent damage-increase currently; multiplier zone is 1",
         },
     ]
     return {
@@ -293,9 +293,9 @@ def save_official_role_tab_order(
 
     normalized = [int(character_id) for character_id in character_ids]
     if any(character_id <= 0 for character_id in normalized):
-        raise ValueError("角色 Tab 顺序包含无效 character_id")
+        raise ValueError("Character tab order contains an invalid character_id")
     if len(set(normalized)) != len(normalized):
-        raise ValueError("角色 Tab 顺序不能包含重复角色")
+        raise ValueError("Character tab order cannot contain duplicate characters")
     with UserDataDao(user_database_path) as user_dao:
         user_dao.replace_ui_item_order(
             OFFICIAL_ROLE_TAB_ORDER_SCOPE,
@@ -551,7 +551,7 @@ def load_official_role_detail(
                 continue
             item["names"] = {
                 "zh_cn": item_names.get(
-                    item.get("item_id"), item.get("item_id") or "空装备"
+                    item.get("item_id"), item.get("item_id") or "No item"
                 )
             }
             item["suit_names"] = {
@@ -606,7 +606,7 @@ def load_official_role_detail(
         "replacement_items": replacement_items,
         "equipment_contexts": {
             "current": {
-                "title": "游戏当前",
+                "title": "In-game current",
                 "items": current_items,
                 "calculation_items": current_calculation_items,
                 "available": bool(current_items),

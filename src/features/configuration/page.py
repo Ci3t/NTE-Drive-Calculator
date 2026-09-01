@@ -433,7 +433,7 @@ def _populate_config_role_tab(window, data, role_name, tab_scroll, rebuild_all_t
         f"（初始来源：{role_data.get('source_kind') or 'default'}）"
     )
     if not role_data.get("is_custom"):
-        source_text += "\n额外形状：全部账号共用 · " + (
+        source_text += "\nExtra shape: shared across all accounts \u00b7 " + (
             "Local override"
             if role_data.get("shape_bonus_source") == "shared_override"
             else "Published default"
@@ -463,8 +463,8 @@ def _populate_config_role_tab(window, data, role_name, tab_scroll, rebuild_all_t
         _add_extra_shape_buff_row(
             window, data, role_name, role_data, form_layout, rebuild_all_tabs,
         )
-    _add_role_weight_group(window, data, role_name, role_data, form_layout, rebuild_all_tabs, "Tape main-stat weight", "main_weights", "+ 添加主词条")
-    _add_role_weight_group(window, data, role_name, role_data, form_layout, rebuild_all_tabs, "Sub-stat weight", "weights", "+ 添加副词条")
+    _add_role_weight_group(window, data, role_name, role_data, form_layout, rebuild_all_tabs, "Tape main-stat weight", "main_weights", "+ Add main stat")
+    _add_role_weight_group(window, data, role_name, role_data, form_layout, rebuild_all_tabs, "Sub-stat weight", "weights", "+ Add sub-stat")
     form_layout.addStretch()
 
 
@@ -538,10 +538,10 @@ def add_weight(window, rn, data, cb, config_dir, weight_field="weights"):
         if property_id not in existing
     ]
     if not available:
-        QMessageBox.information(window, "Tip", "所有词条已添加。")
+        QMessageBox.information(window, "Tip", "All stats added.")
         return
     label, accepted = QInputDialog.getItem(
-        window, "Add stat", "选择词条:", [row[0] for row in available], 0, False,
+        window, "Add stat", "Choose a stat:", [row[0] for row in available], 0, False,
     )
     if accepted:
         property_id = dict(available).get(str(label))
@@ -727,10 +727,10 @@ def reset_current_config_weights(window, config_dir):
     data = getattr(window, "_config_form_data", {}) or {}
     role_data = data.get(role_name) or {}
     if not role_name or not role_data:
-        QMessageBox.information(window, "Reset current", "请先选择一个角色。")
+        QMessageBox.information(window, "Reset current", "Please select a character first.")
         return
     if role_data.get("is_custom"):
-        QMessageBox.information(window, "Reset current", "自建角色没有发行默认权重，保留当前自定义值。")
+        QMessageBox.information(window, "Reset current", "Custom characters have no published default weights; keeping the current custom values.")
         return
     if not _confirm_weight_reset(
         window,

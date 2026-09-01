@@ -285,7 +285,7 @@ def _open_official_saved_plan_optimizer(
     if not isinstance(plan, dict):
         return False
     if plan.get("allocation_locked"):
-        QMessageBox.information(window, "Replace & optimize", "当前方案已锁定，请先在配装页解除锁定。")
+        QMessageBox.information(window, "Replace & optimize", "The current plan is locked; unlock it on the loadout page first.")
         return True
     character_id = plan.get("character_id")
     if character_id is None:
@@ -422,7 +422,7 @@ def _optimize_saved_equipment(
             except Exception as exc:
                 QMessageBox.warning(self, "Optimize replacement", f"无法读取官方角色详情：{exc}")
                 return
-            QMessageBox.warning(self, "Optimize replacement", "当前方案无法在官方角色详情中定位，请重新计算并保存后重试。")
+            QMessageBox.warning(self, "Optimize replacement", "The current plan cannot be located in the official character detail; recompute and save, then retry.")
             return
         # Custom roles intentionally have no official detail or damage model.
         # Their replacement flow ranks only by their current account weights.
@@ -485,7 +485,7 @@ def _optimize_saved_equipment(
         reverse=True,
     )[:30]
     if not ranked:
-        QMessageBox.information(self, "Optimize replacement", "当前快照中没有可替换的同类装备。")
+        QMessageBox.information(self, "Optimize replacement", "No same-category equipment can be replaced in the current snapshot.")
         return
 
     # Keep the same current-item / candidate-list layout used by the 角色功能 page.
@@ -512,11 +512,11 @@ def _optimize_saved_equipment(
         else (
         f"当前直伤收益：{current_margin:+.2f}%（候选按直伤收益排序）"
         if rank_by_damage and current_margin is not None
-        else "候选按当前词条配装权重评分排序"
+        else "Candidates are scored and sorted by the current affix loadout weights."
         )
     )
     summary = QLabel(
-        f"{summary_text}；仅显示同{('形状' if item_kind == 'drive' else '套装')}的候选装备，"
+        f"{summary_text}；仅显示同{('Shape' if item_kind == 'drive' else 'Set')}的候选装备，"
         "不会占用本方案其他已选装备。"
     )
     summary.setWordWrap(True)
@@ -631,7 +631,7 @@ def _optimize_saved_equipment(
             self._refresh_equip(restore_role_name=role_name)
             if callable(after_replace):
                 after_replace(selected, selected_score, current_score)
-            QMessageBox.information(self, "Optimize replacement", "已保存为新的配装方案。")
+            QMessageBox.information(self, "Optimize replacement", "Saved as the new loadout plan.")
 
         candidate_card = QWidget()
         candidate_layout = QVBoxLayout(candidate_card)

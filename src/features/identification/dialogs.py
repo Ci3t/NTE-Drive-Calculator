@@ -80,7 +80,7 @@ def choose_identify_image_options(self, path: Path, *, parent=None):
     drive_layout = QVBoxLayout(drive_widget)
     drive_layout.setContentsMargins(0, 0, 0, 0)
     drive_layout.setSpacing(6)
-    drive_layout.addWidget(QLabel("驱动形状"))
+    drive_layout.addWidget(QLabel("Drive shape"))
     selected_shape = {"value": None}
     shape_buttons = []
 
@@ -130,14 +130,14 @@ def choose_identify_image_options(self, path: Path, *, parent=None):
     layout.addWidget(drive_widget)
 
     tape_row = QHBoxLayout()
-    tape_row.addWidget(QLabel("卡带套装"))
+    tape_row.addWidget(QLabel("Belt set"))
     set_combo = SearchableComboBox()
     set_combo.addItem("Auto identify", AUTO_CHOICE)
     for set_name in self.all_set_names:
         set_combo.addItem(set_name, set_name)
     self._make_combo_searchable(set_combo)
     tape_row.addWidget(set_combo, 1)
-    tape_row.addWidget(QLabel("主词条"))
+    tape_row.addWidget(QLabel("Main affix"))
     main_combo = SearchableComboBox()
     main_pool = self._get_tape_main_stats_pool()
     main_combo.addItem("Auto identify", AUTO_CHOICE)

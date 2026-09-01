@@ -64,8 +64,8 @@ def _refresh_equipment_plugin_status(self):
     label = getattr(self, "_npcap_status_label", None)
     if label is not None:
         label.setText(
-            "Npcap：已检测到" if npcap_installation_present()
-            else "Npcap：未检测到（请选择官方安装程序安装）"
+            "Npcap: detected" if npcap_installation_present()
+            else "Npcap: not detected (please install via the official installer)"
         )
     plugin_label = getattr(self, "_equipment_plugin_status_label", None)
     if plugin_label is None:
@@ -86,7 +86,7 @@ def _refresh_equipment_plugin_status(self):
     if not executable.text().strip():
         plugin_label.setText("HTGame.exe not chosen yet")
     elif bundled_plugin is None:
-        plugin_label.setText("应用根目录缺少打包的 dwmapi.dll，无法部署")
+        plugin_label.setText("The application root is missing the packaged dwmapi.dll; cannot deploy.")
     else:
         plugin_label.setText("Selected the game folder; still confirm before deploying.")
 
@@ -105,7 +105,7 @@ def _detect_equipment_plugin_game_executable(self):
     button = getattr(self, "_equipment_plugin_detect_button", None)
     if button is not None:
         button.setEnabled(False)
-        button.setText("正在检测…")
+        button.setText("Checking\u2026")
     worker = WorkerThread(target=find_game_executables, parent=self)
     self._equipment_plugin_detection_worker = worker
     operation = _new_environment_operation(self, "game_detection")
@@ -132,16 +132,13 @@ def _detect_equipment_plugin_game_executable(self):
             QMessageBox.information(
                 self,
                 "Detect game location",
-                "未自动找到 HTGame.exe。你可以手动填写或选择文件，定位步骤如下：\n\n"
-                "1. 右键点击桌面游戏图标，选择“打开文件所在位置”。\n"
-                "2. 进入 Client\\WindowsNoEditor\\HT\\Binaries\\Win64，找到 HTGame.exe。\n"
-                "3. 右键点击 HTGame.exe，选择“复制文件地址”，再粘贴到游戏主程序方框。",
+                "HTGame.exe was not found automatically. You can fill it in manually or pick a file, using these steps:\n\n1. Right-click the game icon on the desktop and pick \u201cOpen file location\u201d. \n2. Go to Client\\WindowsNoEditor\\HT\\Binaries\\Win64 and find HTGame.exe. \n3. Right-click HTGame.exe, pick \u201cCopy file address\u201d, then paste it into the main-program box.",
             )
             return
         selected = choices[0]
         if len(choices) > 1:
             selected, accepted = QInputDialog.getItem(
-                self, "Choose the game location", "检测到多个 HTGame.exe，请选择正在使用的游戏：",
+                self, "Choose the game location", "Multiple HTGame.exe files detected; choose the game in use:",
                 choices, 0, False,
             )
             if not accepted:
@@ -180,21 +177,20 @@ def _open_npcap_download(self):
 def _show_npcap_status(self):
     if npcap_installation_present():
         QMessageBox.information(
-            self, "Npcap 状态", "已检测到 Npcap，背包同步环境已满足该项依赖。"
+            self, "Npcap status", "Npcap detected; the environment requirement for inventory sync is satisfied."
         )
         return
     QMessageBox.warning(
         self,
-        "Npcap 状态",
-        "未检测到 Npcap。背包同步无法通过本地核心组件读取游戏数据；"
-        "请点击“下载 Npcap 1.88”完成安装后再检测。",
+        "Npcap status",
+        "Npcap not detected; inventory sync cannot read game data through local core components; click \u201cDownload Npcap 1.88\u201d to finish installation, then re-check.",
     )
 
 
 def _diagnose_nte_core(self):
     current_worker = getattr(self, "_nte_core_diagnostic_worker", None)
     if current_worker is not None and current_worker.isRunning():
-        QMessageBox.information(self, "nte-core 诊断", "诊断正在进行，请稍候。")
+        QMessageBox.information(self, "nte-core diagnostics", "Diagnosis in progress, please wait.")
         return
     button = getattr(self, "_nte_core_diagnostic_button", None)
     if button is not None:
@@ -211,7 +207,7 @@ def _diagnose_nte_core(self):
     log_event(
         "INFO",
         "environment.nte_core_diagnostics_started",
-        "开始诊断 nte-core",
+        "Start nte-core diagnostics",
         operation,
     )
 
@@ -224,7 +220,7 @@ def _diagnose_nte_core(self):
         log_event(
             "INFO",
             "environment.nte_core_diagnostics_succeeded",
-            "nte-core 诊断完成",
+            "nte-core diagnostics complete",
             operation,
             capture_device_count=len(devices),
             diagnostic_section_count=len(result),
@@ -240,11 +236,11 @@ def _diagnose_nte_core(self):
         log_event(
             "ERROR",
             "environment.nte_core_diagnostics_failed",
-            "nte-core 诊断失败",
+            "nte-core diagnostics failed",
             operation,
             error=error,
         )
-        QMessageBox.warning(self, "nte-core 诊断", f"诊断程序执行失败：{error}")
+        QMessageBox.warning(self, "nte-core diagnostics", f"诊断程序执行失败：{error}")
 
     worker.result_ready.connect(finish)
     worker.error.connect(failed)
@@ -257,7 +253,7 @@ def _show_nte_core_diagnostic_report(
     devices: list[str] | None = None,
 ) -> None:
     dialog = QDialog(self)
-    dialog.setWindowTitle("nte-core 诊断结果")
+    dialog.setWindowTitle("nte-core diagnostics result")
     dialog.resize(720, 510)
     layout = QVBoxLayout(dialog)
     hint = QLabel(
@@ -273,13 +269,13 @@ def _show_nte_core_diagnostic_report(
     if devices:
         select_device_button = cast(
             QAbstractButton,
-            actions.addButton("选择可用网卡", QDialogButtonBox.ActionRole),
+            actions.addButton("Pick a usable NIC", QDialogButtonBox.ActionRole),
         )
 
         def select_capture_device() -> None:
             selected, accepted = QInputDialog.getItem(
                 dialog,
-                "选择抓取网卡",
+                "Pick a capture NIC",
                 "Choose a network card to enable manually:",
                 devices,
                 0,
@@ -292,14 +288,14 @@ def _show_nte_core_diagnostic_report(
                 QMessageBox.warning(
                     self,
                     "Capture NIC",
-                    "未找到“抓取网卡”设置，请重新打开设置页面后重试。",
+                    "The \u201cCapture NIC\u201d setting was not found; please reopen the settings page and retry.",
                 )
                 return
             capture_device_edit.setText(selected)
             QMessageBox.information(
                 self,
                 "Capture NIC",
-                "已将所选网卡填入“抓取网卡”。请点击“保存同步设置”后重新启动同步。",
+                "The selected NIC has been filled into \u201cCapture NIC\u201d. Click \u201cSave sync settings\u201d then restart sync.",
             )
 
         select_device_button.clicked.connect(select_capture_device)
@@ -316,7 +312,7 @@ def _show_nte_core_diagnostic_report(
 def _diagnose_dwmapi(self):
     current_worker = getattr(self, "_dwmapi_diagnostic_worker", None)
     if current_worker is not None and current_worker.isRunning():
-        QMessageBox.information(self, "dwmapi 诊断", "诊断正在进行，请稍候。")
+        QMessageBox.information(self, "dwmapi diagnostics", "Diagnosis in progress, please wait.")
         return
     executable_edit = getattr(self, "_equipment_plugin_game_executable_edit", None)
     executable = executable_edit.text().strip() if executable_edit is not None else ""
@@ -372,7 +368,7 @@ def _diagnose_dwmapi(self):
             operation,
             error=error,
         )
-        QMessageBox.warning(self, "dwmapi 诊断", f"诊断程序执行失败：{error}")
+        QMessageBox.warning(self, "dwmapi diagnostics", f"诊断程序执行失败：{error}")
 
     worker.result_ready.connect(finish)
     worker.error.connect(failed)
@@ -381,7 +377,7 @@ def _diagnose_dwmapi(self):
 
 def _show_dwmapi_diagnostic_report(self: Any, report: str) -> None:
     dialog = QDialog(self)
-    dialog.setWindowTitle("dwmapi 装备插件诊断结果")
+    dialog.setWindowTitle("dwmapi equipment-plugin diagnostics result")
     dialog.resize(760, 540)
     layout = QVBoxLayout(dialog)
     hint = QLabel("The info below can be copied and sent for troubleshooting; this action won't deploy equipment, copy, or change any DLL.")
@@ -489,7 +485,7 @@ def _deploy_equipment_plugin(self):
             backup_created=bool(deployed.backup_path),
             registry_value_existed=bool(registry_value_existed),
         )
-        self._equipment_plugin_status_label.setText("最新版 Mod 插件与装备脚本已部署；退出游戏前可在此还原。")
+        self._equipment_plugin_status_label.setText("The latest Mod plugin and equipment script are deployed; you can restore them here before exiting the game.")
         QMessageBox.information(
             self,
             "Deploy assembly plugin",
@@ -510,12 +506,11 @@ def _restore_equipment_plugin(self):
     executable = self._equipment_plugin_game_executable_edit.text().strip()
     deployed_sha256 = str(preferences.get("equipment_plugin_deployed_sha256") or "")
     if not executable or not deployed_sha256:
-        QMessageBox.information(self, "Restore the equipment plugin", "当前账号没有可还原的部署记录。")
+        QMessageBox.information(self, "Restore the equipment plugin", "This account has no deployable record to restore.")
         return
     if QMessageBox.question(
         self, "Restore the equipment plugin",
-        "将还原部署前备份的 dwmapi.dll；若没有备份，则只删除本程序部署的文件。\n"
-        "若 Mod 工作区仍由本程序持有，也会恢复部署前的注册表值。",
+        "The dwmapi.dll backed up before deployment will be restored; if there is no backup, only the files deployed by this program will be removed.\nIf the Mod workspace is still held by this program, the pre-deployment registry values will also be restored.",
         QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
     ) != QMessageBox.Yes:
         return
@@ -555,15 +550,15 @@ def _restore_equipment_plugin(self):
             operation,
             workspace_restored=bool(workspace_restored),
         )
-        self._equipment_plugin_status_label.setText("已还原游戏目录中的 dwmapi.dll。")
+        self._equipment_plugin_status_label.setText("The dwmapi.dll in the game folder has been restored.")
         QMessageBox.information(
             self,
             "Restore the equipment plugin",
             "Restoration complete."
             + (
-                "并已恢复此前的 Mod 工作区。"
+                "and the previous Mod workspace has been restored."
                 if workspace_restored
-                else "Mod 工作区已被其他程序接管或不存在，未修改其注册表值。"
+                else "The Mod workspace has been taken over by another program or does not exist; its registry values were not modified."
             ),
         )
     except EquipmentPluginDeploymentError as exc:

@@ -142,7 +142,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
         context_kind = _required_text(combat_context_kind, "combat_context_kind")
         if context_kind not in {"abyss", "non_abyss"}:
             raise UserDataValidationError(
-                "combat_context_kind 必须是 abyss 或 non_abyss"
+                "combat_context_kind must be abyss or non_abyss"
             )
         normalized_floor = (
             None
@@ -150,7 +150,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             else _integer(abyss_floor, "abyss_floor", minimum=1)
         )
         if context_kind == "non_abyss" and normalized_floor is not None:
-            raise UserDataValidationError("非深渊战报不能保存 abyss_floor")
+            raise UserDataValidationError("Non-abyss battle reports cannot save abyss_floor")
         if bool(abyss_detected) != (context_kind == "abyss"):
             raise UserDataValidationError("The abyss recognition state doesn't match the battle context.")
 
@@ -162,13 +162,13 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
         try:
             decoded_payload = json.loads(raw_json)
         except (TypeError, json.JSONDecodeError) as error:
-            raise UserDataValidationError("raw_summary_json 不是有效 JSON") from error
+            raise UserDataValidationError("raw_summary_json is not valid JSON") from error
         if not isinstance(decoded_payload, Mapping):
-            raise UserDataValidationError("raw_summary_json 顶层必须是对象")
+            raise UserDataValidationError("The raw_summary_json top level must be an object")
         expected_sha256 = hashlib.sha256(raw_json.encode("utf-8")).hexdigest()
         supplied_sha256 = _required_text(raw_summary_sha256, "raw_summary_sha256")
         if supplied_sha256 != expected_sha256:
-            raise UserDataValidationError("raw_summary_sha256 与原始 JSON 不一致")
+            raise UserDataValidationError("raw_summary_sha256 does not match the original JSON")
 
         normalized_total_hits = _integer(total_hits, "total_hits", minimum=0)
         normalized_character_count = _integer(
@@ -212,7 +212,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
                 connection.commit()
                 record = self._battle_record_history_row(record_id)
                 if record is None:
-                    raise UserDataError("幂等战报记录在提交后不存在")
+                    raise UserDataError("The idempotent battle-report record does not exist after submission")
                 return {
                     "record": record,
                     "inserted": False,
@@ -261,7 +261,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建战报后未返回 battle_record_id")
+                raise UserDataError("After creating the battle report, battle_record_id was not returned")
             record_id = int(cursor.lastrowid)
             connection.execute(
                 """
@@ -440,7 +440,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
             raise
         record = self._battle_record_history_row(normalized_id)
         if record is None:
-            raise UserDataError("取消手动保存后的战报不存在")
+            raise UserDataError("The battle report after canceling manual save does not exist")
         return {"record": record, "changed": changed}
 
     def delete_battle_record(self, battle_record_id: int) -> bool:
@@ -486,7 +486,7 @@ class BattleReportDaoMixin(UserDataDaoMixinHost):
         normalized_scope = _required_text(detail_scope, "detail_scope")
         if normalized_scope not in _DETAIL_SCOPES:
             raise UserDataValidationError(
-                "detail_scope 必须是 current、first 或 second"
+                "detail_scope must be current, first or second"
             )
         if normalized_id is not None and self._one(
             "SELECT battle_record_id FROM battle_record WHERE battle_record_id = ?",

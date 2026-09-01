@@ -33,7 +33,7 @@ class UserDataDaoCore:
         self.database_path = Path(database_path).expanduser().resolve()
         existed = self.database_path.is_file()
         if not existed and not account_id:
-            raise UserDataError("创建用户数据库时必须提供 account_id")
+            raise UserDataError("When creating the user database, account_id must be provided")
         self.database_path.parent.mkdir(parents=True, exist_ok=True)
         try:
             self._connection: sqlite3.Connection | None = sqlite3.connect(

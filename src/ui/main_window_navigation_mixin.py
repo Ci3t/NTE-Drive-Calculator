@@ -86,7 +86,7 @@ class MainWindowNavigationMixin:
         tbh.setContentsMargins(20, 10, 20, 10)
         self.topbar_title = QLabel(NAV_ITEMS[0].label)
         tbh.addWidget(self.topbar_title)
-        self.topbar_source_label = QLabel("评分标准来源于微信小程序“异环工坊”")
+        self.topbar_source_label = QLabel("The scoring standard comes from the WeChat mini-program \u201c\u5f02\u73af\u5de5\u574a\u201d.")
         self.topbar_source_label.setStyleSheet("color:#8b949e;font-size:12px;margin-left:12px")
         self.topbar_source_label.setWordWrap(False)
         self.topbar_source_label.setVisible(False)
@@ -111,7 +111,7 @@ class MainWindowNavigationMixin:
         self.status_lbl = QLabel("Ready")
         self.status_lbl.setStyleSheet(f"color:{theme_color('#6e7681')};font-size:12px")
         tbh.addWidget(self.status_lbl)
-        guide_btn.setText("使用教程")
+        guide_btn.setText("Tutorial")
         rr.addWidget(tbar)
         self.stack = QStackedWidget()
         for item in NAV_ITEMS:

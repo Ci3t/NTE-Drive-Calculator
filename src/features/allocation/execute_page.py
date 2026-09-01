@@ -71,7 +71,7 @@ def _build_offline_frame(window, scan_card, offline_help, show_help):
     offline_layout.setSpacing(10)
     offline_layout.addWidget(QLabel("Offline-parse type:"))
     window.offline_group = QButtonGroup()
-    for key, text in [("full", "Full parse"), ("incremental", "增量解析"), ("all", "全部截图解析")]:
+    for key, text in [("full", "Full parse"), ("incremental", "Incremental parse"), ("all", "All-screenshot parse")]:
         sub_row = QHBoxLayout()
         sub_row.setSpacing(6)
         rb = QRadioButton(text)
@@ -187,8 +187,7 @@ def build_scan_processing_options(window, scan_card, show_help):
         lambda _checked=False, parent=dual_help_btn: show_help(
             parent,
             "Multi-threading notes",
-            "· 鼠标与虚拟手柄均边扫描边解析，速度更快\n"
-            "· 使用标准解析线程；出现卡顿、重启或异常时请关闭",
+            "\u00b7 Mouse and virtual pad scan and parse together for faster speed\n\u00b7 Uses a standard parse thread; turn it off if you see stuttering, restarts, or errors",
         )
     )
     dual_thread_layout.addWidget(dual_help_btn)
@@ -214,10 +213,7 @@ def build_scan_processing_options(window, scan_card, show_help):
         lambda _checked=False, parent=amd_help_btn: show_help(
             parent,
             "Exception-compatibility mode notes",
-            "· 此模式使用低负载串行解析\n"
-            "· 此模式会进一步放慢点击、滚轮和解析节奏\n"
-            "· 开启后关闭双线程处理\n"
-            "· 出现卡顿、回跳或漏扫时使用",
+            "\u00b7 This mode uses low-load sequential parsing\n\u00b7 It further slows clicks, scrolling and parsing\n\u00b7 Turns off dual-thread processing once enabled\n\u00b7 Use when you see stuttering, jumping, or missed scans",
         )
     )
     dual_thread_layout.addWidget(amd_help_btn)
@@ -236,7 +232,7 @@ def _build_drone_frame(window, scan_card, drone_help, show_help):
     drone_layout.setContentsMargins(28, 4, 0, 4)
     drone_layout.addWidget(QLabel("Drone mode:"))
     window.drone_group = QButtonGroup()
-    for value, text in [("2", "Semi-auto mode (recommended)"), ("1", "全自动模式")]:
+    for value, text in [("2", "Semi-auto mode (recommended)"), ("1", "Fully auto mode")]:
         sub_row = QHBoxLayout()
         sub_row.setSpacing(6)
         rb = QRadioButton(text)

@@ -66,7 +66,7 @@ class BoardVisualizer:
         if not cls._validate_board_integrity(board, all_assigned_drives):
             return
 
-        logger.info("  镶嵌图纸:")
+        logger.info("  Inlay blueprint:")
 
         # 严格 10 字符宽度网格对齐打印
         for row in board:

@@ -73,7 +73,7 @@ class BattleReportPersistenceService:
                 allow_nan=False,
             )
         except (TypeError, ValueError) as error:
-            raise UserDataError("最终战报摘要无法序列化为 JSON") from error
+            raise UserDataError("The final battle-report summary cannot be serialized to JSON") from error
         raw_sha256 = hashlib.sha256(raw_json.encode("utf-8")).hexdigest()
         character_ids = self._history_character_ids(summary)
 
@@ -81,7 +81,7 @@ class BattleReportPersistenceService:
         if not self._context_is_current(dependencies):
             return BattleSummaryPersistenceOutcome(status="discarded_stale")
         if not dependencies.user_database_path.is_file():
-            raise UserDataError("冻结账号的用户数据库不存在")
+            raise UserDataError("The frozen account's user database does not exist")
         with UserDataDao(
             dependencies.user_database_path,
             account_id=dependencies.account_id,

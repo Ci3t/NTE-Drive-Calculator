@@ -67,7 +67,7 @@ class ScreenshotCleanupPlan:
             f"{self.temp_delete_count} 个临时鉴定粘贴截图，不可恢复。"
         )
         if self.baseline_missing:
-            prompt += "\n\n注意：丢失用于对比的截图，请重新全量扫描，或不要使用全自动增量扫描。"
+            prompt += "Note: the comparison screenshot was lost. Re-run a full scan, or avoid fully automatic incremental scanning."
         return prompt
 
 
@@ -231,7 +231,7 @@ class ScanFileLifecycle:
             right_sig = equipment_compare_signature(right_item)
             same = left_sig == right_sig
             logger.info(
-                f"增量首图 OCR 数据比对: {'一致' if same else '不一致'} | {Path(left).name} vs {Path(right).name}"
+                f"增量首图 OCR 数据比对: {'Consistent' if same else 'Inconsistent'} | {Path(left).name} vs {Path(right).name}"
             )
             if not same:
                 logger.debug(f"probe={left_sig} baseline={right_sig}")

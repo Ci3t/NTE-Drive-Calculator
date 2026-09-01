@@ -88,7 +88,7 @@ def _prompt_protagonist_alias_if_needed(
         return {}
     player_name = name_edit.text().strip()
     if not player_name:
-        QMessageBox.warning(window, "Protagonist name", "需要输入主角在游戏中显示的名字。")
+        QMessageBox.warning(window, "Protagonist name", "The in-game protagonist name must be entered.")
         return {}
     window._drive_assembly_protagonist_name = player_name
     if isinstance(preferences, dict):

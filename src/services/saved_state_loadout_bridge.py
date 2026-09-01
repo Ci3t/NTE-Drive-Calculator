@@ -371,7 +371,7 @@ def _saved_uid(value: Any, *, expected_kind: str) -> tuple[int, int]:
 def _shape_id(geometry: Any) -> str:
     name = str(geometry or "").strip()
     if not name:
-        raise SavedStateLoadoutError("背包驱动缺少官方 geometry")
+        raise SavedStateLoadoutError("Inventory drive is missing the official geometry")
     return name if name.startswith("EquipmentGeometry_") else f"EquipmentGeometry_{name}"
 
 
@@ -385,9 +385,9 @@ def _official_anchor(
         occupied = {(int(row), int(column)) for row, column in occupied_cells}
         offsets = {(int(cell["x"]), int(cell["y"])) for cell in shape_cells}
     except (KeyError, TypeError, ValueError) as exc:
-        raise SavedStateLoadoutError("配装棋盘或官方形状坐标无效") from exc
+        raise SavedStateLoadoutError("The loadout board or official shape coordinates are invalid") from exc
     if not occupied or not offsets or len(occupied) != len(offsets):
-        raise SavedStateLoadoutError("配装棋盘占用格与官方形状面积不一致")
+        raise SavedStateLoadoutError("The loadout board's occupied cells do not match the official shape area")
 
     matches: list[tuple[int, int]] = []
     for anchor_row in range(1, 6):

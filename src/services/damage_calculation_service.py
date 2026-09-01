@@ -153,7 +153,7 @@ class TimedReactionState:
 
     def apply(self, now: float, duration: float) -> "TimedReactionState":
         if duration < 0:
-            raise ValueError("反应持续时间不能为负数。")
+            raise ValueError("The reaction duration cannot be negative.")
         return TimedReactionState(expires_at=now + duration)
 
     def is_active(self, now: float) -> bool:
@@ -176,7 +176,7 @@ class DarkStarInstances:
 
     def apply(self, owner_id: str, now: float, duration: float) -> "DarkStarInstances":
         if duration < 0:
-            raise ValueError("黯星持续时间不能为负数。")
+            raise ValueError("The Dark Star duration cannot be negative.")
         refreshed = DarkStarInstance(owner_id=owner_id, expires_at=now + duration)
         retained = tuple(item for item in self.instances if item.owner_id != owner_id)
         return DarkStarInstances(instances=(*retained, refreshed))
@@ -197,7 +197,7 @@ class DamageCalculationService:
         if values.skill_multiplier < 0:
             raise ValueError("The skill damage multiplier can't be negative.")
         if values.character_level < 0 or values.enemy_level < 0:
-            raise ValueError("角色等级和敌人等级不能为负数。")
+            raise ValueError("The character level and enemy level cannot be negative.")
 
         attack = calculate_attribute_value(values.attack_base, values.attack_up, values.attack_add)
         health = calculate_attribute_value(values.health_base, values.health_up, values.health_add)
@@ -252,11 +252,11 @@ class DamageCalculationService:
     def calculate_dot(values: DotDamageInput) -> DotDamageResult:
         """Calculate one DOT tick and the current per-stack settlement total."""
         if values.max_stacks < 1:
-            raise ValueError("DOT 最大层数必须至少为 1。")
+            raise ValueError("The DOT max stack count must be at least 1.")
         if len(values.remaining_durations) > values.max_stacks:
-            raise ValueError("DOT 当前层数不能超过最大层数。")
+            raise ValueError("The DOT current stacks cannot exceed the max stack count.")
         if any(duration < 0 for duration in values.remaining_durations):
-            raise ValueError("DOT 剩余时长不能为负数。")
+            raise ValueError("The DOT remaining time cannot be negative.")
 
         tick_result = DamageCalculationService.calculate_direct(
             replace(values.damage, crit_rate=0.50)
@@ -281,9 +281,9 @@ class DamageCalculationService:
     def calculate_topple(values: ToppleDamageInput) -> ToppleDamageResult:
         """Calculate topple damage: level × strength × target limit × defense × resistance."""
         if values.level_multiplier < 0:
-            raise ValueError("倾陷角色等级乘区不能为负数。")
+            raise ValueError("The collapsed character's level multiplier zone cannot be negative.")
         if values.team_topple_strength < 0 or values.enemy_topple_limit < 0:
-            raise ValueError("倾陷强度和敌方倾陷上限不能为负数。")
+            raise ValueError("The collapse intensity and enemy collapse cap cannot be negative.")
 
         source = values.mitigation
         enemy_defense = calculate_enemy_defense(
@@ -390,7 +390,7 @@ def calculate_independent_multiplier(bonuses: tuple[float, ...]) -> float:
 def select_ring_owner(*participants: RingCharacter) -> RingCharacter:
     """Select the participant with the highest ring-strength × level-multiplier value."""
     if not participants:
-        raise ValueError("环合至少需要一名参与角色。")
+        raise ValueError("The fusion needs at least one participating character.")
     return max(participants, key=lambda item: item.ring_strength * item.level_multiplier)
 
 
@@ -402,21 +402,21 @@ def calculate_ring_strength_multiplier(ring_strength: float) -> float:
 def calculate_ring_amplification(ring_strength: float) -> float:
     """Calculate 覆纹/浸染的 24 × strength / (strength + 180) factor."""
     if ring_strength < 0:
-        raise ValueError("环合强度不能为负数。")
+        raise ValueError("The fusion strength cannot be negative.")
     return 24 * ring_strength / (ring_strength + 180)
 
 
 def calculate_dissonance_topple_reduction(enemy_topple_limit: float) -> float:
     """Project-default Dissonance reduction: 15% of target maximum topple value."""
     if enemy_topple_limit < 0:
-        raise ValueError("敌方倾陷上限不能为负数。")
+        raise ValueError("The enemy's collapse cap cannot be negative.")
     return enemy_topple_limit * 0.15
 
 
 def reaction_tier_for_character_level(character_level: int) -> int:
     """Map level 1–80 to the project 16-tier reaction curve (five levels per tier)."""
     if not 1 <= character_level <= 80:
-        raise ValueError("环合等级必须在 1 到 80 之间。")
+        raise ValueError("The fusion level must be between 1 and 80.")
     return (character_level - 1) // 5
 
 
@@ -425,14 +425,14 @@ def reaction_multiplier_for_character_level(
 ) -> float:
     """Select a reaction multiplier from its 16 official tiers."""
     if len(reaction_damage_tiers) != 16:
-        raise ValueError("环合伤害曲线必须包含 16 个档位。")
+        raise ValueError("The fusion damage curve must contain 16 levels.")
     return reaction_damage_tiers[reaction_tier_for_character_level(character_level)]
 
 
 def skill_tier_for_effective_level(effective_skill_level: int, tier_count: int = 15) -> int:
     """Map effective skill level to a source tier, clamping to available official data."""
     if effective_skill_level < 1:
-        raise ValueError("有效技能等级必须至少为 1。")
+        raise ValueError("The effective skill level must be at least 1.")
     if tier_count < 1:
         raise ValueError("The skill multiplier steps must be at least 1.")
     return min(effective_skill_level - 1, tier_count - 1)
@@ -447,14 +447,14 @@ def effective_skill_level(base_skill_level: int, awakening_level: int) -> int:
     if base_skill_level < 1:
         raise ValueError("The base skill level must be at least 1.")
     if awakening_level < 0:
-        raise ValueError("觉醒等级不能为负数。")
+        raise ValueError("The awakening level cannot be negative.")
     return base_skill_level + int(awakening_level >= 3)
 
 
 def calculate_weave_followup_damage(actual_damage: float, ring_strength: float) -> float:
     """Calculate Weave's expiry follow-up from the already dealt actual damage value."""
     if actual_damage < 0:
-        raise ValueError("覆纹记录的实际伤害不能为负数。")
+        raise ValueError("The recorded actual damage cannot be negative.")
     return actual_damage * 0.20 * calculate_ring_amplification(ring_strength)
 
 

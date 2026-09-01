@@ -108,7 +108,7 @@ def postcheck_and_repair(
                 bool(row.get("full_snapshot_verified")) for row in applied
             )
             if not pending:
-                logger.info("极速装配完整快照复核通过")
+                logger.info("Quick-assembly full-snapshot verification passed")
                 return output
             if attempt == max_attempts:
                 append_final_mismatch_errors(output["repair_errors"], pending, attempt)

@@ -388,7 +388,7 @@ class RewindShapeRecommendationService:
             )
         benefit = sum(row.priority_score * row.quantity for row in recommendations)
         cost = sum(pricing_rule.cost_for_quantity(row.quantity) for row in recommendations)
-        labels = {"balanced": "Balanced", "focused": "少角冲分"}
+        labels = {"balanced": "Balanced", "focused": "Few-character score push"}
         plans = (RewindPlan(strategy, labels[strategy], recommendations, benefit, cost),) if recommendations else ()
         return RewindShapeAnalysis(
             snapshot_id=snapshot_id,

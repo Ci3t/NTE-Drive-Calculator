@@ -100,7 +100,7 @@ def update_warehouse_save_state(window: Any) -> None:
     if hasattr(window, "warehouse_save_btn"):
         window.warehouse_save_btn.setEnabled(True)
         window.warehouse_save_btn.setText(
-            f"保存 ({pending_count})" if pending_count else "保存"
+            f"保存 ({pending_count})" if pending_count else "Save"
         )
 
 

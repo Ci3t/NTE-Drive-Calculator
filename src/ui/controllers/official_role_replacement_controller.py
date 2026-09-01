@@ -150,5 +150,5 @@ def show_official_role_replacement(
         return False
     if on_saved is not None:
         on_saved()
-    QMessageBox.information(window, "Replace & optimize", "已保存为新的配装方案。")
+    QMessageBox.information(window, "Replace & optimize", "Saved as the new loadout plan.")
     return True

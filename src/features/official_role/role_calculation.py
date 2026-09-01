@@ -218,7 +218,7 @@ def _build_margin_group(
             f"直伤毕业率 : {damage / graduation_benchmark * 100:.1f}%"
             if damage > 0 and graduation_benchmark else "Direct-damage completion rate: --"
         )
-        damage_label.setText(f"直伤评分 : {damage:.2f}" if margins else "直伤评分 : --")
+        damage_label.setText(f"直伤评分 : {damage:.2f}" if margins else "Direct-damage score: --")
         if not margins:
             note = QLabel("The current character state has no computable official direct-damage skill or equipment context.")
             note.setWordWrap(True)
@@ -227,7 +227,7 @@ def _build_margin_group(
             return
         table = QTableWidget(len(margins["rows"]), 4)
         table.setObjectName("officialRoleMarginalTable")
-        table.setHorizontalHeaderLabels(["Parameters", "当前值", "1单位", "每单位提升"])
+        table.setHorizontalHeaderLabels(["Parameters", "Current value", "1 unit", "Gain per unit"])
         table.setEditTriggers(QTableWidget.NoEditTriggers)
         table.setSelectionBehavior(QTableWidget.SelectRows)
         table.verticalHeader().setVisible(False)
@@ -280,7 +280,7 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     bonuses = list(breakdown["bonuses"])
     bonus_table = QTableWidget(len(bonuses), 3)
     bonus_table.setObjectName("officialRoleDamageBonusTable")
-    bonus_table.setHorizontalHeaderLabels(["Source", "项目", "数值"])
+    bonus_table.setHorizontalHeaderLabels(["Source", "Item", "Value"])
     bonus_table.setEditTriggers(QTableWidget.NoEditTriggers)
     bonus_table.setSelectionBehavior(QTableWidget.SelectRows)
     bonus_table.verticalHeader().setVisible(False)
@@ -307,7 +307,7 @@ def _populate_damage_formula_layout(layout, detail: dict) -> None:
     factors = list(breakdown["factors"])
     factor_table = QTableWidget(len(factors), 3)
     factor_table.setObjectName("officialRoleDamageFactorTable")
-    factor_table.setHorizontalHeaderLabels(["乘区", "结果", "组成"])
+    factor_table.setHorizontalHeaderLabels(["Multiplier zone", "Result", "Composition"])
     factor_table.setEditTriggers(QTableWidget.NoEditTriggers)
     factor_table.setSelectionBehavior(QTableWidget.SelectRows)
     factor_table.verticalHeader().setVisible(False)

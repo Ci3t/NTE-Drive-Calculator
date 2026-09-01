@@ -37,7 +37,7 @@ class IdentificationManualParsingMixin:
                 break
 
         for token in self._manual_tokens(text):
-            if "套装" in token or "set" in token.lower():
+            if "Set" in token or "set" in token.lower():
                 value = self._manual_value(token)
                 resolved = resolve_name(
                     value,
@@ -47,8 +47,8 @@ class IdentificationManualParsingMixin:
                 if resolved:
                     self._set_combo_data(self.ident_set_combo, resolved)
             if (
-                "主词条" in token
-                or "主属性" in token
+                "Main affix" in token
+                or "Main stat" in token
                 or "main" in token.lower()
             ):
                 value = self._manual_value(token)
@@ -85,7 +85,7 @@ class IdentificationManualParsingMixin:
 
     def _resolve_stat_name(self, name, percent=False):
         clean = name.strip().strip("：:= ")
-        for prefix in ("副词条", "词条", "主词条", "主属性"):
+        for prefix in ("Sub affix", "Stat", "Main affix", "Main stat"):
             clean = clean.replace(prefix, "")
         clean = clean.strip()
         manual_aliases = {
@@ -180,9 +180,9 @@ class IdentificationManualParsingMixin:
                     "类型",
                     "Quality",
                     "Shape",
-                    "套装",
-                    "主词条",
-                    "主属性",
+                    "Set",
+                    "Main affix",
+                    "Main stat",
                 )
             ):
                 continue

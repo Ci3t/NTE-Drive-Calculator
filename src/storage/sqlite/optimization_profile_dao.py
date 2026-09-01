@@ -25,7 +25,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
         cls, characters: Any,
     ) -> list[dict[str, Any]]:
         if not isinstance(characters, Sequence) or isinstance(characters, (str, bytes)):
-            raise UserDataValidationError("characters 必须是角色偏好列表")
+            raise UserDataValidationError("characters must be a character-preference list")
         normalized: list[dict[str, Any]] = []
         seen_character_ids: set[int] = set()
         seen_ordinals: set[int] = set()
@@ -37,18 +37,18 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
                 row.get("priority_group", 0), f"characters[{index}].priority_group", minimum=0
             )
             if character_id in seen_character_ids:
-                raise UserDataValidationError("characters 不能包含重复 character_id")
+                raise UserDataValidationError("characters cannot contain duplicate character_id")
             if ordinal in seen_ordinals:
-                raise UserDataValidationError("characters 不能包含重复 ordinal")
+                raise UserDataValidationError("characters cannot contain duplicate ordinal")
             seen_character_ids.add(character_id)
             seen_ordinals.add(ordinal)
             suit_requirement_mode = str(row.get("suit_requirement_mode", "none")).strip()
             if suit_requirement_mode not in SUIT_REQUIREMENT_MODES:
-                raise UserDataValidationError("suit_requirement_mode 必须是 none、two_piece 或 four_piece")
+                raise UserDataValidationError("suit_requirement_mode must be none, two_piece or four_piece")
             target_suit_id = cls._preference_text(row.get("target_suit_id"), "target_suit_id")
             if suit_requirement_mode != "none" and target_suit_id is None:
                 raise UserDataValidationError(
-                    "two_piece 或 four_piece 套装约束必须提供 target_suit_id"
+                    "The two_piece or four_piece set constraint must provide target_suit_id"
                 )
             weights_source = row.get("property_weights", {})
             if not isinstance(weights_source, Mapping):
@@ -65,7 +65,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
             for property_id in priorities_source:
                 normalized_property_id = cls._preference_text(property_id, "substat property_id", required=True)
                 if normalized_property_id in priorities:
-                    raise UserDataValidationError("substat_priorities 不能包含重复 property_id")
+                    raise UserDataValidationError("substat_priorities cannot contain duplicate property_id")
                 priorities.append(normalized_property_id)
 
             blacklist_source = row.get("substat_blacklist", [])
@@ -77,7 +77,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
                     property_id, "blacklist property_id", required=True
                 )
                 if normalized_property_id in blacklist:
-                    raise UserDataValidationError("substat_blacklist 不能包含重复 property_id")
+                    raise UserDataValidationError("substat_blacklist cannot contain duplicate property_id")
                 blacklist.append(normalized_property_id)
 
             equal_priority = row.get("equal_priority", False)
@@ -238,7 +238,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
         if strategy == "drive_priority":
             strategy = "global_optimal"
         if strategy not in ALLOCATION_STRATEGIES:
-            raise UserDataValidationError("allocation_strategy 无效")
+            raise UserDataValidationError("allocation_strategy is invalid")
         return strategy
 
     @staticmethod
@@ -260,7 +260,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
             (profile_id, next_version, allocation_strategy, _utc_now()),
         )
         if cursor.lastrowid is None:
-            raise UserDataError("创建优化档案版本后未返回 profile_version_id")
+            raise UserDataError("After creating the optimization-profile version, profile_version_id was not returned")
         profile_version_id = int(cursor.lastrowid)
         for character in characters:
             connection.execute(
@@ -341,7 +341,7 @@ class OptimizationProfileDaoMixin(CharacterProfileDaoMixin):
                 (profile_name, now, now),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建优化档案后未返回 profile_id")
+                raise UserDataError("After creating the optimization profile, profile_id was not returned")
             profile_id = int(cursor.lastrowid)
             self._insert_optimization_profile_version(
                 connection, profile_id, strategy, normalized_characters

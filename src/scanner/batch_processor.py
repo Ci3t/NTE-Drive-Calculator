@@ -125,7 +125,7 @@ class BatchProcessor:
                 logger.info(f"[{idx:04d}/{total_files:04d}] 解析: {cost:.2f}s | {filename}")
                 if not added:
                     duplicate_count += 1
-                    logger.info("      > 增量重复截图已过滤\n")
+                    logger.info("      > Incremental repeat screenshot filtered\n")
                     continue
 
                 if item_obj.item_type == "drive":

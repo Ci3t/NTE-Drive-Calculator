@@ -42,7 +42,7 @@ def _local_time(value: str) -> str:
 
 def _scene_label(entry: BattleReportHistoryEntry) -> str:
     if entry.combat_context_kind != "abyss":
-        return "未知场景"
+        return "Unknown stage"
     if entry.abyss_floor is None:
         return "Abyss"
     return f"深渊 · 第 {entry.abyss_floor} 层"
@@ -90,7 +90,7 @@ class BattleReportHistoryDialog(QDialog):
 
         self.table = QTableWidget(0, 6, self)
         self.table.setHorizontalHeaderLabels(
-            ("Characters", "保存时间", "场景", "伤害摘要", "状态", "操作")
+            ("Characters", "Save time", "Scene", "Damage summary", "Status", "Actions")
         )
         self.table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self.table.setSelectionMode(QAbstractItemView.NoSelection)
@@ -179,7 +179,7 @@ class BattleReportHistoryDialog(QDialog):
         widget = QWidget()
         layout = QHBoxLayout(widget)
         layout.setContentsMargins(5, 8, 5, 8)
-        badge = QLabel("Manual save" if entry.retention_kind == "manual" else "自动保存")
+        badge = QLabel("Manual save" if entry.retention_kind == "manual" else "Auto save")
         badge.setAlignment(Qt.AlignCenter)
         badge.setStyleSheet(
             themed_style(
@@ -209,7 +209,7 @@ class BattleReportHistoryDialog(QDialog):
             )
         )
         toggle = QPushButton(
-            "Cancel save" if entry.retention_kind == "manual" else "保存"
+            "Cancel save" if entry.retention_kind == "manual" else "Save"
         )
         toggle.clicked.connect(
             lambda _checked=False, record_id=entry.battle_record_id,

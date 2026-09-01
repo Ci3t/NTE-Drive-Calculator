@@ -175,7 +175,7 @@ def _create_openvino_ocr():
         from rapidocr_openvino import RapidOCR
         ocr = RapidOCR(use_cls=False)
         _warmup(ocr)
-        return ocr, "OpenVINO (Intel CPU/核显加速)"
+        return ocr, "OpenVINO (Intel CPU / iGPU acceleration)"
     except SystemExit as e:
         logger.warning(f"OpenVINO 触发 sys.exit (DLL路径问题): {e}")
     except Exception as e:
@@ -202,7 +202,7 @@ def _create_onnx_cpu_ocr():
         from rapidocr_onnxruntime import RapidOCR
         ocr = RapidOCR(use_cls=False)
         _warmup(ocr)
-        return ocr, "ONNX Runtime CPU (通用模式)"
+        return ocr, "ONNX Runtime CPU (universal mode)"
     except Exception as e:
         logger.warning(f"ONNX Runtime OCR 初始化失败: {e}")
     return None, ""
@@ -220,12 +220,12 @@ def _create_ocr_engine(backend_preference: str | None = None):
     if adapter_names:
         logger.info(f"检测到显卡: {'; '.join(adapter_names)}")
     else:
-        logger.info("未读取到显卡信息，按无独显策略优先使用 OpenVINO。")
+        logger.info("GPU info was not read; using OpenVINO first per the no-dedicated-GPU strategy.")
 
     providers = _available_ort_providers()
     if backend_pref in {"amd_compat", "low_load"}:
         mode_label = (
-            "Exception-compatibility mode" if backend_pref == "amd_compat" else "正式低负载模式"
+            "Exception-compatibility mode" if backend_pref == "amd_compat" else "Official low-load mode"
         )
         logger.warning(
             f"已启用 {mode_label}：禁用 DirectML，限制 OCR/图像处理线程，并使用低负载 OCR 初始化。"
@@ -245,11 +245,11 @@ def _create_ocr_engine(backend_preference: str | None = None):
         if ocr is not None:
             return ocr, engine_type
     elif backend_pref in {"directml", "auto"}:
-        logger.info("OCR 后端允许 GPU，但未检测到独立显卡，改用 OpenVINO。")
+        logger.info("The OCR backend allows GPU, but no dedicated GPU was detected; switching to OpenVINO.")
     elif has_discrete_gpu:
-        logger.info("检测到独立显卡，但默认安全策略仍优先使用 OpenVINO。")
+        logger.info("A dedicated GPU was detected, but the default safety policy still prefers OpenVINO.")
     else:
-        logger.info("未检测到独立显卡，优先使用 OpenVINO 加速。")
+        logger.info("No dedicated GPU was detected; OpenVINO acceleration is preferred.")
 
     if backend_pref != "cpu":
         ocr, engine_type = _create_openvino_ocr()
@@ -260,14 +260,14 @@ def _create_ocr_engine(backend_preference: str | None = None):
     if ocr is not None:
         return ocr, engine_type
 
-    raise ImportError("未检测到任何可用的 RapidOCR 推理引擎")
+    raise ImportError("No available RapidOCR inference engine was detected")
 
 
 class OCREngine:
     """支持硬件自适应的 OCR 引擎，带运行时兜底"""
 
     def __init__(self, backend_preference: str | None = None):
-        logger.info("正在初始化 OCR 引擎...")
+        logger.info("Initializing the OCR engine\u2026")
         self.ocr, engine_type = _create_ocr_engine(backend_preference)
         logger.success(f"OCR 引擎就绪 [后端: {engine_type}]")
 
@@ -322,6 +322,6 @@ class OCREngine:
     def identify_item_type(self, identity_image_input: np.ndarray) -> str:
         texts = self.extract_text(identity_image_input)
         full_text = "".join(texts)
-        if any(char in full_text for char in ["Drive", "动", "型", "I"]):
+        if any(char in full_text for char in ["Drive", "Drive", "型", "I"]):
             return "drive"
         return "tape"

@@ -171,7 +171,7 @@ class DroneScanner:
 
     def _swipe_up(self):
         """通过 SendInput 模拟长按拖拽翻页（兼容全屏游戏）"""
-        logger.info("当前屏幕已清空，执行滑动翻页...")
+        logger.info("The current screen is cleared; performing a swipe to page turn\u2026")
 
         rect = self._window_rect
         start_x = rect.left + rect.width // 2
@@ -199,7 +199,7 @@ class DroneScanner:
     def start_scan(self):
         """启动自动巡航扫描"""
         logger.warning("\n" + "=" * 50)
-        logger.warning("扫描将在 3 秒后开始，请切回游戏并打开驱动背包")
+        logger.warning("The scan starts in 3 seconds; switch back to the game and open the drive inventory")
         logger.warning("=" * 50)
         time.sleep(3)
 
@@ -211,7 +211,7 @@ class DroneScanner:
             first_filename = os.path.join(self.output_dir, "raw_drive_probe_0000.png")
             self._capture_window_png(sct, first_filename)
             probe_captured = 1
-            logger.success("已先抓取当前第一个驱动，避免漏掉首个 NEW 装备。")
+            logger.success("The first drive has been captured first to avoid missing the first NEW equipment.")
 
             while not self._stopped:
                 logger.info(f"正在扫描第 {page} 页...")
@@ -261,9 +261,9 @@ class DroneScanner:
     def start_semi_auto_scan(self):
         """半自动模式：手动点击装备后按 F9 截图，F10 结束"""
         logger.warning("\n" + "=" * 50)
-        logger.warning("半自动模式已启动")
+        logger.warning("Semi-auto mode started")
         logger.warning("Switch back to the game and tap the NEW equipment to record it.")
-        logger.warning("详情面板弹出后按 F9 抓取，录入完毕后按 F10 结束。")
+        logger.warning("After the detail panel pops up, press F9 to capture; press F10 to finish once entry is done.")
         logger.warning("=" * 50)
 
         captured_count = 0
@@ -280,7 +280,7 @@ class DroneScanner:
                     time.sleep(0.3)
 
                 if self._finish_flag:
-                    logger.info("\n接收到结束指令，半自动任务结束")
+                    logger.info("\nReceived the end command; the semi-auto task is finished.")
                     break
 
                 time.sleep(0.05)

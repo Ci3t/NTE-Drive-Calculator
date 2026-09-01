@@ -104,7 +104,7 @@ def _stats(
         quality_coef = {"orange": 1.0, "purple": 0.8, "blue": 0.6}.get(str(quality).casefold(), 1.0)
         return [_stat(main_name, float(catalog.tape_main_values[main_name]) * quality_coef)]
     if not isinstance(value, Mapping):
-        raise VisionInventorySnapshotError("视觉扫描驱动缺少词条列表")
+        raise VisionInventorySnapshotError("Vision-scan drive is missing the affix list")
     return [_stat(label, amount) for label, amount in value.items()]
 
 
@@ -121,7 +121,7 @@ def build_vision_snapshot(
     """
     driver = str(capture_driver or "").strip().casefold()
     if driver not in {"mouse", "gamepad"}:
-        raise VisionInventorySnapshotError("视觉扫描 capture_driver 必须是 mouse 或 gamepad")
+        raise VisionInventorySnapshotError("Vision-scan capture_driver must be mouse or gamepad")
     suits = {_compact_set_name(row.get("name_zh")): str(row["suit_id"]) for row in static_dao.list_suits()}
     stat_catalog = StatCatalog.from_config_dir(bundled_config_dir())
     normalized: list[dict[str, Any]] = []

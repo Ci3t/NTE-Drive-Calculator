@@ -137,7 +137,7 @@ def graduation_benchmark_damage(detail: dict) -> float | None:
         "equipment_contexts": {
             **(detail.get("equipment_contexts") or {}),
             "graduation": {
-                "title": "直伤毕业基准",
+                "title": "Direct-damage graduation baseline",
                 "available": True,
                 "items": template.get("equipment") or (),
             },
@@ -190,7 +190,7 @@ def graduation_tooltip(detail: dict) -> str:
     template = graduation_template_with_weight_substats(detail) or {}
     equipment = template.get("equipment") or ()
     if not isinstance(equipment, (list, tuple)):
-        return "直伤毕业基准尚未生成。"
+        return "The direct-damage graduation baseline has not been generated."
     core: dict[str, Any] = next(
         (
             item
@@ -223,12 +223,12 @@ def graduation_tooltip(detail: dict) -> str:
         for index in range(0, len(substat_text), 3)
     ]
     lines = [
-        "直伤毕业基准（满级角色、满级专武）：",
+        "Direct-damage graduation baseline (level-90 character, level-90 signature weapon):",
         f"卡带主词条：{main_text}",
-        "毕业副词条：" + (substat_lines[0] if substat_lines else "未记录"),
+        "Graduation sub-stats:" + (substat_lines[0] if substat_lines else "Not recorded"),
     ]
     lines.extend(f"　　　　　{line}" for line in substat_lines[1:])
-    lines.append("仅输出角色有效，且只计算直伤，未统计机制伤害和拐力。")
+    lines.append("Only outputs whether the character is valid, and only calculates direct damage; mechanism damage and support multipliers are not counted.")
     return "\n".join(lines)
 
 

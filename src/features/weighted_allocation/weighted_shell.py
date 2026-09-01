@@ -98,7 +98,7 @@ def build_weighted_allocation_page(window) -> QWidget:
     layout = QVBoxLayout(page)
     layout.setContentsMargins(20, 16, 20, 16)
     layout.setSpacing(12)
-    title = QLabel("词条配装")
+    title = QLabel("Affix loadout")
     title.setObjectName("cardTitle")
     layout.addWidget(title)
     layout.addWidget(QLabel("Select characters and adjust the priority, then start the unified loadout."))

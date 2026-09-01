@@ -89,7 +89,12 @@ def process(path: str) -> tuple[int, dict[str, set[str]]]:
             continue
         if value in SKIP:
             continue
-        start = starts[node.lineno - 1] + node.col_offset
+        # AST ``col_offset`` is measured in UTF-8 bytes of the line while
+        # ``starts`` records character offsets, so convert before splicing.
+        # ASCII-prefixed lines (the common case) are unaffected: bytes == chars.
+        _line_end = starts[node.lineno] if node.lineno < len(starts) else len(src)
+        _col_bytes = src[starts[node.lineno - 1] : _line_end].encode("utf-8")[: node.col_offset]
+        start = starts[node.lineno - 1] + len(_col_bytes.decode("utf-8"))
         segment = ast.get_source_segment(src, node)
         if (
             segment is None

@@ -368,7 +368,7 @@ class EquipmentApplyService:
                     "请重新计算并保存完整方案"
                 )
         if not 1 <= len(modules) <= 64 or len(cores) > 1:
-            raise EquipmentApplyError("装配方案必须包含 1..64 个驱动，且至多包含 1 个核心")
+            raise EquipmentApplyError("An assembly plan must contain 1..64 drives and at most one core.")
         return modules, cores
 
     def validate_plan_for_fast_apply(
@@ -384,7 +384,7 @@ class EquipmentApplyService:
 
         snapshot_id = int(stable_snapshot_id)
         if self.user_dao.inventory_snapshot_summary(snapshot_id) is None:
-            raise EquipmentApplyError("指定的稳定背包快照不存在")
+            raise EquipmentApplyError("The specified stable inventory snapshot does not exist.")
         plan = self.user_dao.get_loadout_plan(plan_id)
         if plan is None:
             raise EquipmentApplyError(f"装配方案 {plan_id} 不存在")
@@ -453,7 +453,7 @@ class EquipmentApplyService:
 
         plan = self.user_dao.get_loadout_plan(int(plan_id))
         if plan is None:
-            raise EquipmentApplyError("指定的装配方案不存在")
+            raise EquipmentApplyError("The specified assembly plan does not exist.")
         return frozenset(
             (int(item["uid_slot"]), int(item["uid_serial"]))
             for item in plan.get("assignments") or ()
@@ -475,7 +475,7 @@ class EquipmentApplyService:
 
         plan = self.user_dao.get_loadout_plan(int(plan_id))
         if plan is None:
-            raise EquipmentApplyError("指定的装配方案不存在")
+            raise EquipmentApplyError("The specified assembly plan does not exist.")
         assignments = plan.get("assignments") or ()
         modules = [item for item in assignments if item.get("kind") == "module"]
         cores = [item for item in assignments if item.get("kind") == "core"]
@@ -524,17 +524,17 @@ class EquipmentApplyService:
         """
 
         if timeout <= 0:
-            raise ValueError("timeout 必须大于 0")
+            raise ValueError("timeout must be greater than 0")
         hello = self.sync_service.core_hello_result or {}
         capabilities = hello.get("capabilities", [])
         if not isinstance(capabilities, list) or "equipment" not in capabilities:
-            raise EquipmentApplyError("当前 nte-core 不支持 equipment 能力")
+            raise EquipmentApplyError("Current nte-core does not support the equipment ability.")
         if stable_snapshot_id is None:
             before_snapshot_id = self.require_stable_snapshot()
         else:
             before_snapshot_id = int(stable_snapshot_id)
             if self.user_dao.inventory_snapshot_summary(before_snapshot_id) is None:
-                raise EquipmentApplyError("指定的稳定背包快照不存在")
+                raise EquipmentApplyError("The specified stable inventory snapshot does not exist.")
 
         plan = self.validate_plan_for_fast_apply(
             plan_id, stable_snapshot_id=before_snapshot_id,
@@ -563,7 +563,7 @@ class EquipmentApplyService:
             if item is None or item["kind"] != "module":
                 raise EquipmentApplyError(f"方案驱动 UID {uid_pair} 不在当前稳定背包中")
             if assignment.get("rotation") not in (None, 0):
-                raise EquipmentApplyError("nte-core 一键装配不接受旋转参数")
+                raise EquipmentApplyError("nte-core one-click assembly does not accept rotation parameters.")
             row = assignment.get("target_row")
             column = assignment.get("target_column")
             if row not in range(1, 6) or column not in range(1, 6):
@@ -585,7 +585,7 @@ class EquipmentApplyService:
             if core_item is None or core_item["kind"] != "core":
                 raise EquipmentApplyError(f"方案核心 UID {core_pair} 不在当前稳定背包中")
             if core_assignment.get("rotation") not in (None, 0):
-                raise EquipmentApplyError("核心不能包含旋转参数")
+                raise EquipmentApplyError("The core cannot contain rotation parameters.")
 
         resolved_character_uid = self.resolve_character_uid(
             effective_character_id, before_snapshot_id, character_uid
@@ -634,7 +634,7 @@ class EquipmentApplyService:
                 lambda: self.sync_service.unequip_all(
                     character=resolved_character_uid
                 ),
-                operation="卸下角色现有装备",
+                operation="Remove the character's current equipment",
                 settle_seconds=0.7,
             )
 
@@ -686,7 +686,7 @@ class EquipmentApplyService:
                     if move_existing
                     else self.sync_service.equip_module
                 )
-                dispatch_name = "移动已装备驱动" if move_existing else "装备驱动"
+                dispatch_name = "Move the equipped drive" if move_existing else "装备驱动"
                 if verify_after_dispatch:
                     rpc_item_result = dispatcher(
                         character=resolved_character_uid,

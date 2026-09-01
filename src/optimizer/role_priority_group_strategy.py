@@ -370,7 +370,7 @@ class RolePriorityGroupStrategyMixin:
                 matching_count = sum(
                     1 for drive in candidates if drive.shape_id == first["shape"]
                 )
-                slot_label = "套装必要" if first["type"] == "set" else "额外"
+                slot_label = "Set-required" if first["type"] == "set" else "Extra"
                 plan["valid"] = False
                 plan["reason"] = (
                     f"同级组竞争后无剩余候选：缺少 {first['shape']} 驱动"
@@ -607,8 +607,7 @@ class RolePriorityGroupStrategyMixin:
             )
             recovered.update(repaired)
         logger.info(
-            "同级组联合匹配未完整：首轮仅冻结图纸必需套装驱动并重选额外驱动；"
-            "仍受暴击约束阻断的角色已从零遍历全部语义图纸。"
+            "Same-level-group joint matching is incomplete: the first round only freezes the blueprint-required set drives and re-picks extra drives; characters still blocked by the crit constraint have been traversed from zero across all semantic blueprints."
         )
         return recovered
 

@@ -153,7 +153,7 @@ def _set_allocation_lock_button_state(button: QPushButton, locked: bool) -> None
     button.setText("")
     button.setIcon(_allocation_lock_icon(locked))
     button.setIconSize(QSize(20, 20))
-    button.setAccessibleName("Unlock loadout" if locked else "锁定配装")
+    button.setAccessibleName("Unlock loadout" if locked else "Lock loadout")
     button.setToolTip(
         "The current plan is locked; its equipment will not enter other characters' compute or replace candidates"
         if locked
@@ -343,7 +343,7 @@ def _render_equip_role(self, role_name, rd, *, target_layout=None):
     graduation_layout = QHBoxLayout(graduation_frame)
     graduation_layout.setSpacing(6)
     graduation_layout.setContentsMargins(4, 0, 4, 0)
-    graduation_label = QLabel("毕业率")
+    graduation_label = QLabel("Graduation rate")
     graduation_label.setObjectName("equipmentGraduationLabel")
     graduation_layout.addWidget(graduation_label)
     graduation_value = QLabel("--")
@@ -391,7 +391,7 @@ def _render_equip_role(self, role_name, rd, *, target_layout=None):
     total_layout.addWidget(grade_value)
     role_hdr.addWidget(total_frame)
     if is_game_mode:
-        import_btn = QPushButton("Imported" if rd.get("_game_imported") else "导入")
+        import_btn = QPushButton("Imported" if rd.get("_game_imported") else "Import")
         import_btn.setObjectName("btnPrimary")
         import_btn.setFixedHeight(header_height)
         import_enabled = bool(rd.get("_game_importable")) and not bool(
@@ -464,7 +464,7 @@ def _render_equip_role(self, role_name, rd, *, target_layout=None):
             comparison_layout = QHBoxLayout(comparison_control)
             comparison_layout.setContentsMargins(0, 0, 0, 0)
             comparison_layout.setSpacing(5)
-            comparison_label = QLabel("对比槽位：")
+            comparison_label = QLabel("Compare slot:")
             comparison_label.setStyleSheet(
                 themed_style("font-size:12px;color:#8b949e;border:none")
             )
@@ -555,7 +555,7 @@ def _render_equip_role(self, role_name, rd, *, target_layout=None):
                 tape_data.get(EQUIP_MAIN_STATS, ""), tape_data.get(EQUIP_SUB_STATS, {}), wts, t_q, main_wts
             )
             t_g = allocation_grade(t_s, 15)
-        gl.addWidget(presentation.section_label("卡带:"))
+        gl.addWidget(presentation.section_label("Belt:"))
         tape_changed = bool(tape_data.get(EQUIP_IS_CHANGED))
         tape_uid = tape_data.get(EQUIP_UID, "")
         gl.addWidget(

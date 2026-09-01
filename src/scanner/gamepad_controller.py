@@ -41,15 +41,15 @@ class GamepadVisionRule:
 
 
 ZERO_LEVEL_DETAIL_PAGE_RULES: tuple[GamepadVisionRule, ...] = (
-    GamepadVisionRule("强化按钮白色占比", (0.69, 0.88, 0.98, 0.985), "white", "gt", 0.16, 185),
-    GamepadVisionRule("快捷添加槽灰色占比", (0.68, 0.70, 0.99, 0.88), "gray", "gt", 0.22),
-    GamepadVisionRule("快捷添加槽非高亮", (0.68, 0.70, 0.99, 0.88), "white", "lt", 0.25, 185),
-    GamepadVisionRule("详情右栏非背包白底", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
+    GamepadVisionRule("White ratio of the enhance button", (0.69, 0.88, 0.98, 0.985), "white", "gt", 0.16, 185),
+    GamepadVisionRule("Gray ratio of the quick-add slot", (0.68, 0.70, 0.99, 0.88), "gray", "gt", 0.22),
+    GamepadVisionRule("Quick-add slot not highlighted", (0.68, 0.70, 0.99, 0.88), "white", "lt", 0.25, 185),
+    GamepadVisionRule("Detail right column is not a white inventory background", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
 )
 
 COMMON_DETAIL_PAGE_RULES: tuple[GamepadVisionRule, ...] = (
-    GamepadVisionRule("详情属性区灰色占比", (0.68, 0.20, 0.98, 0.55), "gray", "gt", 0.25),
-    GamepadVisionRule("详情右栏非背包白底", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
+    GamepadVisionRule("Gray ratio of the detail attribute area", (0.68, 0.20, 0.98, 0.55), "gray", "gt", 0.25),
+    GamepadVisionRule("Detail right column is not a white inventory background", (0.68, 0.40, 0.97, 0.90), "white", "lt", 0.20, 185),
 )
 
 
@@ -63,8 +63,8 @@ class GamepadVisionProfile:
     )
     inventory_first_item_rules: tuple[GamepadVisionRule, ...] = (
         GamepadVisionRule("The first slot's pink selection frame", (0.04, 0.135, 0.155, 0.34), "pink", "gt", 0.008),
-        GamepadVisionRule("右侧属性白底", (0.68, 0.40, 0.97, 0.90), "white", "gt", 0.12, 165),
-        GamepadVisionRule("顶部导航灰色占比", (0.15, 0.025, 0.58, 0.105), "gray", "gt", 0.08),
+        GamepadVisionRule("Right-side attribute white background", (0.68, 0.40, 0.97, 0.90), "white", "gt", 0.12, 165),
+        GamepadVisionRule("Gray ratio of the top navigation", (0.15, 0.025, 0.58, 0.105), "gray", "gt", 0.08),
     )
 
     @classmethod
@@ -168,7 +168,7 @@ class GamepadScanner:
         self.action_profile = DEFAULT_SCAN_PROFILE
         self._inventory_reset_input: PyAutoGuiMouseScanInput | None = None
 
-        logger.info("正在连接虚拟 Xbox 360 手柄...")
+        logger.info("Connecting the virtual Xbox 360 controller\u2026")
         try:
             import vgamepad as vg
 
@@ -320,19 +320,19 @@ class GamepadScanner:
         self._press_button(self._buttons.XUSB_GAMEPAD_START)
 
     def _press_lb(self):
-        logger.info("发送手柄键: LB")
+        logger.info("Send pad key: LB")
         self._press_button(self._buttons.XUSB_GAMEPAD_LEFT_SHOULDER)
 
     def _press_rb(self):
-        logger.info("发送手柄键: RB")
+        logger.info("Send pad key: RB")
         self._press_button(self._buttons.XUSB_GAMEPAD_RIGHT_SHOULDER)
 
     def _press_dpad_left(self):
-        logger.info("发送手柄键: 十字左")
+        logger.info("Send pad key: D-pad left")
         self._press_button(self._buttons.XUSB_GAMEPAD_DPAD_LEFT)
 
     def _press_dpad_right(self):
-        logger.info("发送手柄键: 十字右")
+        logger.info("Send pad key: D-pad right")
         self._press_button(self._buttons.XUSB_GAMEPAD_DPAD_RIGHT)
 
     def _toggle_action_menu(self):
@@ -524,7 +524,7 @@ class GamepadScanner:
         return self._wait_for_page_state(
             self._looks_like_detail_page,
             self._profile().detail_page_wait_timeout_seconds,
-            "强化详情页",
+            "Enhance detail page",
         )
 
     def _wait_for_inventory_first_item(self) -> bool:
@@ -535,7 +535,7 @@ class GamepadScanner:
         )
 
     def _refresh_to_first_item(self):
-        logger.info("发送详情页回跳定位: D -> Y -> 等待详情页 -> B -> 等待背包第一页第一格")
+        logger.info("Send detail-page jump-to-position: D -> Y -> wait for the detail page -> B -> wait for inventory page 1, slot 1")
         self._apply_moves(["D"])
         time.sleep(self._profile().detail_refresh_move_settle_seconds)
         self._press_y()
@@ -725,7 +725,7 @@ class GamepadScanner:
         time.sleep(profile.takeover_countdown_seconds)
 
         if total_drives is None:
-            raise ValueError("全量扫描需要先填写库存数量。")
+            raise ValueError("A full scan needs the inventory count filled in first.")
         total_drives = int(total_drives)
         if not 0 < total_drives <= self.MAX_INVENTORY_COUNT:
             raise ValueError(f"库存数量必须在 1-{self.MAX_INVENTORY_COUNT} 之间。")

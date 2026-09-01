@@ -68,7 +68,7 @@ def plan_mismatch(
         unexpected = sorted(actual_uids - expected_uids)
         return (
             "角色装备集合与方案不一致："
-            f"缺少 {missing or '无'}，额外 {unexpected or '无'}"
+            f"缺少 {missing or 'None'}，额外 {unexpected or 'None'}"
         )
     return None
 

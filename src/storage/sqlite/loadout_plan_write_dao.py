@@ -53,7 +53,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
             slot = _integer(assignment.get("uid_slot"), "assignment uid_slot", minimum=0)
             kind = assignment.get("kind")
             if kind not in ("module", "core"):
-                raise UserDataValidationError("装配项 kind 必须是 module 或 core")
+                raise UserDataValidationError("The assembly item kind must be module or core")
             if (serial, slot) in seen:
                 raise UserDataValidationError("One loadout plan can't reuse the same UID twice.")
             seen.add((serial, slot))
@@ -107,7 +107,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建配装方案后未返回 plan_id")
+                raise UserDataError("After creating the loadout plan, plan_id was not returned")
             plan_id = int(cursor.lastrowid)
             for ordinal, (serial, slot, kind, assignment) in enumerate(normalized):
                 connection.execute(
@@ -243,7 +243,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建残留配装方案后未返回 plan_id")
+                raise UserDataError("After creating the residual loadout plan, plan_id was not returned")
             residual_plan_id = int(cursor.lastrowid)
             if plan.get("slot_id") is not None:
                 connection.execute(
@@ -351,14 +351,14 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 kind = assignment.get("kind")
                 if kind not in ("module", "core"):
                     raise UserDataValidationError(
-                        "装配项 kind 必须是 module 或 core"
+                        "The assembly item kind must be module or core"
                     )
                 uid = (slot, serial)
                 virtual = is_virtual_equipment_assignment(assignment)
                 if virtual:
                     if slot != 0 or serial <= 0:
                         raise UserDataValidationError(
-                            "虚拟占位装备必须使用 slot=0 的正整数虚拟 UID"
+                            "The virtual placeholder equipment must use a positive-integer virtual UID with slot=0"
                         )
                 elif slot <= 0 or serial <= 0:
                     raise UserDataValidationError(
@@ -418,7 +418,7 @@ class LoadoutPlanWriteDaoMixin(UserDataDaoMixinHost):
                 ),
             )
             if cursor.lastrowid is None:
-                raise UserDataError("创建配装方案后未返回 plan_id")
+                raise UserDataError("After creating the loadout plan, plan_id was not returned")
             plan_id = int(cursor.lastrowid)
             for ordinal, assignment in enumerate(plan.get("assignments") or ()):
                 connection.execute(

@@ -188,7 +188,7 @@ def _ensure_admin():
         return
     if _restart_as_admin():
         sys.exit(0)
-    raise RuntimeError("需要管理员权限启动，请右键程序选择“以管理员身份运行”。")
+    raise RuntimeError("Administrator rights are required to start; right-click the program and pick \u201cRun as administrator\u201d.")
 
 
 # ── Main Window
@@ -554,7 +554,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             QMessageBox.information(
                 self,
                 "Assembly task in progress",
-                "当前装配任务仍在使用本账号的数据和游戏状态。请等待任务结束，或在自动装配中按 F12 停止后再切换账号。",
+                "The current assembly task is still using this account's data and game state. Wait for the task to finish, or press F12 to stop in auto assembly before switching accounts.",
             )
             log_event(
                 "WARNING",
@@ -571,7 +571,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             QMessageBox.information(
                 self,
                 "Vision task in progress",
-                "当前扫描或鉴定任务仍在使用本账号的截图与数据库。请等待任务结束或取消扫描后再切换账号。",
+                "The current scan or identification task is still using this account's screenshots and database. Wait for the task to finish or cancel the scan before switching accounts.",
             )
             log_event(
                 "WARNING",
@@ -585,7 +585,7 @@ class MainWindow(MainWindowThemeMixin, MainWindowNavigationMixin, MainWindowData
             QMessageBox.information(
                 self,
                 "Capturing battle report\u2026",
-                "当前战报仍在使用本账号和 nte-core 会话。请先结束战报采集，再切换账号。",
+                "The current battle report is still using this account's and nte-core's session. First end the battle-report capture, then switch accounts.",
             )
             log_event(
                 "WARNING",

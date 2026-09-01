@@ -46,7 +46,7 @@ _PUBLIC_OTHER = {
     "深渊场地Buff": ("other_environment", "环境伤害"),
     "载具伤害": ("other_environment", "环境伤害"),
     "HP同步伤害": ("other_shared", "共享伤害"),
-    "未归类": ("other_unattributed", "未归因伤害"),
+    "未归类": ("other_unattributed", "Unattributed damage"),
 }
 
 _CHANNEL_ORDER = {
@@ -96,10 +96,10 @@ def _role_channel(skill: BattleSkillSummary) -> tuple[str, str]:
         return reaction
     category = _normalized_label(skill.category)
     if category in _SPECIAL_CATEGORIES:
-        return "special", "特殊伤害"
+        return "special", "Special damage"
     if category in _DIRECT_CATEGORIES:
-        return "direct", "直伤"
-    return "other", "其他"
+        return "direct", "Direct damage"
+    return "other", "Other"
 
 
 def _entries(
@@ -111,9 +111,9 @@ def _entries(
 ) -> tuple[DamageCompositionEntry, ...]:
     if include_role_baseline:
         labels = {
-            "direct": "直伤",
-            "special": "特殊伤害",
-            "other": "其他",
+            "direct": "Direct damage",
+            "special": "Special damage",
+            "other": "Other",
             **labels,
         }
     rows = []
@@ -154,7 +154,7 @@ class BattleDamageCompositionService:
         for skill in skills:
             public_channel = _public_other_channel(skill)
             if public_channel is not None or skill.character_id not in known_character_ids:
-                key, label = public_channel or ("other_unattributed", "未归因伤害")
+                key, label = public_channel or ("other_unattributed", "Unattributed damage")
                 public_damage[key] += skill.damage
                 public_labels[key] = label
                 continue
@@ -194,7 +194,7 @@ class BattleDamageCompositionService:
             public_damage["other_unattributed"] += (
                 segment_total_damage - accounted_damage
             )
-            public_labels["other_unattributed"] = "未归因伤害"
+            public_labels["other_unattributed"] = "Unattributed damage"
             other_total = sum(public_damage.values())
         return BattleDamageComposition(
             roles=tuple(roles),

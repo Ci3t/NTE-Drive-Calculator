@@ -171,10 +171,10 @@ class BattleReportPage(QWidget):
         metrics.setHorizontalSpacing(12)
         metrics.setVerticalSpacing(12)
         definitions = (
-            ("dps", "Team DPS", "扣除停表时间"),
-            ("damage", "Total damage", "当前统计范围"),
-            ("duration", "Combat duration", "秒"),
-            ("taken", "Damage taken", "全队"),
+            ("dps", "Team DPS", "Minus stopwatch time"),
+            ("damage", "Total damage", "Current range"),
+            ("duration", "Combat duration", "s"),
+            ("taken", "Damage taken", "All members"),
         )
         self.metric_labels: dict[str, QLabel] = {}
         for column, (key, title, subtitle) in enumerate(definitions):
@@ -202,7 +202,7 @@ class BattleReportPage(QWidget):
         for mode, label in (
             ("current", "Follow current"),
             ("first", "First half"),
-            ("second", "下半"),
+            ("second", "Lower half"),
         ):
             button = QPushButton(label)
             button.setCheckable(True)
@@ -229,7 +229,7 @@ class BattleReportPage(QWidget):
             (0.30, 0.10, 0.16, 0.15, 0.13, 0.16)
         )
         self.character_table.setHorizontalHeaderLabels(
-            ("Characters", "命中", "伤害", "DPS", "队伍占比", "承伤")
+            ("Characters", "Hit", "Damage", "DPS", "Team share", "承伤")
         )
         self.character_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.character_table.setSelectionMode(QTableWidget.NoSelection)
@@ -250,7 +250,7 @@ class BattleReportPage(QWidget):
             (0.16, 0.34, 0.16, 0.09, 0.15, 0.10)
         )
         self.skill_table.setHorizontalHeaderLabels(
-            ("Characters", "技能", "分类", "命中", "伤害", "占比")
+            ("Characters", "Skill", "Category", "Hit", "Damage", "占比")
         )
         self.skill_table.setEditTriggers(QTableWidget.NoEditTriggers)
         self.skill_table.setSelectionMode(QTableWidget.NoSelection)
@@ -283,7 +283,7 @@ class BattleReportPage(QWidget):
         tones = {
             "starting": ("Starting", "active"),
             "running": ("Capturing\u2026", "success"),
-            "stopping": ("正在结束", "warning"),
+            "stopping": ("Finishing", "warning"),
             "stopped": ("Finished", "neutral"),
             "history": ("Battle report history", "neutral"),
             "error": ("Capture anomaly", "error"),
@@ -299,7 +299,7 @@ class BattleReportPage(QWidget):
         self.history_button.setEnabled(not state.running)
         is_manual = state.retention_kind == "manual"
         self.save_result_button.setText(
-            "Manually saved" if is_manual else "保存伤害结果"
+            "Manually saved" if is_manual else "Save damage results"
         )
         self.save_result_button.setEnabled(
             not state.running
@@ -383,7 +383,7 @@ class BattleReportPage(QWidget):
             scope_name = "First half"
         elif self._detail_scope == "second" and summary.abyss.second_half is not None:
             half = summary.abyss.second_half
-            scope_name = "下半"
+            scope_name = "Lower half"
         else:
             half = active_abyss_half(summary)
             scope_name = self._current_scope_name(summary)

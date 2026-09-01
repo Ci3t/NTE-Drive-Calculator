@@ -54,13 +54,13 @@ class WarehouseFilterCatalog:
     sub_properties: tuple[WarehouseFilterOption, ...] = ()
 
 
-_QUALITY_LABELS = {"blue": "蓝色", "purple": "紫色", "gold": "金色"}
+_QUALITY_LABELS = {"blue": "Blue", "purple": "Purple", "gold": "Gold"}
 _QUALITY_ORDER = {"blue": 0, "purple": 1, "gold": 2}
 _STATUS_LABELS = {
     "equipped": "Equipped",
     "locked": "Locked",
     "discarded": "Discarded",
-    "other": "其他",
+    "other": "Other",
 }
 _STATUS_ORDER = {value: index for index, value in enumerate(_STATUS_LABELS)}
 

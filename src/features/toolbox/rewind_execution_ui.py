@@ -115,7 +115,7 @@ class RewindExecutionUiMixin:
         draws = getattr(report, "planned_draws", 0)
         quality_remaining = tuple(getattr(report, "quality_remaining_currency", ()))
         if quality_remaining:
-            quality_labels = {"gold": "Gold", "purple": "紫", "blue": "蓝"}
+            quality_labels = {"gold": "Gold", "purple": "Purple", "blue": "Blue"}
             remaining_text = "、".join(
                 f"{quality_labels.get(quality, quality)}剩{remaining}"
                 for quality, remaining in quality_remaining

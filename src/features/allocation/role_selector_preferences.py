@@ -113,14 +113,14 @@ class RoleSelectorPreferencesMixin:
         set_layout.setSpacing(5)
         set_row = QHBoxLayout()
         set_row.setSpacing(8)
-        set_row.addWidget(QLabel("卡带："))
+        set_row.addWidget(QLabel("Belt:"))
         set_combo = SearchableComboBox()
         self._fill_search_combo(set_combo, self.all_sets, current_set)
         set_row.addWidget(set_combo, 1)
         set_layout.addLayout(set_row)
         weapon_row = QHBoxLayout()
         weapon_row.setSpacing(8)
-        weapon_row.addWidget(QLabel("弧盘："))
+        weapon_row.addWidget(QLabel("Arc Disk:"))
         weapon_combo = SearchableComboBox()
         weapon_names = sorted(self.weapons_db.keys())
         self._fill_search_combo(
@@ -134,7 +134,7 @@ class RoleSelectorPreferencesMixin:
         set_layout.addLayout(weapon_row)
         layout.addWidget(set_box)
 
-        template_box = QGroupBox("自选配置")
+        template_box = QGroupBox("Custom config")
         template_layout = QVBoxLayout(template_box)
         template_layout.setContentsMargins(8, 6, 8, 6)
         template_layout.setSpacing(5)
@@ -145,7 +145,7 @@ class RoleSelectorPreferencesMixin:
             else self._default_tape_main_filter(name)
         )
         main_box = self._build_multi_select_row(
-            "卡带主词条：",
+            "Belt main stat:",
             self.tape_main_stats,
             selected_main_stats,
             "、",
@@ -160,7 +160,7 @@ class RoleSelectorPreferencesMixin:
         )
         selected_stats = self._selected_substat_priority(name)
         stat_box = self._build_multi_select_row(
-            "卡带/驱动副词条：",
+            "Belt/Drive sub-stats:",
             self.drive_sub_stats,
             selected_stats,
             " > ",
@@ -174,7 +174,7 @@ class RoleSelectorPreferencesMixin:
         ]
         stat_layout.addWidget(
             self._build_multi_select_row(
-                "副词条黑名单：",
+                "Sub-stat blacklist:",
                 self.drive_sub_stats,
                 selected_blacklist,
                 "、",
@@ -189,15 +189,15 @@ class RoleSelectorPreferencesMixin:
         stat_option_row = QHBoxLayout()
         stat_option_row.setContentsMargins(0, 4, 0, 0)
         stat_option_row.setSpacing(16)
-        stat_equal = QCheckBox("副词条优先级一致")
+        stat_equal = QCheckBox("Consistent sub-stat priority")
         stat_equal.setChecked(bool(current_stat_cfg.get("equal_priority", False)))
         blacklist_zero_weight = QCheckBox("Blacklist = zero weight")
         blacklist_zero_weight.setChecked(
             bool(current_stat_cfg.get("blacklist_zero_weight", False))
         )
-        ignore_grade_limit = QCheckBox("不限制评分等级")
+        ignore_grade_limit = QCheckBox("No score limit")
         ignore_grade_limit.setChecked(bool(current_stat_cfg.get("ignore_grade_limit", False)))
-        grade_label = QLabel("最低生效等级")
+        grade_label = QLabel("Min effective grade")
         grade_combo = QComboBox()
         grade_combo.setFixedWidth(84)
         for grade in GRADE_LADDER:
@@ -215,12 +215,12 @@ class RoleSelectorPreferencesMixin:
         stat_option_row.addStretch(1)
         stat_layout.addLayout(stat_option_row)
 
-        crit_threshold_label = QLabel("暴击率最小值")
+        crit_threshold_label = QLabel("Min crit rate")
         crit_threshold_help = QPushButton("?")
         crit_threshold_help.setObjectName("btnHelp")
         crit_threshold_help.setFixedSize(24, 24)
         crit_threshold_help.clicked.connect(
-            lambda: self._show_help("暴击率最小值", CRIT_THRESHOLD_HELP)
+            lambda: self._show_help("Min crit rate", CRIT_THRESHOLD_HELP)
         )
         crit_threshold_edit = QLineEdit()
         crit_threshold_edit.setValidator(QIntValidator(0, 100, crit_threshold_edit))
@@ -237,16 +237,16 @@ class RoleSelectorPreferencesMixin:
         template_layout.addWidget(stat_box)
         layout.addWidget(template_box)
 
-        effect_box = QGroupBox("其他配置")
+        effect_box = QGroupBox("Other config")
         effect_layout = QVBoxLayout(effect_box)
         effect_layout.setContentsMargins(8, 8, 8, 8)
         effect_layout.setSpacing(5)
         effect_row = QHBoxLayout()
         effect_row.setSpacing(8)
-        effect_row.addWidget(QLabel("套装效果："))
+        effect_row.addWidget(QLabel("Set effect:"))
         effect_combo = QComboBox()
-        effect_combo.addItem("四件套", FOUR_PIECE)
-        effect_combo.addItem("二件套", TWO_PIECE)
+        effect_combo.addItem("4-piece set", FOUR_PIECE)
+        effect_combo.addItem("2-piece set", TWO_PIECE)
         effect_combo.addItem("No effect", NO_EFFECT)
         current_effect = normalize_set_effect_mode(self.set_effect_modes.get(name))
         effect_index = effect_combo.findData(current_effect)
@@ -264,7 +264,7 @@ class RoleSelectorPreferencesMixin:
         crit_row.addWidget(QLabel("%"))
         crit_row.addWidget(crit_threshold_help)
         crit_row.addSpacing(12)
-        crit_row.addWidget(QLabel("暴击率上限："))
+        crit_row.addWidget(QLabel("Max crit rate:"))
         crit_cap_edit = QLineEdit()
         current_cap = self.crit_rate_caps.get(name)
         if current_cap is None:
@@ -291,7 +291,7 @@ class RoleSelectorPreferencesMixin:
         crit_cap_help.setObjectName("btnHelp")
         crit_cap_help.setFixedSize(24, 24)
         crit_cap_help.clicked.connect(
-            lambda: self._show_help("暴击率上限", CRIT_RATE_CAP_HELP)
+            lambda: self._show_help("Max crit rate", CRIT_RATE_CAP_HELP)
         )
         crit_row.addWidget(crit_cap_help)
         effect_layout.addLayout(crit_row)
@@ -472,7 +472,7 @@ class RoleSelectorPreferencesMixin:
     def save_priority_config(self, show_message: bool = True):
         self._write_priority_config(self._priority_config_path())
         if show_message:
-            QMessageBox.information(self, "Saved", "当前角色优先级方案已保存，可随时读取该方案。")
+            QMessageBox.information(self, "Saved", "The current character-priority plan is saved and ready to read anytime.")
 
     def save_temporary_priority_config(self):
         self._write_priority_config(temporary_priority_config_path(self._priority_config_path()))

@@ -189,7 +189,7 @@ class GameLoadoutProjectionService:
                 source,
                 captured_at,
                 False,
-                "当前快照不是 nte-core 同步结果，没有可靠的游戏内装备归属。",
+                "The current snapshot is not an nte-core sync result, so there is no reliable in-game equipment ownership.",
                 int(summary.get("equipped_count") or 0),
                 (),
             )
@@ -238,13 +238,13 @@ class GameLoadoutProjectionService:
             )
             importable = module_assignments is not None and len(cores) <= 1
             if not modules:
-                status, reason = "empty", "游戏快照中没有已装备驱动。"
+                status, reason = "empty", "The game snapshot has no equipped drives."
             elif len(cores) > 1:
-                status, reason = "incomplete", "需要且只能有一张已装备卡带。"
+                status, reason = "incomplete", "Exactly one equipped belt is required."
             elif module_assignments is None:
-                status, reason = "layout_unresolved", "当前驱动形状无法还原为该角色的完整图纸。"
+                status, reason = "layout_unresolved", "The current drive shape cannot be reconstructed into this character's complete blueprint."
             elif not cores:
-                status, reason = "missing_tape", "当前只缺少卡带，可先导入完整驱动图纸。"
+                status, reason = "missing_tape", "Only the belt is missing now; you can first import a complete drive blueprint."
             else:
                 status, reason = "ready", ""
             assignments = list(module_assignments or ())

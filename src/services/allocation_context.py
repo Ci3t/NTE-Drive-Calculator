@@ -282,7 +282,7 @@ def _candidate(
             and (
                 kind != "module"
                 or _geometry_key(value.get("geometry_id"), "官方模块 geometry_id")
-                == _geometry_key(geometry, "背包模块 geometry")
+                == _geometry_key(geometry, "Inventory module geometry")
             )
         ]
         if kind == "core":
@@ -305,7 +305,7 @@ def _candidate(
     geometry = _optional_text(row.get("geometry"))
     frozen_geometry = geometry
     if kind == "module":
-        candidate_geometry = _geometry_key(geometry, "背包模块 geometry")
+        candidate_geometry = _geometry_key(geometry, "Inventory module geometry")
         template_geometry_id = _required_text(template.get("geometry_id"), "官方模块 geometry_id")
         template_geometry = _geometry_key(template_geometry_id, "官方模块 geometry_id")
         if candidate_geometry not in known_geometry_keys:
@@ -348,11 +348,11 @@ def _suit_constraint(
     if suit is None:
         raise AllocationContextError(f"静态数据库没有官方套装 ID：{suit_id}")
     required_shape_ids = tuple(
-        _required_text(shape_id, "套装 required_shape_id")
+        _required_text(shape_id, "Set required_shape_id")
         for shape_id in suit.get("required_shape_ids") or ()
     )
     for shape_id in required_shape_ids:
-        if _geometry_key(shape_id, "套装 required_shape_id") not in known_geometry_keys:
+        if _geometry_key(shape_id, "Set required_shape_id") not in known_geometry_keys:
             raise AllocationContextError(f"静态数据库没有官方形状 ID：{shape_id}")
     return SuitConstraint(
         suit_id=suit_id,
@@ -476,7 +476,7 @@ def _role_preference(
     weights = row.get("property_weights") or {}
     limits = row.get("property_limits") or {}
     if not isinstance(weights, Mapping) or not isinstance(limits, Mapping):
-        raise AllocationContextError("优化偏好版本包含无效的属性配置")
+        raise AllocationContextError("The optimization preference version contains an invalid attribute configuration")
     profile_weights = {
         _official_attribute_id(property_id, known_attribute_ids, "属性权重 property_id"): float(weight)
         for property_id, weight in weights.items()
@@ -562,7 +562,7 @@ def build_allocation_context(
     pinned_profile_version = int(profile_version)
     pinned_solver_version = _required_text(solver_version, "solver_version")
     if min(pinned_snapshot_id, pinned_profile_id, pinned_profile_version) < 1:
-        raise AllocationContextError("snapshot_id、profile_id 和 profile_version 必须大于 0")
+        raise AllocationContextError("snapshot_id, profile_id and profile_version must be greater than 0")
 
     account = user_dao.profile()
     try:
@@ -581,13 +581,13 @@ def build_allocation_context(
     dataset = static_summary.get("dataset") or {}
     raw_attributes = static_dao.list_equipment_attributes()
     known_attribute_ids = {
-        _required_text(attribute.get("attribute_id"), "静态装备属性 ID")
+        _required_text(attribute.get("attribute_id"), "Static equipment attribute ID")
         for attribute in raw_attributes
     }
     attribute_id_by_name: dict[str, str] = {}
     official_attributes: list[OfficialAttribute] = []
     for attribute in raw_attributes:
-        attribute_id = _required_text(attribute.get("attribute_id"), "静态装备属性 ID")
+        attribute_id = _required_text(attribute.get("attribute_id"), "Static equipment attribute ID")
         display_name = _required_text(attribute.get("display_name_zh"), "静态装备属性显示名")
         scoring_name = display_name + ("%" if bool(attribute.get("show_percent")) else "")
         official_attributes.append(OfficialAttribute(attribute_id, scoring_name))
@@ -606,7 +606,7 @@ def build_allocation_context(
     }
     raw_shapes = static_dao.list_shapes()
     known_geometry_keys = {
-        _geometry_key(shape.get("shape_id"), "官方形状 ID")
+        _geometry_key(shape.get("shape_id"), "Official shape ID")
         for shape in raw_shapes
     }
     official_suits = tuple(
@@ -618,7 +618,7 @@ def build_allocation_context(
     )
     official_shapes = tuple(
         OfficialShape(
-            shape_id=_required_text(shape.get("shape_id"), "官方形状 ID"),
+            shape_id=_required_text(shape.get("shape_id"), "Official shape ID"),
             cell_count=int(shape.get("cell_count") or 0),
             cells=tuple(
                 OfficialShapeCell(x=int(cell["x"]), y=int(cell["y"]))
@@ -671,7 +671,7 @@ def build_allocation_context(
             equipment_by_id=equipment_by_id, known_suit_ids=set(suits_by_id),
             known_geometry_keys=known_geometry_keys,
             known_character_ids=known_character_ids,
-            snapshot_source=_required_text(snapshot.get("source"), "背包快照 source"),
+            snapshot_source=_required_text(snapshot.get("source"), "Inventory snapshot source"),
         )
         for row in calculation_inventory_rows
     )
@@ -692,7 +692,7 @@ def build_allocation_context(
         ),
         snapshot=InventorySnapshotReference(
             snapshot_id=int(snapshot["snapshot_id"]),
-            source=_required_text(snapshot.get("source"), "背包快照 source"),
+            source=_required_text(snapshot.get("source"), "Inventory snapshot source"),
             generation=_optional_int(snapshot.get("generation")),
             sequence=_optional_int(snapshot.get("sequence")),
             observed_at_unix_ms=_optional_int(snapshot.get("observed_at_unix_ms")),

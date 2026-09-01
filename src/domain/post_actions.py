@@ -231,7 +231,7 @@ def validate_post_action_config(config: dict[str, Any] | None, selected_roles: l
     if discard["enabled"] and lock["enabled"]:
         if GRADE_ORDER.index(lock["grade"]) >= GRADE_ORDER.index(discard["grade"]):
             return "The lock threshold must be higher than the discard threshold."
-    for title, module in (("Discard module", discard), ("锁定模块", lock)):
+    for title, module in (("Discard module", discard), ("Lock module", lock)):
         if (
             module["enabled"]
             and module.get("role_scope") == "selected"
@@ -409,7 +409,7 @@ def _preserve_rule_detail(item: BaseEquipment, rules: list[dict]) -> dict[str, A
     actions = {rule.get("action") for rule in matched}
     return {
         "enabled": bool(rules),
-        "matched": [rule.get("name") or "未命名规则" for rule in matched],
+        "matched": [rule.get("name") or "Unnamed rule" for rule in matched],
         "action": "lock" if "lock" in actions else "keep" if "keep" in actions else None,
     }
 

@@ -366,14 +366,14 @@ def _execute_roles_from_current_game_page(
         f"窗口尺寸={screen_size} | 操作区域={action_rect} | 向上复位次数=5"
     )
     logger.info(
-        f"角色列表扫描路径 | 模式={'云异环' if cloud_nte_mode else '普通鼠标'} | 右侧下滑×2 | 首个头像 | 信息页签 | 右下角色列表按钮 | "
+        f"角色列表扫描路径 | 模式={'Cloud Heng' if cloud_nte_mode else 'Standard mouse'} | 右侧下滑×2 | 首个头像 | 信息页签 | 右下角色列表按钮 | "
         "首屏12格一次识别，随后滚轮逐行并只检查第4行；首次重复即到底"
     )
     action_backend = backend or PyAutoGuiMouseBackend()
     randomization_enabled = enable_assembly_randomization(action_backend)
     logger.info(
         "驱动装配随机化 | "
-        f"鼠标随机化={'已启用' if randomization_enabled else '后端不支持'} | "
+        f"鼠标随机化={'Enabled' if randomization_enabled else 'Backend unsupported'} | "
         "点击/滚轮±3像素、离散输入延迟0~0.1秒、拖拽端点与节奏随机"
     )
 
@@ -428,7 +428,7 @@ def _execute_roles_from_current_game_page(
         )
         logger.info(
             f"驱动装配角色扫描 #{_index + 1}："
-            f"匹配={recognition.role_name or '未识别'}，"
+            f"匹配={recognition.role_name or 'Unidentified'}，"
             f"方式={recognition.method}，"
             f"置信度={recognition.confidence:.3f}，"
             f"OCR={recognition.raw_text!r}"
@@ -557,10 +557,10 @@ def _log_assembly_plan_diagnostics(
                 "驱动装配目标 | "
                 f"角色={role_name} | 块={block.get('block_id')} | uid={drive.get('uid', '未知')} | "
                 f"形状={block.get('drive_type') or drive.get('shape_id', '未知')} | 品质={drive.get('quality', '未知')} | "
-                f"套装={block.get('set_name') or drive.get('set_name', '未筛选')} | 副词条={drive.get('sub_stats', {})} | "
+                f"套装={block.get('set_name') or drive.get('set_name', 'Unfiltered')} | 副词条={drive.get('sub_stats', {})} | "
                 f"格子={block.get('cells', [])} | 质心={block.get('grid_centroid') or block.get('shape_centroid')} | "
                 f"目标={block.get('pixel_position')} | 重复={_is_duplicate_drive_block(block)} | "
-                f"状态筛选={'锁定/弃置/其他' if _is_duplicate_drive_block(block) else '无'}"
+                f"状态筛选={'Lock/discard/other' if _is_duplicate_drive_block(block) else 'None'}"
             )
 
 
@@ -708,10 +708,10 @@ def summarize_assembly_plan(plan: dict[str, Any]) -> str:
                     f"- {role_plan['role_name']}：卡带 {role_plan.get('tape_count', 0)}，驱动 {role_plan.get('drive_count', 0)}"
                 )
             else:
-                lines.append(f"- {role_plan['role_name']}：{role_plan.get('reason', '不可装配')}")
+                lines.append(f"- {role_plan['role_name']}：{role_plan.get('reason', 'Not assemblable')}")
         return "\n".join(lines)
     if not plan.get("available"):
-        return f"{plan.get('role_name', 'Characters')}：{plan.get('reason', '不可装配')}"
+        return f"{plan.get('role_name', 'Characters')}：{plan.get('reason', 'Not assemblable')}"
     return f"{plan['role_name']}：卡带 {plan.get('tape_count', 0)}，驱动 {plan.get('drive_count', 0)}"
 
 

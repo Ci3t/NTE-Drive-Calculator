@@ -203,7 +203,7 @@ def show_equipment_replacement_dialog(
     selected_host.setFixedSize(WarehouseResultCard.CARD_SIZE)
     selected_host_layout = QVBoxLayout(selected_host)
     selected_host_layout.setContentsMargins(0, 0, 0, 0)
-    selected_placeholder = QLabel("点击下方卡片\n在此生成比较副本", selected_host)
+    selected_placeholder = QLabel("Click the card below\na comparison copy is generated here.", selected_host)
     selected_placeholder.setAlignment(Qt.AlignCenter)
     selected_placeholder.setStyleSheet(themed_style(
         "color:#8b949e;border:1px dashed #484f58;border-radius:9px;"

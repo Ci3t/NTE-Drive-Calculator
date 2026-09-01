@@ -199,7 +199,7 @@ def _build_equipment_cards_group(
     layout.setSpacing(8)
     if context_key == "theory":
         layout.addWidget(QLabel(
-            "官方推荐主属性：" + (
+            "Official recommended main stat:" + (
                 "、".join(
                     _attribute_name(detail, property_id)
                     for property_id in context.get("core_main_property_ids") or ()
@@ -352,7 +352,7 @@ def _build_drive_summary_group(window, detail: dict, editor: dict) -> QGroupBox:
         calculation_detail = _calculation_detail(detail, editor)
         modules = _equipment_items(detail, context_key, core=False) if context_key != "theory" else list((detail.get("equipment_plan") or {}).get("module_item_ids") or ())
         cores = _equipment_items(detail, context_key, core=True) if context_key != "theory" else ([1] if detail["equipment_contexts"]["theory"].get("core_item_id") else [])
-        count_label.setText(f"已装配驱动: {len(modules)}    空幕: {'已装配' if cores else '未装配'}")
+        count_label.setText(f"已装配驱动: {len(modules)}    空幕: {'Equipped' if cores else 'Not equipped'}")
         gain = calculate_official_role_equipment_gain(calculation_detail, context_key)
         if gain:
             margin_label.setText(f"直伤收益: {gain['gain_percent']:+.2f}%")

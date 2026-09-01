@@ -53,14 +53,14 @@ _SHAPE_LABELS = {
     "heng_2": "H_2", "heng_3": "H_3", "heng_4": "H_4",
 }
 _QUALITY_META = {
-    "gold": ("金色", "#e3a23b"),
+    "gold": ("Gold", "#e3a23b"),
     "purple": ("Purple", "#b07bea"),
-    "blue": ("蓝色", "#5d9be8"),
+    "blue": ("Blue", "#5d9be8"),
     "green": ("Green", "#54b86b"),
 }
 ROLE_AVATAR_ALIASES = {
-    "零": "主角",
-    "「零」": "主角",
+    "零": "Protagonist",
+    "「零」": "Protagonist",
 }
 _TEMPLATE_ROOTS = (bundled_config_dir() / "templates",)
 _ASSET_ROOT = bundled_game_ui_asset_root()
@@ -146,7 +146,7 @@ def _display_suit_name(value: str) -> str:
 
 def _quality_key(value: Any) -> str:
     text = str(value or "").casefold()
-    if "gold" in text or "golden" in text or "orange" in text or "Gold" in text or "橙" in text:
+    if "gold" in text or "golden" in text or "orange" in text or "Gold" in text or "Orange" in text:
         return "gold"
     if "purple" in text or "Purple" in text:
         return "purple"
@@ -165,7 +165,7 @@ def _shape_label(geometry: Any) -> str:
 def _drive_type_label(shape: str) -> str:
     """Map official grid geometry to the player-facing drive type label."""
     number = next((char for char in reversed(shape) if char.isdigit()), "")
-    return {"2": "Type II drive", "3": "III型驱动", "4": "IV型驱动"}.get(number, "驱动")
+    return {"2": "Type II drive", "3": "Type III drive", "4": "Type IV drive"}.get(number, "驱动")
 
 
 def _stat_view(stat: Mapping[str, Any], *, main: bool = False) -> dict[str, Any]:
@@ -332,7 +332,7 @@ def warehouse_item_view(
     quality_key = _quality_key(row.get("quality"))
     quality_label, quality_color = _QUALITY_META.get(quality_key, (str(row.get("quality") or "未知"), "#8b949e"))
     item_name = _localized(row.get("names"), str(row.get("item_id") or "Unknown equipment"))
-    suit_name = _display_suit_name(_localized(row.get("suit_names"), str(row.get("suit_id") or "未识别套装")))
+    suit_name = _display_suit_name(_localized(row.get("suit_names"), str(row.get("suit_id") or "Unrecognized set")))
     main_stat_rows = [_stat_view(stat, main=True) for stat in _warehouse_main_stats(row, source)]
     sub_stat_rows = [_stat_view(stat) for stat in row.get("sub_stats") or [] if isinstance(stat, Mapping)]
     stats = [f"{stat['label']}  {stat['value']}" for stat in [*main_stat_rows, *sub_stat_rows]]
@@ -458,7 +458,7 @@ def warehouse_type_options(items: Iterable[Mapping[str, Any]], category: str = "
         if category != "all" and kind != category:
             continue
         key = warehouse_item_type_key(item)
-        label = str(item.get("title") if kind == "module" else item.get("suit_name") or "未知类型")
+        label = str(item.get("title") if kind == "module" else item.get("suit_name") or "Unknown type")
         options[key] = label
     return sorted(options.items(), key=lambda pair: (pair[1], pair[0]))
 

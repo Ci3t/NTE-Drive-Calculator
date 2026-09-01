@@ -82,7 +82,7 @@ class AllocationFilterSettingsDialog(QDialog):
         self.quality_buttons = self._selection_row(
             module_layout,
             "Allocation grade",
-            (("蓝色", "Blue"), ("紫色", "Purple"), ("金色", "Gold")),
+            (("Blue", "Blue"), ("Purple", "Purple"), ("Gold", "Gold")),
             current.qualities,
         )
         root.addWidget(module)

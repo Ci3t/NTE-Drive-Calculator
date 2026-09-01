@@ -35,12 +35,12 @@ class AllocationFilterSettings:
         unknown_qualities = self.qualities.difference(ALLOCATION_QUALITIES)
         if unknown_qualities:
             raise AllocationFilterValidationError(
-                "未知分配品质：" + "、".join(sorted(unknown_qualities))
+                "Unknown allocation quality:" + "、".join(sorted(unknown_qualities))
             )
         unknown_types = self.item_types.difference(ALLOCATION_ITEM_TYPES)
         if unknown_types:
             raise AllocationFilterValidationError(
-                "未知分配类型：" + "、".join(sorted(unknown_types))
+                "Unknown allocation type:" + "、".join(sorted(unknown_types))
             )
         if self.item_types and not self.qualities:
             raise AllocationFilterValidationError(
@@ -60,9 +60,9 @@ class AllocationFilterSettings:
         qualities = raw.get("qualities", ())
         item_types = raw.get("item_types", ())
         if not isinstance(qualities, (list, tuple, set, frozenset)):
-            raise AllocationFilterValidationError("分配品质设置必须是列表。")
+            raise AllocationFilterValidationError("The allocation quality setting must be a list.")
         if not isinstance(item_types, (list, tuple, set, frozenset)):
-            raise AllocationFilterValidationError("分配类型设置必须是列表。")
+            raise AllocationFilterValidationError("The allocation type setting must be a list.")
         settings = cls(
             qualities=frozenset(str(value).strip() for value in qualities),
             item_types=frozenset(str(value).strip() for value in item_types),

@@ -143,10 +143,10 @@ def _plan_diff_text(self, role_name, diff):
         return "This loadout has no equipment changes vs. the saved plan."
     lines = [f"{role_name} 配装变动："]
     if removed:
-        lines.append("\n卸下：")
+        lines.append("\nRemove:")
         lines.extend(f"- {item.get(EQUIP_DISPLAY_NAME) or item.get(EQUIP_UID)}" for item in removed)
     if added:
-        lines.append("\n换上：")
+        lines.append("\nEquip:")
         lines.extend(f"+ {item.get(EQUIP_DISPLAY_NAME) or item.get(EQUIP_UID)}" for item in added)
     return "\n".join(lines)
 
@@ -424,7 +424,7 @@ def _append_equipment_swap_frame(body_layout, role_name, old_item, new_item, dif
     if old_item is not None:
         pair_layout.addWidget(diff_item_card(role_name, old_item, is_new=False))
     else:
-        pair_layout.addWidget(QLabel("  （无需卸下）"))
+        pair_layout.addWidget(QLabel("  (No removal needed)"))
 
     arrow = QLabel("  ↓")
     arrow.setStyleSheet(
@@ -442,7 +442,7 @@ def _append_equipment_swap_frame(body_layout, role_name, old_item, new_item, dif
     if new_item is not None:
         pair_layout.addWidget(diff_item_card(role_name, new_item, is_new=True))
     else:
-        pair_layout.addWidget(QLabel("  （无需换上）"))
+        pair_layout.addWidget(QLabel("  (No equip needed)"))
 
     body_layout.addWidget(pair_frame)
 

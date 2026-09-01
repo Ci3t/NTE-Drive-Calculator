@@ -23,7 +23,7 @@ def select_assembly_slot_ids(parent: Any, selections: tuple[Any, ...]) -> list[i
     for selection in selections:
         by_character.setdefault(int(selection.character_id), []).append(selection)
     if not by_character:
-        QMessageBox.information(parent, "Assemble", "当前没有已保存的配装槽位方案。")
+        QMessageBox.information(parent, "Assemble", "No loadout-slot plan is saved yet.")
         return None
 
     defaults: dict[int, Any] = {

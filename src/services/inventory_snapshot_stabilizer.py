@@ -100,11 +100,11 @@ def _canonical_characters(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
     """
     characters = payload.get("characters", [])
     if not isinstance(characters, list):
-        raise ValueError("背包快照 characters 必须是数组")
+        raise ValueError("Inventory snapshot characters must be an array")
     declared_count = payload.get("character_count")
     if declared_count is not None:
         if isinstance(declared_count, bool) or not isinstance(declared_count, int) or declared_count < 0:
-            raise ValueError("背包快照 character_count 必须是非负整数")
+            raise ValueError("Inventory snapshot character_count must be a non-negative integer")
         if declared_count != len(characters):
             raise ValueError(
                 f"背包快照声明 {declared_count} 个角色，但实际包含 {len(characters)} 条"
@@ -124,7 +124,7 @@ def _canonical_characters(payload: Mapping[str, Any]) -> list[dict[str, Any]]:
         if slot is None or serial is None or slot <= 0 or serial <= 0:
             raise ValueError(f"角色实例 characters[{index}].uid 必须包含正整数 slot/serial")
         if character_id in seen_character_ids or (slot, serial) in seen_uids:
-            raise ValueError("背包快照包含重复角色实例")
+            raise ValueError("Inventory snapshot contains repeated character instances")
         seen_character_ids.add(character_id)
         seen_uids.add((slot, serial))
         result.append({"character_id": character_id, "uid": {"slot": slot, "serial": serial}})
@@ -136,14 +136,14 @@ def _validated_content(
 ) -> tuple[dict[str, Any], dict[str, Any], int, frozenset[tuple[int, int]], str]:
     message, payload = _snapshot_parts(snapshot)
     if payload.get("complete") is not True:
-        raise ValueError("只接收 complete=true 的完整背包快照")
+        raise ValueError("Only accept complete inventory snapshots with complete=true")
 
     item_count = payload.get("item_count")
     if isinstance(item_count, bool) or not isinstance(item_count, int) or item_count < 0:
-        raise ValueError("背包快照 item_count 必须是非负整数")
+        raise ValueError("Inventory snapshot item_count must be a non-negative integer")
     items = payload.get("items")
     if not isinstance(items, list):
-        raise ValueError("背包快照 items 必须是数组")
+        raise ValueError("Inventory snapshot items must be an array")
     if item_count != len(items):
         raise ValueError(
             f"背包快照声明 {item_count} 件，但实际包含 {len(items)} 条"
@@ -256,7 +256,7 @@ class InventorySnapshotStabilizer:
             return SnapshotOfferResult(
                 "ignored",
                 item_count=item_count,
-                reason="当前装配会话收到的快照未包含冻结库存的全部装备",
+                reason="The snapshot received by the current assembly session does not include all equipment of the frozen inventory",
             )
 
         generation = _integer_or_none(payload.get("generation"))
@@ -328,7 +328,7 @@ class InventorySnapshotStabilizer:
     def mark_committed(self, fingerprint: str) -> None:
         candidate = self._candidate
         if candidate is None or candidate.fingerprint != fingerprint:
-            raise ValueError("只能提交当前已经稳定的候选快照")
+            raise ValueError("Only the currently stable candidate snapshot can be submitted")
         self._committed_fingerprint = candidate.fingerprint
         self._committed_uids = self._candidate_uids
         self._candidate = None

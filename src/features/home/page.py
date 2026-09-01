@@ -25,44 +25,39 @@ from src.ui.dashboard_widgets import metric_card, set_status_badge
 
 _SYNC_ERROR_GUIDANCE = {
     "NPCAP_NOT_FOUND": (
-        "原因：未安装 Npcap，或系统无法加载 Npcap 驱动。\n"
-        "处理：点击“环境配置”，在 Npcap 区下载并安装 Npcap 1.88；安装完成后重新启动背包同步。"
+        "Cause: Npcap is not installed, or the system cannot load the Npcap driver.\nFix: open \u201cEnvironment Setup\u201d, download and install Npcap 1.88 in the Npcap area, then restart inventory sync."
     ),
     "GAME_PROCESS_NOT_FOUND": (
-        "原因：未检测到正在运行的游戏进程。\n处理：先启动游戏并停留在登录页，再重新启动背包同步。"
+        "Cause: no running game process was found.\nFix: start the game and stay on the login page, then restart inventory sync."
     ),
     "CAPTURE_DEVICE_NOT_FOUND": (
-        "原因：设置的抓包网卡不存在，或当前没有可用于游戏连接的网卡。\n"
-        "处理：在设置的“背包同步”中清空抓取网卡以恢复自动选择，或填写当前有效网卡后重试。"
+        "Cause: the configured capture NIC does not exist, or no usable NIC is available for the game connection.\nFix: clear the capture NIC under \u201cInventory Sync\u201d to restore auto-selection, or fill in the current working NIC and retry."
     ),
     "SYSTEM_PROBE_FAILED": (
-        "原因：Windows 网络连接或进程探测失败。\n"
-        "处理：关闭游戏和本程序后重新打开；仍失败时检查安全软件拦截，并尝试以管理员身份运行。"
+        "Cause: Windows network or process detection failed.\nFix: close the game and this program and reopen; if it still fails, check for security-software blocking, and try running as administrator."
     ),
     "CAPTURE_ALREADY_RUNNING": (
-        "原因：nte-core 中已经存在一个抓包任务。\n处理：先点击“停止同步”；若状态没有恢复，重启本程序后再同步。"
+        "Cause: a capture task already exists in nte-core.\nFix: click \u201cStop Sync\u201d first; if the status does not reset, restart this program and sync again."
     ),
-    "CAPTURE_NOT_RUNNING": ("原因：nte-core 的抓包会话已经停止。\n处理：点击“启动背包同步”重新建立会话。"),
+    "CAPTURE_NOT_RUNNING": ("Cause: the nte-core capture session has stopped.\nFix: click \u201cStart Inventory Sync\u201d to re-establish the session."),
     "PROTOCOL_VERSION_MISMATCH": (
-        "原因：本程序与 nte-core 的协议版本不一致。\n处理：重新安装同一发布包中的完整程序，不要混用旧版 nte-core.exe。"
+        "Cause: this program's protocol version does not match nte-core.\nFix: reinstall the full program from the same release package; do not mix an older nte-core.exe."
     ),
     "HANDSHAKE_REQUIRED": (
-        "原因：本程序与 nte-core 的初始化握手未完成。\n处理：重启本程序；仍失败时重新安装完整发布包。"
+        "Cause: the initialization handshake between this program and nte-core did not complete.\nFix: restart this program; if it still fails, reinstall the full release package."
     ),
     "INVENTORY_NOT_READY": (
-        "原因：尚未捕获到完整背包数据。\n处理：请从游戏登录页启动同步后再进入游戏，并等待背包数量稳定。"
+        "Cause: complete inventory data has not been captured yet.\nFix: start sync from the game login page, then enter the game and wait for the inventory count to stabilize."
     ),
-    "NteCoreNotFoundError": ("原因：程序目录中缺少 nte-core.exe。\n处理：重新安装完整发布包，不要单独复制主程序运行。"),
+    "NteCoreNotFoundError": ("Cause: nte-core.exe is missing from the program folder.\nFix: reinstall the full release package; do not run a copied standalone executable."),
     "NteCoreTimeoutError": (
-        "原因：nte-core 在限定时间内没有响应。\n处理：重启本程序；仍失败时检查安全软件是否拦截 nte-core.exe。"
+        "Cause: nte-core did not respond in time.\nFix: restart this program; if it still fails, check whether security software is blocking nte-core.exe."
     ),
     "NteCoreProcessError": (
-        "原因：nte-core.exe 无法启动或启动后异常退出。\n"
-        "处理：检查安全软件隔离记录与程序目录权限，然后重新安装完整发布包。"
+        "Cause: nte-core.exe could not start, or exited abnormally after starting.\nFix: check security-software quarantine records and program-folder permissions, then reinstall the full release package."
     ),
     "SNAPSHOT_SAVE_FAILED": (
-        "原因：稳定背包已收到，但无法写入当前账号数据库。\n"
-        "处理：检查账号数据目录的写入权限和磁盘剩余空间；后台会自动重试。"
+        "Cause: a stable inventory was received but could not be written to the current account database.\nFix: check write permissions and free disk space for the account-data folder; the background will retry automatically."
     ),
 }
 
@@ -74,17 +69,15 @@ def inventory_sync_error_guidance(error_code: str | None, error: str | None) -> 
         return _SYNC_ERROR_GUIDANCE[code]
     detail = str(error or "").lower()
     if "permission denied" in detail or "access is denied" in detail:
-        return "原因：程序没有权限启动组件或写入账号数据。\n处理：检查程序和账号数据目录权限，并尝试以管理员身份运行。"
+        return "Cause: this program lacks permission to start the component or write account data.\nFix: check program and account-data-folder permissions, and try running as administrator."
     if "database is locked" in detail:
         return (
-            "原因：当前账号数据库正被另一个程序或本程序的残留进程占用。\n"
-            "处理：关闭其他 NTE Drive Calc 窗口，重启本程序后再同步。"
+            "Cause: the current account database is in use by another program or a leftover process of this program.\nFix: close other NTE Drive Calc windows, restart this program, then sync."
         )
     if "no space" in detail or "disk full" in detail:
-        return "原因：磁盘空间不足。\n处理：清理程序所在盘或账号数据所在盘后重新同步。"
+        return "Cause: not enough disk space.\nFix: free space on the program drive or account-data drive, then sync again."
     return (
-        "原因：背包同步组件发生未分类错误。\n"
-        "处理：先停止并重新启动同步；仍失败时查看下方技术详情和日志，再反馈完整错误。"
+        "Cause: an uncategorized error occurred in the inventory-sync component.\nFix: stop and restart sync first; if it still fails, check the technical details and log below, then report the full error."
     )
 
 
@@ -124,7 +117,7 @@ def build_home_page(window) -> QScrollArea:
     title_column = QVBoxLayout()
     title = QLabel("NTE Drive Calc 2.1 Workbench")
     title.setStyleSheet(themed_style("color:#f0f6fc;font-size:21px;font-weight:700"))
-    window.home_account_label = QLabel("正在读取账号数据…")
+    window.home_account_label = QLabel("Reading account data\u2026")
     window.home_account_label.setStyleSheet(themed_style("color:#8b949e;font-size:12px"))
     title_column.addWidget(title)
     title_column.addWidget(window.home_account_label)
@@ -157,12 +150,12 @@ def build_home_page(window) -> QScrollArea:
     metrics.setHorizontalSpacing(12)
     metrics.setVerticalSpacing(12)
     definitions = (
-        ("inventory", "Stable inventory", "等待首次同步"),
-        ("module", "驱动", "原始游戏 UID"),
-        ("core", "卡带", "原始游戏 UID"),
-        ("equipped", "Equipped", "按当前稳定快照"),
-        ("plans", "Loadout plan", "保存在当前账号"),
-        ("characters", "Character data", "来自随程序静态数据库"),
+        ("inventory", "Stable inventory", "Waiting for the first sync"),
+        ("module", "驱动", "Original game UID"),
+        ("core", "卡带", "Original game UID"),
+        ("equipped", "Equipped", "By the current stable snapshot"),
+        ("plans", "Loadout plan", "Save to the current account"),
+        ("characters", "Character data", "From the bundled static database"),
     )
     window.home_metric_labels = {}
     for index, (key, label, subtitle) in enumerate(definitions):
@@ -201,7 +194,7 @@ def build_home_page(window) -> QScrollArea:
         ("View plan", "equipment"),
         ("Character margin", "my_role"),
         ("Warehouse", "warehouse"),
-        ("空幕鉴定", "identify"),
+        ("Screen identification", "identify"),
     ):
         button = QPushButton(label)
         button.clicked.connect(lambda _checked=False, key=page_key: window._go(key))

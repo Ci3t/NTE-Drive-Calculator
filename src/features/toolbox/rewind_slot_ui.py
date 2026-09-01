@@ -89,8 +89,8 @@ class RewindSlotUiMixin:
         self._editable_slots.extend([None] * (REWIND_SLOT_COUNT - len(self._editable_slots)))
         self._editable_pricing_rule = RewindPricingRule()
         self._render_rewind_slots(
-            "Saved plan" if self._slots_complete() else "自定义方案",
-            "The last-saved eight-slot plan is loaded." if self._slots_complete() else "点击空槽，从 12 种驱动中逐个添加。",
+            "Saved plan" if self._slots_complete() else "Custom plan",
+            "The last-saved eight-slot plan is loaded." if self._slots_complete() else "Click an empty slot to add drives one by one from the 12 shapes.",
         )
 
     def _render_rewind_slots(self, title: str, detail: str) -> None:
@@ -126,7 +126,7 @@ class RewindSlotUiMixin:
         complete = self._slots_complete()
         self._save_plan_button.setEnabled(complete)
         self._start_rewind_button.setEnabled(True)
-        self._save_plan_button.setText("Save plan" if complete else "填满八槽后保存")
+        self._save_plan_button.setText("Save plan" if complete else "Fill all eight slots, then save")
 
     def _populate_rewind_slot_grid(self, grid: QGridLayout) -> None:
         filled = [slot for slot in self._editable_slots if slot is not None]
@@ -146,7 +146,7 @@ class RewindSlotUiMixin:
             slot_label.setStyleSheet(themed_style("color:#8b949e;font-size:11px"))
             card_layout.addWidget(slot_label)
             if recommendation is None:
-                empty = QLabel("+\n点击添加驱动")
+                empty = QLabel("+\nClick to add a drive")
                 empty.setAlignment(Qt.AlignCenter)
                 empty.setStyleSheet(themed_style("font-size:15px;font-weight:700;color:#58a6ff"))
                 card_layout.addWidget(empty, 1)
@@ -195,7 +195,7 @@ class RewindSlotUiMixin:
         if selected is None:
             return
         self._editable_slots[slot_index] = selected
-        self._render_rewind_slots("Custom plan", "点击槽位可继续逐个调整形状。")
+        self._render_rewind_slots("Custom plan", "Click a slot to keep adjusting shapes one by one.")
 
     def _serialize_rewind_slots(self) -> list[dict[str, object]]:
         """Serialize the durable plan fields; inventory remains snapshot-derived."""

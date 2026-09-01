@@ -93,10 +93,10 @@ class MainWindowThemeMixin:
                 1,
             )
             if result <= 32:
-                QMessageBox.warning(self, "Restart failed", "未能以管理员方式重启应用，主题设置已取消。")
+                QMessageBox.warning(self, "Restart failed", "Could not restart the app as administrator; the theme setting was canceled.")
                 return False
             QApplication.quit()
             return True
-        QMessageBox.warning(self, "Restart failed", "当前系统不支持自动管理员重启，主题设置已取消。")
+        QMessageBox.warning(self, "Restart failed", "This system doesn't support auto admin-restart; theme changes are cancelled.")
         return False
 

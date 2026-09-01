@@ -87,7 +87,7 @@ def make_virtual_equipment_assignment(
     item = inventory_item or {}
     kind = str(source.get("kind") or item.get("kind") or "")
     if kind not in {"module", "core"}:
-        raise ValueError("虚拟占位装备类型必须是 module 或 core")
+        raise ValueError("Virtual placeholder equipment type must be module or core")
     displaced_uid = (
         int(source.get("uid_slot") or 0),
         int(source.get("uid_serial") or 0),

@@ -358,7 +358,7 @@ def _restore_saved_option(context, option, signature: WeightedSavedPlanSignature
             official_recommendation_item_id=None,
             score=float(saved.score),
             contributions=(),
-            compatibility=("Saved plan", "当前官方蓝图校验"),
+            compatibility=("Saved plan", "Current official-blueprint check"),
             virtual=saved.virtual,
             grid_count=(
                 candidate.grid_count if candidate is not None else saved.grid_count
@@ -672,7 +672,7 @@ def replace_weighted_allocation_assignment(
                     suit_id=assignment.suit_id,
                     score=0.0,
                     contributions=(),
-                    compatibility=("Cross-character borrowing placeholder", "不属于背包候选池"),
+                    compatibility=("Cross-character borrowing placeholder", "Not in the backpack candidate pool"),
                     virtual=True,
                     grid_count=(
                         assignment.grid_count

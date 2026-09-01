@@ -143,7 +143,7 @@ def _page_warehouse(self):
     self.warehouse_selection_label = QLabel("0 selected")
     self.warehouse_selection_label.setStyleSheet(themed_style("color:#8b949e;margin-left:8px"))
     title_row.addWidget(self.warehouse_selection_label)
-    multi_select_hint = QLabel("（按住 CTRL 多选）")
+    multi_select_hint = QLabel("(Hold CTRL to multi-select)")
     multi_select_hint.setStyleSheet(themed_style("color:#8b949e"))
     title_row.addWidget(multi_select_hint)
     self.warehouse_normal_btn = QPushButton("Normal")
@@ -326,7 +326,7 @@ def _apply_warehouse_filters(self):
         self, "_warehouse_filter_spec", WarehouseFilterSpec()
     ).active_group_count
     self.warehouse_filter_btn.setText(
-        f"筛选 ({active_count})" if active_count else "筛选"
+        f"筛选 ({active_count})" if active_count else "Filter"
     )
     if filtered:
         self.warehouse_hint.hide()
@@ -489,13 +489,13 @@ def _save_warehouse_state_changes(self):
     pending = dict(getattr(self, "_warehouse_pending_state_changes", {}))
     snapshot_id = getattr(self, "_warehouse_snapshot_id", None)
     if not pending:
-        QMessageBox.information(self, "Warehouse save", "没有待保存的弃置/锁定状态修改。")
+        QMessageBox.information(self, "Warehouse save", "No discard/lock changes to save.")
         return
     if not isinstance(snapshot_id, int):
         return
     if getattr(self, "_warehouse_source", "") != "nte_core":
         QMessageBox.information(
-            self, "Warehouse state unavailable", "全量扫描库存无法读取或修改锁定、弃置状态；请先获取背包同步快照。"
+            self, "Warehouse state unavailable", "The full-scan inventory cannot read or modify lock/discard state; get the sync snapshot first."
         )
         return
     active_worker = getattr(self, "_warehouse_state_worker", None)
@@ -503,7 +503,7 @@ def _save_warehouse_state_changes(self):
         return
     sync_service = getattr(self, "_inventory_sync_service", None)
     if sync_service is None or not sync_service.is_running:
-        QMessageBox.warning(self, "Cannot save the warehouse state", "请先在工作台启动背包同步，并等待状态显示为稳定监听。")
+        QMessageBox.warning(self, "Cannot save the warehouse state", "Start the backpack sync on the workbench and wait for the state to show Stable listening.")
         return
     service = WarehouseStateManagementService(
         self.app_context.account.user_database_path,
@@ -532,14 +532,14 @@ def _on_warehouse_manual_plan_ready(self, plan):
     if not plan.changes:
         self._warehouse_pending_state_changes = {}
         self._update_warehouse_save_state()
-        QMessageBox.information(self, "Warehouse save", "所有手动状态已与当前游戏背包一致。")
+        QMessageBox.information(self, "Warehouse save", "All manual states match the current game backpack.")
         return
     counts = {"弃置": 0, "锁定": 0, "正常": 0}
     for change in plan.changes:
-        counts[{"discarded": "Discard", "locked": "锁定", "normal": "正常"}[change["target_state"]]] += 1
+        counts[{"discarded": "Discard", "locked": "Lock", "normal": "Normal"}[change["target_state"]]] += 1
     message = (
-        f"将保存 {len(plan.changes)} 件装备的手动状态：弃置 {counts['弃置']} 件，"
-        f"锁定 {counts['锁定']} 件，恢复正常 {counts['正常']} 件。\n\n"
+        f"将保存 {len(plan.changes)} 件装备的手动状态：弃置 {counts['Discard']} 件，"
+        f"锁定 {counts['Lock']} 件，恢复正常 {counts['Normal']} 件。\n\n"
         "确认后会通过本地核心组件直接写入游戏。"
     )
     if (
@@ -575,7 +575,7 @@ def _open_warehouse_state_manager(self):
         return
     if getattr(self, "_warehouse_source", "") != "nte_core":
         QMessageBox.information(
-            self, "Warehouse management unavailable", "全量扫描库存无法读取或修改锁定、弃置状态；请先获取背包同步快照。"
+            self, "Warehouse management unavailable", "The full-scan inventory cannot read or modify lock/discard state; get the sync snapshot first."
         )
         return
     account = self.app_context.account
@@ -597,7 +597,7 @@ def _open_warehouse_state_manager(self):
         return
     sync_service = getattr(self, "_inventory_sync_service", None)
     if sync_service is None or not sync_service.is_running:
-        QMessageBox.warning(self, "Cannot manage the warehouse", "请先在工作台启动背包同步，并等待状态显示为稳定监听。")
+        QMessageBox.warning(self, "Cannot manage the warehouse", "Start the backpack sync on the workbench and wait for the state to show Stable listening.")
         return
     service = WarehouseStateManagementService(
         account.user_database_path,
@@ -622,7 +622,7 @@ def _open_warehouse_state_manager(self):
 def _on_warehouse_state_plan_ready(self, plan):
     self._set_warehouse_management_busy(False)
     if not plan.changes:
-        QMessageBox.information(self, "Warehouse", "当前稳定背包没有符合规则、需要变更状态的装备。")
+        QMessageBox.information(self, "Warehouse", "The current stable backpack has no equipment that matches a rule and needs a state change.")
         return
     counts = {"弃置": 0, "锁定": 0, "取消弃置/锁定": 0}
     for change in plan.changes:
@@ -635,8 +635,8 @@ def _on_warehouse_state_plan_ready(self, plan):
             counts["Cancel discard/lock"] += 1
     message = (
         f"将按快照 #{plan.snapshot_id} 操作 {len(plan.changes)} 件装备：\n"
-        f"弃置 {counts['弃置']} 件，锁定 {counts['锁定']} 件，"
-        f"取消状态 {counts['取消弃置/锁定']} 件。\n\n"
+        f"弃置 {counts['Discard']} 件，锁定 {counts['Lock']} 件，"
+        f"取消状态 {counts['Cancel discard/lock']} 件。\n\n"
         "确认后会通过本地核心组件直接写入游戏。"
     )
     if (
@@ -700,7 +700,7 @@ def _on_warehouse_state_applied(self, result):
     )
     if getattr(result, "inventory_reduction_observed", False):
         result_message += (
-            "\n\n检测到库存减少；如游戏内未分解库存，请重新在游戏登录页面背包同步。"
+            "Inventory count went down; if you did not disassemble anything in-game, re-sync the inventory from the game login screen."
         )
     if getattr(result, "verified", False) and not getattr(result, "inventory_reduction_observed", False):
         result_message += (
@@ -720,7 +720,7 @@ def _on_warehouse_state_applied(self, result):
             )
         QMessageBox.warning(
             self,
-            "Inventory count detected decreased" if getattr(result, "inventory_reduction_observed", False) else "仓库状态待确认",
+            "Inventory count detected decreased" if getattr(result, "inventory_reduction_observed", False) else "Warehouse state pending confirmation",
             result_message,
         )
     self._warehouse_pending_state_changes = {}

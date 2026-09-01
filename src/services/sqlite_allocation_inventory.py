@@ -221,7 +221,7 @@ class SqliteAllocationInventory:
                     {
                         "shape_id": self._shape_id(item.get("geometry")),
                         # 驱动本身没有套装归属；套装由核心和规定形状共同激活。
-                        "set_name": "未知套装",
+                        "set_name": "Unknown set",
                         "main_stats": _stats(item.get("main_stats") or []),
                     }
                 )

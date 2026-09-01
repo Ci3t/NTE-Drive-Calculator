@@ -389,7 +389,7 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         name_edit.setText(account.get("name", ""))
 
     def add_account():
-        name, ok = QInputDialog.getText(dialog, "Add account", "请输入账号名称：")
+        name, ok = QInputDialog.getText(dialog, "Add account", "Enter an account name:")
         if not ok or not name.strip():
             return
         account_id = manager.create_account(name.strip())
@@ -411,7 +411,7 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         account_id = current_id()
         data = manager.read_index()
         if len(data.get("accounts", [])) <= 1:
-            QMessageBox.information(dialog, "Delete account", "至少需要保留一个账号。")
+            QMessageBox.information(dialog, "Delete account", "Keep at least one account.")
             return
         account = manager.account_meta(account_id)
         ret = QMessageBox.question(
@@ -444,7 +444,7 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         except Exception as exc:
             QMessageBox.critical(dialog, "Export account data", f"导出失败：{exc}")
             return
-        QMessageBox.information(dialog, "Export account data", "当前账号数据已导出。")
+        QMessageBox.information(dialog, "Export account data", "Current account data exported.")
 
     def import_account():
         path, _ = QFileDialog.getOpenFileName(dialog, "Import account data", "", "NTE Account Export (*.zip)")
@@ -459,7 +459,7 @@ def show_account_manager_dialog(parent, style_sheet: str, manager: AccountManage
         switch_account_callback(imported_id)
         refresh(imported_id)
         refresh_account_combo_callback()
-        QMessageBox.information(dialog, "Import account data", "账号数据已导入。")
+        QMessageBox.information(dialog, "Import account data", "Account data imported.")
 
     combo.currentIndexChanged.connect(on_combo_changed)
     add_btn.clicked.connect(add_account)

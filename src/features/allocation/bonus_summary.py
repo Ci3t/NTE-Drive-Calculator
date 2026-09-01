@@ -35,14 +35,14 @@ BonusRows = list[tuple[str, float]]
 AlignedBonusRow = dict[str, Any]
 
 _CHARACTER_STAT_SYNTHESIS = (
-    ("攻击力白值", "攻击力%", "攻击力", "总攻击力", "小攻击"),
-    ("生命白值", "生命值%", "生命值", "总生命值", "小生命"),
-    ("防御力白值", "防御力%", "防御力", "总防御力", "小防御"),
+    ("攻击力白值", "攻击力%", "攻击力", "Total attack", "Small attack"),
+    ("Flat HP", "生命值%", "生命值", "Total HP", "Small HP"),
+    ("Flat DEF", "防御力%", "防御力", "Total defense", "Small defense"),
 )
 _CHARACTER_STAT_ALIASES = {
-    "总攻击力": "攻击力白值", "攻击力白值": "总攻击力", "小攻击": "攻击力", "攻击力": "小攻击",
-    "总生命值": "生命白值", "生命白值": "总生命值", "小生命": "生命值", "生命值": "小生命",
-    "总防御力": "防御力白值", "防御力白值": "总防御力", "小防御": "防御力", "防御力": "小防御",
+    "总攻击力": "攻击力白值", "攻击力白值": "Total attack", "小攻击": "攻击力", "攻击力": "Small attack",
+    "总生命值": "Flat HP", "生命白值": "Total HP", "小生命": "生命值", "生命值": "Small HP",
+    "总防御力": "Flat DEF", "防御力白值": "Total defense", "小防御": "防御力", "防御力": "Small defense",
 }
 
 
@@ -210,7 +210,7 @@ def bonus_rows_for_mode(ctx: BonusSummaryContext, role_name: str, tape, drives, 
 
 
 def bonus_summary_mode_label(mode: str) -> str:
-    return "Character attribute summary" if mode == "character" else "空幕属性汇总"
+    return "Character attribute summary" if mode == "character" else "Screen stat summary"
 
 
 def bonus_uses_percent(stat) -> bool:

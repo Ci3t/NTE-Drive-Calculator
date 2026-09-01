@@ -73,7 +73,7 @@ class EquipmentIdentificationService:
                     max_weight,
                     main_weights,
                 )
-                match_desc = "套装匹配"
+                match_desc = "Set match"
                 area = 15
             else:
                 set_shapes = orchestrator.sets_db[target_set]["shapes"]
@@ -85,7 +85,7 @@ class EquipmentIdentificationService:
                 if not in_set and not in_extra:
                     continue
                 score = scoring.calculate_drive_score(item, weights, max_weight)
-                match_desc = "套装位" if in_set else "散件位"
+                match_desc = "Set slot" if in_set else "Bonus slot"
                 area = item.area
             grade = scoring.get_grade_tag(score, area)
             max_score = area * 10.0

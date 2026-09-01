@@ -81,7 +81,7 @@ class ManualRecoveryDialog(QDialog):
         layout.addWidget(QLabel("；".join(meta)))
 
         stats = item.get("sub_stats") or {}
-        stat_text = "；".join(f"{name} {value:g}" for name, value in stats.items()) or "无"
+        stat_text = "；".join(f"{name} {value:g}" for name, value in stats.items()) or "None"
         label = QLabel(f"已识别：{stat_text}")
         label.setWordWrap(True)
         layout.addWidget(label)
@@ -131,7 +131,7 @@ class ManualRecoveryDialog(QDialog):
             stats = dict(item.get("sub_stats") or {})
             stat_name = combo.currentText().strip()
             if not stat_name:
-                QMessageBox.warning(self, "Re-entry incomplete", "请选择缺失词条。")
+                QMessageBox.warning(self, "Re-entry incomplete", "Please select the missing stat.")
                 return None
             if stat_name in stats:
                 QMessageBox.warning(self, "Duplicate re-entry", f"{stat_name} 已存在，请选择真正缺失的词条。")

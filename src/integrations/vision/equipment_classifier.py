@@ -80,7 +80,7 @@ def looks_like_drive_identity(text: str) -> bool:
         return False
     if "驱动块" in clean or "驱动" in clean:
         return True
-    return "Drive" in clean and "动" in clean
+    return "Drive" in clean and "Drive" in clean
 
 
 def looks_like_tape_identity(parser, text: str) -> bool:

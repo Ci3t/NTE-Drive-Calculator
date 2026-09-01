@@ -400,7 +400,7 @@ def _on_done(self: Any, r: Any) -> None:
             f"_on_done 收到结果: type={type(r).__name__}, keys={list(r.keys()) if isinstance(r, dict) else 'N/A'}"
         )
         if not isinstance(r, AllocationRunResult):
-            raise RuntimeError("分配线程返回了未绑定快照的结果")
+            raise RuntimeError("The allocation thread returned a result with no bound snapshot")
         self.final_plan = r.plans
         self._pending_allocation_snapshot_id = r.snapshot_id
         self._allocation_lock_snapshot = r.lock_snapshot
@@ -413,7 +413,7 @@ def _on_done(self: Any, r: Any) -> None:
         self.allocation_plan_diff = _calculation_plan_diff(self, self.final_plan)
         self._allocation_dirty = bool(self.final_plan)
         self._render_results(self.final_plan)
-        logger.info("_render_results 完成")
+        logger.info("_render_results done")
     except Exception as e:
         import traceback as tb
 

@@ -112,7 +112,7 @@ def save_account_character_weights(
         started_event="basic_weight.save_started",
         succeeded_event="basic_weight.save_succeeded",
         failed_event="basic_weight.save_failed",
-        message="保存当前账号角色基础权重",
+        message="Save this account's character base weights",
         character_id=int(character_id),
         property_count=len(property_weights),
         main_property_count=len(main_property_weights or {}),

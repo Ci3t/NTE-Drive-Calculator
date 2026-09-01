@@ -402,10 +402,10 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     suit_names = getattr(window, "_weighted_suit_names", {})
     suit_ids_by_name = {name: suit_id for suit_id, name in suit_names.items()}
     current_suit_id = current.get("target_suit_id", window._weighted_default_suits.get(character_id))
-    config_box = QGroupBox("卡带配置")
+    config_box = QGroupBox("Belt config")
     config_layout = QVBoxLayout(config_box)
     suit_row = QHBoxLayout()
-    suit_row.addWidget(QLabel("套装："))
+    suit_row.addWidget(QLabel("Set:"))
     suit_combo = SearchableComboBox()
     selector._fill_search_combo(
         suit_combo,
@@ -449,19 +449,19 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
         for property_id in current.get("substat_blacklist") or ()
         if property_id in substat_label_by_id
     ]
-    stats_box = QGroupBox("词条自选")
+    stats_box = QGroupBox("Affix self-pick")
     stats_layout = QVBoxLayout(stats_box)
     stats_layout.addWidget(
         _build_single_select_row(
             selector,
-            "卡带主词条：",
+            "Belt main stat:",
             list(main_by_label),
             selected_main,
         )
     )
     stats_layout.addWidget(
         selector._build_multi_select_row(
-            "卡带/驱动副词条：",
+            "Belt/Drive sub-stats:",
             list(substat_by_label),
             selected_substats,
             " > ",
@@ -470,7 +470,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     )
     stats_layout.addWidget(
         selector._build_multi_select_row(
-            "副词条黑名单：",
+            "Sub-stat blacklist:",
             list(substat_by_label),
             selected_blacklist,
             "、",
@@ -480,15 +480,15 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     stat_options = QHBoxLayout()
     stat_options.setContentsMargins(0, 4, 0, 0)
     stat_options.setSpacing(12)
-    equal_priority = QCheckBox("副词条优先级一致")
+    equal_priority = QCheckBox("Consistent sub-stat priority")
     equal_priority.setChecked(bool(current.get("equal_priority", False)))
     blacklist_zero_weight = QCheckBox("Blacklist = zero weight")
     blacklist_zero_weight.setChecked(
         bool(current.get("blacklist_zero_weight", False))
     )
-    ignore_grade_limit = QCheckBox("不限制评分等级")
+    ignore_grade_limit = QCheckBox("No score limit")
     ignore_grade_limit.setChecked(bool(current.get("ignore_grade_limit", False)))
-    min_grade_label = QLabel("最低生效等级：")
+    min_grade_label = QLabel("Minimum effective grade: ")
     min_grade_combo = QComboBox()
     min_grade_combo.setFixedWidth(84)
     for grade in GRADE_LADDER:
@@ -527,13 +527,13 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     stats_layout.addWidget(priority_tip)
     layout.addWidget(stats_box)
 
-    other_box = QGroupBox("其他配置")
+    other_box = QGroupBox("Other config")
     other_layout = QVBoxLayout(other_box)
     effect_row = QHBoxLayout()
-    effect_row.addWidget(QLabel("套装效果："))
+    effect_row.addWidget(QLabel("Set effect:"))
     effect_combo = QComboBox()
-    effect_combo.addItem("四件套", FOUR_PIECE)
-    effect_combo.addItem("二件套", TWO_PIECE)
+    effect_combo.addItem("4-piece set", FOUR_PIECE)
+    effect_combo.addItem("2-piece set", TWO_PIECE)
     effect_combo.addItem("No effect", NO_EFFECT)
     current_effect = normalize_set_effect_mode(
         str(current.get("suit_requirement_mode") or FOUR_PIECE)
@@ -551,7 +551,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     other_layout.addLayout(effect_row)
 
     crit_row = QHBoxLayout()
-    crit_row.addWidget(QLabel("暴击率最小值："))
+    crit_row.addWidget(QLabel("Min crit rate:"))
     crit_threshold = QLineEdit()
     crit_threshold.setFixedWidth(84)
     crit_threshold.setValidator(QIntValidator(0, 100, crit_threshold))
@@ -563,7 +563,7 @@ def _show_empty_curtain_preferences(window, role_name: str) -> None:
     crit_help.setObjectName("btnHelp")
     crit_help.setFixedSize(24, 24)
     crit_help.clicked.connect(
-        lambda: selector._show_help("暴击率最小值", WEIGHTED_CRIT_THRESHOLD_HELP)
+        lambda: selector._show_help("Min crit rate", WEIGHTED_CRIT_THRESHOLD_HELP)
     )
     crit_row.addWidget(crit_help)
     crit_row.addStretch(1)

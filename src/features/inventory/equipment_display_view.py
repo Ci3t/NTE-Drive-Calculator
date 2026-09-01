@@ -442,7 +442,7 @@ def _refresh_equip(self, *, restore_role_name=None):
         self._equip_load_token = token
         game_mode = getattr(self, "_equipment_mode", "saved") == "game"
         loading = QLabel(
-            "Reading in-game equipment\u2026" if game_mode else "正在读取已保存的配装…"
+            "Reading in-game equipment\u2026" if game_mode else "Reading the saved loadout\u2026"
         )
         loading.setStyleSheet(themed_style("color:#8b949e;padding:24px"))
         loading.setAlignment(Qt.AlignCenter)

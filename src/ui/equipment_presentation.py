@@ -346,7 +346,7 @@ def _equip_card(
     if score_frame is not None:
         hdr.addWidget(score_frame, 0, Qt.AlignTop)
     if replacement_callback:
-        replacement_btn = QPushButton(str(replacement_text or ("Optimize" if shape_id else "替换")))
+        replacement_btn = QPushButton(str(replacement_text or ("Optimize" if shape_id else "Replace")))
         replacement_btn.setObjectName("btnAction")
         if is_feature_card:
             replacement_btn.setFixedSize(74, 33)
